@@ -2,7 +2,6 @@ package de.oliver.fancynpcs.v26_1_1.attributes;
 
 import de.oliver.fancynpcs.api.Npc;
 import de.oliver.fancynpcs.api.NpcAttribute;
-import de.oliver.fancynpcs.v26_1_1.ReflectionHelper;
 import net.minecraft.world.entity.animal.parrot.Parrot;
 import org.bukkit.entity.EntityType;
 
@@ -36,14 +35,14 @@ public class ParrotAttributes {
     }
 
     private static void setVariant(Npc npc, String value) {
-        Parrot parrot = ReflectionHelper.getEntity(npc);
+        Parrot parrot = npc.getNmsEntity();
 
         Parrot.Variant variant = Parrot.Variant.valueOf(value.toUpperCase(Locale.ROOT));
         parrot.setVariant(variant);
     }
 
     private static void setPose(Npc npc, String value) {
-        Parrot parrot = ReflectionHelper.getEntity(npc);
+        Parrot parrot = npc.getNmsEntity();
 
         switch (value.toLowerCase(Locale.ROOT)) {
             case "standing" -> {

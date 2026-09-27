@@ -2,7 +2,6 @@ package de.oliver.fancynpcs.v26_4.attributes;
 
 import de.oliver.fancynpcs.api.Npc;
 import de.oliver.fancynpcs.api.NpcAttribute;
-import de.oliver.fancynpcs.v26_4.ReflectionHelper;
 import net.minecraft.world.entity.animal.cow.MushroomCow;
 import org.bukkit.entity.EntityType;
 
@@ -29,7 +28,7 @@ public class MushroomCowAttributes {
     }
 
     private static void setType(Npc npc, String value) {
-        MushroomCow mushroomCow = ReflectionHelper.getEntity(npc);
+        MushroomCow mushroomCow = npc.getNmsEntity();
 
         MushroomCow.Variant type = MushroomCow.Variant.valueOf(value.toUpperCase(Locale.ROOT));
         mushroomCow.setVariant(type);

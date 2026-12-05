@@ -51,8 +51,8 @@ dependencies {
 
 tasks {
     runServer {
-        minecraftVersion("26.4-snapshot-8")
-        serverJar(file("/Users/oliver/Workspace/paper/paper-server/build/libs/paper-bundler-26.4-snapshot-8.build.1-alpha.jar"))
+        minecraftVersion("26.4-pre-1")
+        serverJar(file("/Users/oliver/Workspace/paper/paper-server/build/libs/paper-bundler-26.4-pre-1.build.1-alpha.jar"))
 
         downloadPlugins {
 //            modrinth("FancyDialogs", "1.4.0")

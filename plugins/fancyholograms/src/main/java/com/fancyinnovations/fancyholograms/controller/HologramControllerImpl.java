@@ -16,7 +16,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
-import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 
@@ -96,7 +95,7 @@ public class HologramControllerImpl implements HologramController {
         }
 
         final Location location = hologram.getData().getLocation();
-        if (location.getWorld() == null) {
+        if (!location.isWorldLoaded() || location.getWorld() == null) {
             return false;
         }
 

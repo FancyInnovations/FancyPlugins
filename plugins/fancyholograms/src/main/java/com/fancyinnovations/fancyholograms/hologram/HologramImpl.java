@@ -54,7 +54,7 @@ public final class HologramImpl extends Hologram {
             return;
         }
 
-        if (!data.getWorldName().equals(player.getLocation().getWorld().getName())) {
+        if (!data.getWorldName().equals(player.getWorld().getName())) {
             this.viewers.remove(player.getUniqueId());
             return;
         }
@@ -111,7 +111,7 @@ public final class HologramImpl extends Hologram {
             return; // doesn't exist, nothing to refresh
         }
 
-        if (!data.getWorldName().equals(player.getLocation().getWorld().getName())) {
+        if (!data.getWorldName().equals(player.getWorld().getName())) {
             this.viewers.remove(player.getUniqueId());
             return;
         }

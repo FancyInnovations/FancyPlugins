@@ -41,7 +41,7 @@ public final class HologramManagerImpl implements HologramManager {
      */
     private final Map<String, Hologram> holograms = new ConcurrentHashMap<>();
     /**
-     * Whether holograms are loaded or not
+     * Whether holograms are loaded or not.
      */
     private boolean isLoaded = false;
 

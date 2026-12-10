@@ -8,6 +8,7 @@ import de.oliver.fancyanalytics.logger.LogLevel;
 import de.oliver.fancyanalytics.logger.appender.Appender;
 import de.oliver.fancyanalytics.logger.appender.ConsoleAppender;
 import de.oliver.fancyanalytics.logger.appender.JsonAppender;
+import de.oliver.fancyanalytics.logger.properties.ThrowableProperty;
 import de.oliver.fancyholograms.api.FancyHologramsPlugin;
 import de.oliver.fancyholograms.api.HologramConfiguration;
 import de.oliver.fancyholograms.api.HologramManager;
@@ -59,6 +60,8 @@ public final class FancyHolograms extends JavaPlugin implements FancyHologramsPl
     private final ScheduledExecutorService hologramThread = Executors.newSingleThreadScheduledExecutor(
             new ThreadFactoryBuilder()
                     .setNameFormat("FancyHolograms-Holograms")
+                    .setUncaughtExceptionHandler((t, e) -> getFancyLogger()
+                            .error("Thread " + t.getName() + " crashed", ThrowableProperty.of(e)))
                     .build()
     );
     private final ExecutorService fileStorageExecutor = Executors.newSingleThreadExecutor(
@@ -66,6 +69,8 @@ public final class FancyHolograms extends JavaPlugin implements FancyHologramsPl
                     .setDaemon(true)
                     .setPriority(Thread.MIN_PRIORITY + 1)
                     .setNameFormat("FancyHolograms-FileStorageExecutor")
+                    .setUncaughtExceptionHandler((t, e) -> getFancyLogger()
+                            .error("Thread " + t.getName() + " crashed", ThrowableProperty.of(e)))
                     .build()
     );
     private FancyAnalyticsAPI fancyAnalytics;

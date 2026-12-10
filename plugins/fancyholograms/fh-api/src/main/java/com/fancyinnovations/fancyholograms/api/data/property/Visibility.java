@@ -1,7 +1,9 @@
 package com.fancyinnovations.fancyholograms.api.data.property;
 
-import com.google.common.collect.HashMultimap;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
+import com.google.common.collect.Multimaps;
 import org.bukkit.entity.Player;
 
 import java.util.Arrays;
@@ -12,7 +14,7 @@ public enum Visibility {
     /**
      * Everybody can see a hologram.
      */
-    ALL((player, hologram) -> true),
+    ALL((_, _) -> true),
     /**
      * The player needs permission to see a specific hologram.
      */
@@ -20,7 +22,7 @@ public enum Visibility {
             (player, hologram) -> player.hasPermission("fancyholograms.viewhologram." + hologram.getData().getName())
     ),
     /**
-     * The player needs to be added manually through the API
+     * The player needs to be added manually through the API.
      */
     MANUAL(ManualVisibility::canSee);
 
@@ -46,12 +48,12 @@ public enum Visibility {
     }
 
     /**
-     * Handling of Visibility.MANUAL
+     * Handling of {@link Visibility#MANUAL}.
      * <br>
      * TODO: Discussion needed - Potentially condense this into one singular multimap within the enum?
      */
     public static class ManualVisibility {
-        private static final HashMultimap<String, UUID> distantViewers = HashMultimap.create();
+        private static final Multimap<String, UUID> distantViewers = Multimaps.synchronizedSetMultimap(HashMultimap.create());
 
         public static boolean canSee(Player player, Hologram hologram) {
             return hologram.isViewer(player) || distantViewers.containsEntry(hologram.getData().getName(), player.getUniqueId());

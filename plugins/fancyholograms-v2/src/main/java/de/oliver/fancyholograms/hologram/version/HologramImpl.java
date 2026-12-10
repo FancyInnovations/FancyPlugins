@@ -6,6 +6,7 @@ import de.oliver.fancyholograms.api.events.HologramShowEvent;
 import de.oliver.fancyholograms.api.hologram.Hologram;
 import de.oliver.fancysitula.api.entities.*;
 import de.oliver.fancysitula.factories.FancySitula;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -142,7 +143,8 @@ public final class HologramImpl extends Hologram {
             return false; // could not be created, nothing to show
         }
 
-        if (!data.getLocation().getWorld().getName().equals(player.getLocation().getWorld().getName())) {
+        Location location = data.getLocation();
+        if (!location.isWorldLoaded() || !location.getWorld().getName().equals(player.getWorld().getName())) {
             return false;
         }
 

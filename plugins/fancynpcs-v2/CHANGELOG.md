@@ -1,0 +1,1 @@
+- Fixed using recessive genes on Pandas had no effect

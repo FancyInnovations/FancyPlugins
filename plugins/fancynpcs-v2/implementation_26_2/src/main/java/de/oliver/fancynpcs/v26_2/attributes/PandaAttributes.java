@@ -49,6 +49,7 @@ public class PandaAttributes {
 
         Panda.Gene gene = Panda.Gene.valueOf(value.toUpperCase(Locale.ROOT));
         panda.setMainGene(gene);
+        panda.setHiddenGene(gene);
     }
 
     private static void setPose(Npc npc, String value) {

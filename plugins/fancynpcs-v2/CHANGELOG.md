@@ -8,3 +8,4 @@
 - Optimized packet sending and cleanup
 - Optimized NPC lookup by ID and data saving
 - Bumped PlotSquared dependency to 7.5.3
+- Fixed recessive genes on Pandas had no effect

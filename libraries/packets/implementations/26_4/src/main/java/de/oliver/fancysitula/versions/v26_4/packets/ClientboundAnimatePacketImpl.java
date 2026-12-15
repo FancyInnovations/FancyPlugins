@@ -2,10 +2,18 @@ package de.oliver.fancysitula.versions.v26_4.packets;
 
 import de.oliver.fancysitula.api.entities.FS_RealPlayer;
 import de.oliver.fancysitula.api.packets.FS_ClientboundAnimatePacket;
-import de.oliver.fancysitula.api.utils.reflections.ReflectionUtils;
 import de.oliver.fancysitula.versions.v26_4.utils.VanillaPlayerAdapter;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.VarInt;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
+import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
+import net.minecraft.network.protocol.game.ClientboundSwingAnimationPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.component.SwingAnimation;
 
 public class ClientboundAnimatePacketImpl extends FS_ClientboundAnimatePacket {
 
@@ -14,23 +22,32 @@ public class ClientboundAnimatePacketImpl extends FS_ClientboundAnimatePacket {
     }
 
     @Override
-    public Object createPacket() {
-        ClientboundAnimatePacket packet = null;
+    public Packet<ClientGamePacketListener> createPacket() {
+        return switch (animationId) {
+            case SWING_MAIN_ARM -> new ClientboundSwingAnimationPacket(entityId, InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);
+            case SWING_OFFHAND -> new ClientboundSwingAnimationPacket(entityId, InteractionHand.OFF_HAND, SwingAnimation.DEFAULT);
+            case TAKE_DAMAGE -> new ClientboundHurtAnimationPacket(entityId, 0.0F);
+            case LEAVE_BED -> createAnimatePacket(ClientboundAnimatePacket.WAKE_UP);
+            case CRITICAL_HIT -> createAnimatePacket(ClientboundAnimatePacket.CRITICAL_HIT);
+            case MAGIC_CRITICAL_HIT -> createAnimatePacket(ClientboundAnimatePacket.MAGIC_CRITICAL_HIT);
+            default -> throw new IllegalArgumentException("Unknown animation ID " + animationId);
+        };
+    }
 
+    private ClientboundAnimatePacket createAnimatePacket(int action) {
+        var buf = new FriendlyByteBuf(Unpooled.buffer(VarInt.MAX_VARINT_SIZE + 1));
         try {
-            packet = ReflectionUtils.createUnsafeInstance(ClientboundAnimatePacket.class);
-            ReflectionUtils.setFinalField(packet, "id", entityId);
-            ReflectionUtils.setFinalField(packet, "action", animationId);
-        } catch (Exception e) {
-            e.printStackTrace();
+            buf.writeVarInt(entityId);
+            buf.writeByte(action);
+            return ClientboundAnimatePacket.STREAM_CODEC.decode(buf);
+        } finally {
+            buf.release();
         }
-        return packet;
     }
 
     @Override
     public void sendPacketTo(FS_RealPlayer player) {
-        ClientboundAnimatePacket packet = (ClientboundAnimatePacket) createPacket();
         ServerPlayer vanillaPlayer = VanillaPlayerAdapter.asVanilla(player.getBukkitPlayer());
-        vanillaPlayer.connection.send(packet);
+        vanillaPlayer.connection.send(createPacket());
     }
 }

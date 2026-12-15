@@ -1,5 +1,9 @@
 package de.oliver.fancysitula.api.packets;
 
+/**
+ * Use the same FancySitula animation IDs on every supported Minecraft version.
+ * The server implementation selects the corresponding packet and action.
+ */
 public abstract class FS_ClientboundAnimatePacket extends FS_ClientboundPacket {
 
     public static final int SWING_MAIN_ARM = 0;

@@ -29,10 +29,12 @@ import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
@@ -404,7 +406,7 @@ public class Npc_26_3 extends Npc {
         addPositionRotationPackets(packets, data.getLocation().getYaw(), data.getLocation().getPitch());
 
         if (swingArm && npc instanceof ServerPlayer) {
-            packets.add(new ClientboundAnimatePacket(npc, 0));
+            packets.add(new ClientboundSwingAnimationPacket(npc, InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT));
         }
         ClientboundBundlePacket bundlePacket = new ClientboundBundlePacket(packets);
         runOnPlayerScheduler(serverPlayer.getBukkitEntity(), () -> serverPlayer.connection.send(bundlePacket));

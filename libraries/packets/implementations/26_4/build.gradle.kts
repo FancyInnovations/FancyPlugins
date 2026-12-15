@@ -4,7 +4,7 @@ plugins {
 }
 
 dependencies {
-    paperweight.paperDevBundle("26.4-pre-1.build.1-alpha")
+    paperweight.paperDevBundle("26.4.build.+")
 
     compileOnly(project(":libraries:packets:packets-api"))
 

@@ -53,8 +53,8 @@ dependencies {
     implementation("org.incendo:cloud-paper:2.0.1")
     implementation("org.incendo:cloud-annotations:2.1.0")
     annotationProcessor("org.incendo:cloud-annotations:2.1.0")
-    implementation("io.github.revxrsal:lamp.common:4.0.0-rc.18")
-    implementation("io.github.revxrsal:lamp.bukkit:4.0.0-rc.18")
+    implementation("io.github.revxrsal:lamp.common:4.0.2-fancy-SNAPSHOT")
+    implementation("io.github.revxrsal:lamp.bukkit:4.0.2-fancy-SNAPSHOT")
     implementation("org.incendo:cloud-core:2.1.0")
     implementation("org.incendo:cloud-paper:2.0.1")
     implementation("org.incendo:cloud-annotations:2.1.0")
@@ -100,8 +100,8 @@ paper {
 
 tasks {
     runServer {
-        minecraftVersion("26.4-pre-1")
-        serverJar(file("/Users/oliver/Workspace/paper/paper-server/build/libs/paper-bundler-26.4-pre-1.build.1-alpha.jar"))
+        minecraftVersion("26.4")
+        //serverJar(file("/Users/oliver/Workspace/paper/paper-server/build/libs/paper-bundler-26.4-pre-1.build.1-alpha.jar"))
 
 
         downloadPlugins {

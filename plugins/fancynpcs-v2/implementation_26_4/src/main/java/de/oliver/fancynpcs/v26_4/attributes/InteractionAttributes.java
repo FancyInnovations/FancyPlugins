@@ -31,7 +31,7 @@ public class InteractionAttributes {
     }
 
     private static void setHeight(Npc npc, String value) {
-        Interaction interaction = npc.getNmsEntity();
+        Interaction interaction = npc.getNmsEntity_DO_NOT_USE();
 
         float height;
         try {
@@ -44,7 +44,7 @@ public class InteractionAttributes {
     }
 
     private static void setWidth(Npc npc, String value) {
-        Interaction interaction = npc.getNmsEntity();
+        Interaction interaction = npc.getNmsEntity_DO_NOT_USE();
 
         float width;
         try {

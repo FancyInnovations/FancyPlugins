@@ -38,7 +38,7 @@ public class CowAttributes {
     }
 
     private static void setVariant(Npc npc, String value) {
-        final Cow cow = npc.getNmsEntity();
+        final Cow cow = npc.getNmsEntity_DO_NOT_USE();
 
         Holder<CowVariant> variant = getCowVariantRegistry()
                 .get(ResourceKey.create(

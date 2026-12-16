@@ -32,7 +32,7 @@ public class BlockDisplayAttributes {
     }
 
     private static void setBlock(Npc npc, String value) {
-        Display.BlockDisplay display = npc.getNmsEntity();
+        Display.BlockDisplay display = npc.getNmsEntity_DO_NOT_USE();
 
         Block block = BuiltInRegistries.BLOCK.getValue(ResourceLocation.parse(value.toLowerCase(Locale.ROOT)));
 

@@ -46,7 +46,7 @@ public class BeeAttributes {
     }
 
     private static void setAngry(Npc npc, String value) {
-        Bee bee = npc.getNmsEntity();
+        Bee bee = npc.getNmsEntity_DO_NOT_USE();
 
         switch (value.toLowerCase(Locale.ROOT)) {
             case "true" -> bee.setRemainingPersistentAngerTime(1);
@@ -55,7 +55,7 @@ public class BeeAttributes {
     }
 
     private static void setSting(Npc npc, String value) {
-        Bee bee = npc.getNmsEntity();
+        Bee bee = npc.getNmsEntity_DO_NOT_USE();
 
         switch (value.toLowerCase(Locale.ROOT)) {
             case "true" -> bee.setHasStung(false);
@@ -64,7 +64,7 @@ public class BeeAttributes {
     }
 
     private static void setNectar(Npc npc, String value) {
-        Bee bee = npc.getNmsEntity();
+        Bee bee = npc.getNmsEntity_DO_NOT_USE();
 
         switch (value.toLowerCase(Locale.ROOT)) {
             case "true" -> bee.setHasNectar(true);
@@ -73,7 +73,7 @@ public class BeeAttributes {
     }
 
     private static void setRolling(Npc npc, String value) {
-        Bee bee = npc.getNmsEntity();
+        Bee bee = npc.getNmsEntity_DO_NOT_USE();
 
         switch (value.toLowerCase(Locale.ROOT)) {
             case "true" -> bee.setRolling(true);

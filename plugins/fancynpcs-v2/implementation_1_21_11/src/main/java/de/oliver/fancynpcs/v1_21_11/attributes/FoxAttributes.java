@@ -35,14 +35,14 @@ public class FoxAttributes {
     }
 
     private static void setType(Npc npc, String value) {
-        Fox fox = npc.getNmsEntity();
+        Fox fox = npc.getNmsEntity_DO_NOT_USE();
 
         Fox.Variant type = Fox.Variant.valueOf(value.toUpperCase(Locale.ROOT));
         fox.setVariant(type);
     }
 
     private static void setPose(Npc npc, String value) {
-        Fox fox = npc.getNmsEntity();
+        Fox fox = npc.getNmsEntity_DO_NOT_USE();
 
         switch (value.toLowerCase(Locale.ROOT)) {
             case "standing" -> {

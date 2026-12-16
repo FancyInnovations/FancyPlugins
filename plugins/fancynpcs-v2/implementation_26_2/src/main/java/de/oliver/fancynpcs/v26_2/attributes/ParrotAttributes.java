@@ -35,14 +35,14 @@ public class ParrotAttributes {
     }
 
     private static void setVariant(Npc npc, String value) {
-        Parrot parrot = npc.getNmsEntity();
+        Parrot parrot = npc.getNmsEntity_DO_NOT_USE();
 
         Parrot.Variant variant = Parrot.Variant.valueOf(value.toUpperCase(Locale.ROOT));
         parrot.setVariant(variant);
     }
 
     private static void setPose(Npc npc, String value) {
-        Parrot parrot = npc.getNmsEntity();
+        Parrot parrot = npc.getNmsEntity_DO_NOT_USE();
 
         switch (value.toLowerCase(Locale.ROOT)) {
             case "standing" -> {

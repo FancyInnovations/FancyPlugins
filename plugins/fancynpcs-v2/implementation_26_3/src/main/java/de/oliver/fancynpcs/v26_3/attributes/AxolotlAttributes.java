@@ -35,14 +35,14 @@ public class AxolotlAttributes {
     }
 
     private static void setVariant(Npc npc, String value) {
-        Axolotl axolotl = npc.getNmsEntity();
+        Axolotl axolotl = npc.getNmsEntity_DO_NOT_USE();
 
         Axolotl.Variant variant = Axolotl.Variant.valueOf(value.toUpperCase(Locale.ROOT));
         axolotl.setVariant(variant);
     }
 
     private static void setPlayingDead(Npc npc, String value) {
-        Axolotl axolotl = npc.getNmsEntity();
+        Axolotl axolotl = npc.getNmsEntity_DO_NOT_USE();
 
         boolean playingDead = Boolean.parseBoolean(value);
         axolotl.setPlayingDead(playingDead);

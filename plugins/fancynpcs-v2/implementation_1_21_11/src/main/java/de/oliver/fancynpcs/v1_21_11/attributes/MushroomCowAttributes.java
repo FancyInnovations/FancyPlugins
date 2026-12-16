@@ -28,7 +28,7 @@ public class MushroomCowAttributes {
     }
 
     private static void setType(Npc npc, String value) {
-        MushroomCow mushroomCow = npc.getNmsEntity();
+        MushroomCow mushroomCow = npc.getNmsEntity_DO_NOT_USE();
 
         MushroomCow.Variant type = MushroomCow.Variant.valueOf(value.toUpperCase(Locale.ROOT));
         mushroomCow.setVariant(type);

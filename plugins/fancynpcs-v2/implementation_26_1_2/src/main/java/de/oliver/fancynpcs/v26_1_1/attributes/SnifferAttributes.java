@@ -28,7 +28,7 @@ public class SnifferAttributes {
     }
 
     private static void setState(Npc npc, String value) {
-        final Sniffer sniffer = npc.getNmsEntity();
+        final Sniffer sniffer = npc.getNmsEntity_DO_NOT_USE();
 
         Sniffer.State state = Sniffer.State.valueOf(value.toUpperCase(Locale.ROOT));
         sniffer.transitionTo(state);

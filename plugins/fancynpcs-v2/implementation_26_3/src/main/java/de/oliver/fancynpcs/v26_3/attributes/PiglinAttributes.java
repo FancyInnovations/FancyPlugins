@@ -24,7 +24,7 @@ public class PiglinAttributes {
     }
 
     private static void setDancing(Npc npc, String value) {
-        Piglin piglin = npc.getNmsEntity();
+        Piglin piglin = npc.getNmsEntity_DO_NOT_USE();
 
         boolean dancing = Boolean.parseBoolean(value);
         piglin.setDancing(dancing);

@@ -49,21 +49,21 @@ public class HorseAttributes {
     }
 
     private static void setVariant(Npc npc, String value) {
-        Horse horse = npc.getNmsEntity();
+        Horse horse = npc.getNmsEntity_DO_NOT_USE();
 
         Variant variant = Variant.valueOf(value.toUpperCase(Locale.ROOT));
         horse.setVariantAndMarkings(variant, horse.getMarkings());
     }
 
     private static void setMarkings(Npc npc, String value) {
-        Horse horse = npc.getNmsEntity();
+        Horse horse = npc.getNmsEntity_DO_NOT_USE();
 
         Markings markings = Markings.valueOf(value.toUpperCase(Locale.ROOT));
         horse.setVariantAndMarkings(horse.getVariant(), markings);
     }
 
     private static void setPose(Npc npc, String value) {
-        net.minecraft.world.entity.animal.horse.AbstractHorse horse = npc.getNmsEntity();
+        net.minecraft.world.entity.animal.horse.AbstractHorse horse = npc.getNmsEntity_DO_NOT_USE();
 
         switch (value.toLowerCase(Locale.ROOT)) {
             case "standing" -> {

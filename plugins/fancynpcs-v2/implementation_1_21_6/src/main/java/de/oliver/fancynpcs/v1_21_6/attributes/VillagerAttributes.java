@@ -36,7 +36,7 @@ public class VillagerAttributes {
     }
 
     private static void setProfession(Npc npc, String value) {
-        Villager villager = npc.getNmsEntity();
+        Villager villager = npc.getNmsEntity_DO_NOT_USE();
 
         Holder<VillagerProfession> profession = BuiltInRegistries.VILLAGER_PROFESSION.get(ResourceLocation.tryParse(value)).orElseThrow();
 
@@ -44,7 +44,7 @@ public class VillagerAttributes {
     }
 
     private static void setType(Npc npc, String value) {
-        Villager villager = npc.getNmsEntity();
+        Villager villager = npc.getNmsEntity_DO_NOT_USE();
 
         Holder<VillagerType> type = BuiltInRegistries.VILLAGER_TYPE.get(ResourceLocation.tryParse(value)).orElseThrow();
 

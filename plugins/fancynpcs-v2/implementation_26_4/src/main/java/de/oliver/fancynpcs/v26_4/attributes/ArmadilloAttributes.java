@@ -25,7 +25,7 @@ public class ArmadilloAttributes {
     }
 
     private static void setPose(Npc npc, String value) {
-        Armadillo armadillo = npc.getNmsEntity();
+        Armadillo armadillo = npc.getNmsEntity_DO_NOT_USE();
 
         Armadillo.ArmadilloState state = Armadillo.ArmadilloState.valueOf(value.toUpperCase(Locale.ROOT));
 

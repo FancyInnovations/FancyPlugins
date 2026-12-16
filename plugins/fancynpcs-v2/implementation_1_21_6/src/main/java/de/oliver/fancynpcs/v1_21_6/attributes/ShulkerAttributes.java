@@ -36,14 +36,14 @@ public class ShulkerAttributes {
     }
 
     private static void setColor(Npc npc, String value) {
-        Shulker shulker = npc.getNmsEntity();
+        Shulker shulker = npc.getNmsEntity_DO_NOT_USE();
 
         DyeColor color = DyeColor.byName(value.toLowerCase(Locale.ROOT), DyeColor.PURPLE);
         shulker.getEntityData().set(Shulker.DATA_COLOR_ID, (byte) color.getId());
     }
 
     private static void setShield(Npc npc, String value) {
-        Shulker shulker = npc.getNmsEntity();
+        Shulker shulker = npc.getNmsEntity_DO_NOT_USE();
 
         switch (value.toLowerCase(Locale.ROOT)) {
             case "closed" -> shulker.setRawPeekAmount(0);

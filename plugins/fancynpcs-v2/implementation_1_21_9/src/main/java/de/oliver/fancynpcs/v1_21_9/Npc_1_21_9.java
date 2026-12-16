@@ -478,7 +478,7 @@ public class Npc_1_21_9 extends Npc {
     }
 
     @Override
-    public <T> T getNmsEntity() {
+    public <T> T getNmsEntity_DO_NOT_USE() {
         return (T) npc;
     }
 }

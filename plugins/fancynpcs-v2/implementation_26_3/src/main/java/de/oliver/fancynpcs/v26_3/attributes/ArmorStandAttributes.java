@@ -24,7 +24,7 @@ public class ArmorStandAttributes {
     }
 
     private static void setShowArms(Npc npc, String value) {
-        ArmorStand armorStand = npc.getNmsEntity();
+        ArmorStand armorStand = npc.getNmsEntity_DO_NOT_USE();
 
         boolean showArms = Boolean.parseBoolean(value);
 

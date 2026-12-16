@@ -25,7 +25,7 @@ public class VexAttributes {
     }
 
     private static void setCharging(Npc npc, String value) {
-        Vex vex = npc.getNmsEntity();
+        Vex vex = npc.getNmsEntity_DO_NOT_USE();
 
         switch (value.toLowerCase(Locale.ROOT)) {
             case "true" -> vex.setIsCharging(true);

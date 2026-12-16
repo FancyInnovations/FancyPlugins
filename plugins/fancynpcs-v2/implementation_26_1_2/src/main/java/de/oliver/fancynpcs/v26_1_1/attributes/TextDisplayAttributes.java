@@ -27,7 +27,7 @@ public class TextDisplayAttributes {
     }
 
     private static void setText(Npc npc, String value) {
-        Display.TextDisplay display = npc.getNmsEntity();
+        Display.TextDisplay display = npc.getNmsEntity_DO_NOT_USE();
 
         Component text = MiniMessage.miniMessage().deserialize(value);
         display.setText(PaperAdventure.asVanilla(text));

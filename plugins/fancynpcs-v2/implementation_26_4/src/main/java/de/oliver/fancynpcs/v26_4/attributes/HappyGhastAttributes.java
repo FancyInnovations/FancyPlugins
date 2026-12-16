@@ -28,7 +28,7 @@ public class HappyGhastAttributes {
     }
 
     private static void setHarness(Npc npc, String value) {
-        HappyGhast ghast = npc.getNmsEntity();
+        HappyGhast ghast = npc.getNmsEntity_DO_NOT_USE();
 
         ItemStack harnessItem = switch (value.toLowerCase(Locale.ROOT)) {
             case "white" -> Items.HARNESS.white().getDefaultInstance();

@@ -29,7 +29,7 @@ public class LivingEntityAttributes {
     }
 
     private static void setUseItem(Npc npc, String value) {
-        net.minecraft.world.entity.LivingEntity livingEntity = npc.getNmsEntity();
+        net.minecraft.world.entity.LivingEntity livingEntity = npc.getNmsEntity_DO_NOT_USE();
 
         switch (value.toUpperCase(Locale.ROOT)) {
             case "NONE" -> livingEntity.stopUsingItem();

@@ -28,7 +28,7 @@ public class AgeableMobAttributes {
     }
 
     private static void setBaby(Npc npc, String value) {
-        AgeableMob mob = npc.getNmsEntity();
+        AgeableMob mob = npc.getNmsEntity_DO_NOT_USE();
 
         boolean isBaby = Boolean.parseBoolean(value);
 

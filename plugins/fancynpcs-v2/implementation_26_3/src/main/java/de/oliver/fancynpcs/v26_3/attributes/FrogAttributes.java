@@ -38,7 +38,7 @@ public class FrogAttributes {
     }
 
     private static void setVariant(Npc npc, String value) {
-        final Frog frog = npc.getNmsEntity();
+        final Frog frog = npc.getNmsEntity_DO_NOT_USE();
 
         Holder<FrogVariant> variant = getFrogVariantRegistry()
                 .get(ResourceKey.create(

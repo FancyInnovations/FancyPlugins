@@ -60,7 +60,7 @@ public class EntityAttributes {
     }
 
     private static void setOnFire(Npc npc, String value) {
-        Entity entity = npc.getNmsEntity();
+        Entity entity = npc.getNmsEntity_DO_NOT_USE();
 
         boolean onFire = Boolean.parseBoolean(value);
 
@@ -69,7 +69,7 @@ public class EntityAttributes {
     }
 
     private static void setInvisible(Npc npc, String value) {
-        Entity entity = npc.getNmsEntity();
+        Entity entity = npc.getNmsEntity_DO_NOT_USE();
 
         boolean invisible = Boolean.parseBoolean(value);
 
@@ -77,7 +77,7 @@ public class EntityAttributes {
     }
 
     private static void setSilent(Npc npc, String value) {
-        Entity entity = npc.getNmsEntity();
+        Entity entity = npc.getNmsEntity_DO_NOT_USE();
 
         boolean silent = Boolean.parseBoolean(value);
 
@@ -85,7 +85,7 @@ public class EntityAttributes {
     }
 
     private static void setShaking(Npc npc, String value) {
-        Entity entity = npc.getNmsEntity();
+        Entity entity = npc.getNmsEntity_DO_NOT_USE();
 
         boolean shaking = Boolean.parseBoolean(value);
 
@@ -93,7 +93,7 @@ public class EntityAttributes {
     }
 
     private static void setOnGround(Npc npc, String value) {
-        Entity entity = npc.getNmsEntity();
+        Entity entity = npc.getNmsEntity_DO_NOT_USE();
 
         boolean onGround = Boolean.parseBoolean(value);
 

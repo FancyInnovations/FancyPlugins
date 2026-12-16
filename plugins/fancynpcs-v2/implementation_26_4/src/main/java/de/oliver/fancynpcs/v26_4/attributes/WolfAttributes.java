@@ -60,7 +60,7 @@ public class WolfAttributes {
     }
 
     private static void setPose(Npc npc, String value) {
-        Wolf wolf = npc.getNmsEntity();
+        Wolf wolf = npc.getNmsEntity_DO_NOT_USE();
 
         switch (value.toLowerCase(Locale.ROOT)) {
             case "standing" -> wolf.setInSittingPose(false, false);
@@ -69,7 +69,7 @@ public class WolfAttributes {
     }
 
     private static void setAngry(Npc npc, String value) {
-        Wolf wolf = npc.getNmsEntity();
+        Wolf wolf = npc.getNmsEntity_DO_NOT_USE();
 
         boolean angry = Boolean.parseBoolean(value);
 
@@ -77,7 +77,7 @@ public class WolfAttributes {
     }
 
     private static void setVariant(Npc npc, String value) {
-        Wolf wolf = npc.getNmsEntity();
+        Wolf wolf = npc.getNmsEntity_DO_NOT_USE();
 
         Registry<WolfVariant> registry = wolf.level().registryAccess().lookupOrThrow(Registries.WOLF_VARIANT);
 
@@ -105,7 +105,7 @@ public class WolfAttributes {
     }
 
     private static void setCollarColor(Npc npc, String value) {
-        Wolf wolf = npc.getNmsEntity();
+        Wolf wolf = npc.getNmsEntity_DO_NOT_USE();
 
         if (value.equalsIgnoreCase("none") || value.isEmpty()) {
             // Reset to no collar

@@ -24,7 +24,7 @@ public class SlimeAttributes {
     }
 
     private static void setSize(Npc npc, String value) {
-        Slime slime = npc.getNmsEntity();
+        Slime slime = npc.getNmsEntity_DO_NOT_USE();
 
         int size;
         try {

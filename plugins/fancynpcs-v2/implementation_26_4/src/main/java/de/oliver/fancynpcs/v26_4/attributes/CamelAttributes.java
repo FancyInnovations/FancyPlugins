@@ -26,7 +26,7 @@ public class CamelAttributes {
     }
 
     private static void setPose(Npc npc, String value) {
-        Camel camel = npc.getNmsEntity();
+        Camel camel = npc.getNmsEntity_DO_NOT_USE();
 
         switch (value.toLowerCase(Locale.ROOT)) {
             case "standing" -> {

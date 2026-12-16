@@ -28,7 +28,7 @@ public class RabbitAttributes {
     }
 
     private static void setVariant(Npc npc, String value) {
-        Rabbit rabbit = npc.getNmsEntity();
+        Rabbit rabbit = npc.getNmsEntity_DO_NOT_USE();
 
         Rabbit.Variant variant = Rabbit.Variant.valueOf(value.toUpperCase(Locale.ROOT));
         rabbit.setVariant(variant);

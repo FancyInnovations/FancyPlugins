@@ -29,7 +29,7 @@ public class PlayerAttributes {
     }
 
     private static void setPose(Npc npc, String value) {
-        Player player = npc.getNmsEntity();
+        Player player = npc.getNmsEntity_DO_NOT_USE();
 
         Pose pose = Pose.valueOf(value.toUpperCase(Locale.ROOT));
 

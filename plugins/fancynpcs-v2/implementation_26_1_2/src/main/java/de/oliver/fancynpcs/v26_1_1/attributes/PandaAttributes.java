@@ -44,14 +44,14 @@ public class PandaAttributes {
     }
 
     private static void setGene(Npc npc, String value) {
-        Panda panda = npc.getNmsEntity();
+        Panda panda = npc.getNmsEntity_DO_NOT_USE();
 
         Panda.Gene gene = Panda.Gene.valueOf(value.toUpperCase(Locale.ROOT));
         panda.setMainGene(gene);
     }
 
     private static void setPose(Npc npc, String value) {
-        Panda panda = npc.getNmsEntity();
+        Panda panda = npc.getNmsEntity_DO_NOT_USE();
 
         switch (value.toLowerCase(Locale.ROOT)) {
             case "standing" -> {
@@ -78,7 +78,7 @@ public class PandaAttributes {
     }
 
     private static void setEating(Npc npc, String value) {
-        Panda panda = npc.getNmsEntity();
+        Panda panda = npc.getNmsEntity_DO_NOT_USE();
 
         boolean eating = Boolean.parseBoolean(value);
 

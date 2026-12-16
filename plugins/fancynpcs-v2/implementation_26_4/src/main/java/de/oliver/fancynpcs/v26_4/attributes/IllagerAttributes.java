@@ -28,7 +28,7 @@ public class IllagerAttributes {
     }
 
     private static void setCelebrating(Npc npc, String value) {
-        Raider raider = npc.getNmsEntity();
+        Raider raider = npc.getNmsEntity_DO_NOT_USE();
 
         boolean isCelebrating = Boolean.parseBoolean(value);
 

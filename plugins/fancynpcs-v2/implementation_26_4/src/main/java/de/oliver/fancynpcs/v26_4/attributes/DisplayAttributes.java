@@ -28,7 +28,7 @@ public class DisplayAttributes {
     }
 
     private static void setBillboard(Npc npc, String value) {
-        Display display = npc.getNmsEntity();
+        Display display = npc.getNmsEntity_DO_NOT_USE();
 
         Display.BillboardConstraints billboard = Display.BillboardConstraints.valueOf(value.toUpperCase(Locale.ROOT));
         display.setBillboardConstraints(billboard);

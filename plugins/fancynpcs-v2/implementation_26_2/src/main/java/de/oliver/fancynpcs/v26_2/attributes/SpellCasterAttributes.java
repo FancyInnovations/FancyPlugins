@@ -28,7 +28,7 @@ public class SpellCasterAttributes {
     }
 
     private static void setPose(Npc npc, String value) {
-        SpellcasterIllager spellcasterIllager = npc.getNmsEntity();
+        SpellcasterIllager spellcasterIllager = npc.getNmsEntity_DO_NOT_USE();
 
         SpellcasterIllager.IllagerSpell spell = SpellcasterIllager.IllagerSpell.valueOf(value);
 

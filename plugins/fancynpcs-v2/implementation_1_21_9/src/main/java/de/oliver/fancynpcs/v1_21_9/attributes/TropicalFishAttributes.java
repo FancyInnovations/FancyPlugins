@@ -47,14 +47,14 @@ public class TropicalFishAttributes {
     }
 
     private static void setPattern(Npc npc, String value) {
-        TropicalFish tropicalFish = npc.getNmsEntity();
+        TropicalFish tropicalFish = npc.getNmsEntity_DO_NOT_USE();
 
         TropicalFish.Pattern pattern = TropicalFish.Pattern.valueOf(value.toUpperCase(Locale.ROOT));
         tropicalFish.setPackedVariant(pattern.getPackedId());
     }
 
     private static void setBaseColor(Npc npc, String value) {
-        TropicalFish tropicalFish = npc.getNmsEntity();
+        TropicalFish tropicalFish = npc.getNmsEntity_DO_NOT_USE();
 
         DyeColor color = DyeColor.byName(value.toLowerCase(Locale.ROOT), DyeColor.WHITE);
         TropicalFish.Variant variant = new TropicalFish.Variant(tropicalFish.getPattern(), color, tropicalFish.getPatternColor());
@@ -62,7 +62,7 @@ public class TropicalFishAttributes {
     }
 
     private static void setPatternColor(Npc npc, String value) {
-        TropicalFish tropicalFish = npc.getNmsEntity();
+        TropicalFish tropicalFish = npc.getNmsEntity_DO_NOT_USE();
 
         DyeColor color = DyeColor.byName(value.toLowerCase(Locale.ROOT), DyeColor.WHITE);
         TropicalFish.Variant variant = new TropicalFish.Variant(tropicalFish.getPattern(), tropicalFish.getBaseColor(), color);

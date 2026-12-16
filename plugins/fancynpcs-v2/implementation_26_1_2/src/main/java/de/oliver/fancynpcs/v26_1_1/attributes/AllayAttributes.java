@@ -24,7 +24,7 @@ public class AllayAttributes {
     }
 
     private static void setDancing(Npc npc, String value) {
-        Allay allay = npc.getNmsEntity();
+        Allay allay = npc.getNmsEntity_DO_NOT_USE();
 
         boolean dancing = Boolean.parseBoolean(value);
         allay.setDancing(dancing);

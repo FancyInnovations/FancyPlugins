@@ -40,8 +40,8 @@ public abstract class Npc {
      * Cached plugin instance to avoid expensive call via plugin manager.
      */
     protected final FancyNpcsPlugin fancyNpcsPlugin = FancyNpcsPlugin.get();
-    private final Translator translator = fancyNpcsPlugin.getTranslator();
     protected final String teamName;
+    private final Translator translator = fancyNpcsPlugin.getTranslator();
     protected NpcData data;
     protected boolean saveToFile;
 
@@ -233,11 +233,19 @@ public abstract class Npc {
     /**
      * Gets the backing Nms entity.
      *
+     * <p><b>
+     * DO NOT USE THIS METHOD! IT IS INTENDED FOR INTERNAL USE ONLY AND MAY CHANGE WITHOUT NOTICE.
+     * IF YOU USE THIS METHOD, YOUR PLUGIN MAY BREAK IN FUTURE VERSIONS OF FANCYNPCS.
+     * </p></b>
+     * <p><b>
+     * DO NOT ASK FOR SUPPORT IF YOU USE THIS METHOD - YOU WILL BE BANNED FROM THE DISCORD SERVER IF YOU ASK FOR SUPPORT ABOUT THIS METHOD!
+     * </p></b>
+     *
      * @param <T> the {@link NpcData#getType()} of the npc
      * @return the entity if the npc is created
      */
     @ApiStatus.Internal
-    public abstract <T> T getNmsEntity();
+    public abstract <T> T getNmsEntity_DO_NOT_USE();
 
     public NpcData getData() {
         return data;

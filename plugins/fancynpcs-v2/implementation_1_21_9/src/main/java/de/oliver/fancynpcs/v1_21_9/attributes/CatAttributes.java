@@ -53,7 +53,7 @@ public class CatAttributes {
     }
 
     private static void setVariant(Npc npc, String value) {
-        final Cat cat = npc.getNmsEntity();
+        final Cat cat = npc.getNmsEntity_DO_NOT_USE();
 
         Holder<CatVariant> variant = getCatVariantRegistry()
                 .get(ResourceKey.create(
@@ -66,7 +66,7 @@ public class CatAttributes {
     }
 
     private static void setPose(Npc npc, String value) {
-        final Cat cat = npc.getNmsEntity();
+        final Cat cat = npc.getNmsEntity_DO_NOT_USE();
         switch (value.toLowerCase(Locale.ROOT)) {
             case "standing" -> {
                 cat.setInSittingPose(false, false);
@@ -89,7 +89,7 @@ public class CatAttributes {
     }
 
     private static void setCollarColor(Npc npc, String value) {
-        Cat cat = npc.getNmsEntity();
+        Cat cat = npc.getNmsEntity_DO_NOT_USE();
 
         if (value.equalsIgnoreCase("none") || value.isEmpty()) {
             // Reset to no collar

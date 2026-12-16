@@ -38,7 +38,7 @@ public class ChickenAttributes {
     }
 
     private static void setVariant(Npc npc, String value) {
-        final Chicken cow = npc.getNmsEntity();
+        final Chicken cow = npc.getNmsEntity_DO_NOT_USE();
 
         Holder<ChickenVariant> variant = getChickenVariantRegistry()
                 .get(ResourceKey.create(

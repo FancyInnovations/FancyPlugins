@@ -47,7 +47,7 @@ public class PigAttributes {
     }
 
     private static void setVariant(Npc npc, String value) {
-        final Pig pig = npc.getNmsEntity();
+        final Pig pig = npc.getNmsEntity_DO_NOT_USE();
 
         Holder<PigVariant> variant = getPigVariantRegistry()
                 .get(ResourceKey.create(
@@ -60,7 +60,7 @@ public class PigAttributes {
     }
 
     private static void setHasSaddle(Npc npc, String value) {
-        Pig pig = npc.getNmsEntity();
+        Pig pig = npc.getNmsEntity_DO_NOT_USE();
 
         boolean hasSaddle = Boolean.parseBoolean(value);
 

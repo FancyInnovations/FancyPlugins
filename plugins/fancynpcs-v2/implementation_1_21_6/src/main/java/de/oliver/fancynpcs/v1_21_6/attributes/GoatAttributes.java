@@ -25,7 +25,7 @@ public class GoatAttributes {
     }
 
     private static void setHorns(Npc npc, String value) {
-        Goat goat = npc.getNmsEntity();
+        Goat goat = npc.getNmsEntity_DO_NOT_USE();
 
         switch (value.toLowerCase(Locale.ROOT)) {
             case "none" -> goat.removeHorns();

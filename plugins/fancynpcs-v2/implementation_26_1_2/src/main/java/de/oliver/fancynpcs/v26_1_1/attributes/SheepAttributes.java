@@ -34,13 +34,13 @@ public class SheepAttributes {
     }
 
     private static void setColor(Npc npc, String value) {
-        Sheep sheep = npc.getNmsEntity();
+        Sheep sheep = npc.getNmsEntity_DO_NOT_USE();
 
         sheep.setColor(DyeColor.byName(value.toLowerCase(Locale.ROOT), DyeColor.WHITE));
     }
 
     private static void setSheared(Npc npc, String value) {
-        Sheep sheep = npc.getNmsEntity();
+        Sheep sheep = npc.getNmsEntity_DO_NOT_USE();
 
         boolean sheared = Boolean.parseBoolean(value);
 

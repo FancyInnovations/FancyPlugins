@@ -2,7 +2,6 @@ package de.oliver.fancynpcs.v1_21_6.attributes;
 
 import de.oliver.fancynpcs.api.Npc;
 import de.oliver.fancynpcs.api.NpcAttribute;
-import de.oliver.fancynpcs.v1_21_6.ReflectionHelper;
 import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.item.DyeColor;
 import org.bukkit.entity.EntityType;
@@ -35,13 +34,13 @@ public class SheepAttributes {
     }
 
     private static void setColor(Npc npc, String value) {
-        Sheep sheep = ReflectionHelper.getEntity(npc);
+        Sheep sheep = npc.getNmsEntity();
 
         sheep.setColor(DyeColor.byName(value.toLowerCase(Locale.ROOT), DyeColor.WHITE));
     }
 
     private static void setSheared(Npc npc, String value) {
-        Sheep sheep = ReflectionHelper.getEntity(npc);
+        Sheep sheep = npc.getNmsEntity();
 
         boolean sheared = Boolean.parseBoolean(value);
 

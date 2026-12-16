@@ -479,7 +479,8 @@ public class Npc_26_4 extends Npc {
         return npc.getId();
     }
 
-    public Entity getNpc() {
-        return npc;
+    @Override
+    public <T> T getNmsEntity() {
+        return (T) npc;
     }
 }

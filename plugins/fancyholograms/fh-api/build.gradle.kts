@@ -5,7 +5,7 @@ plugins {
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:26.3.build.+")
+    compileOnly("io.papermc.paper:paper-api:26.4.1.build.+")
 
     compileOnly(project(":libraries:common"))
     compileOnly(project(":libraries:jdb"))

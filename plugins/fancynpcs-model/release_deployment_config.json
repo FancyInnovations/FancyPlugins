@@ -8,13 +8,13 @@
     "platform": "paper",
     "channel": "release",
     "supported_versions": [
-      "26.3"
+      "26.4.1"
     ]
   },
   "modrinth": {
     "project_id": "E2QZdSBL",
     "supported_versions": [
-      "26.3"
+      "26.4.1"
     ],
     "channel": "release",
     "loaders": [
@@ -27,7 +27,7 @@
     "author": "oliver",
     "project_id": "FancyNpcsModel",
     "supported_versions": [
-      "26.3"
+      "26.4.1"
     ],
     "channel": "Release"
   }

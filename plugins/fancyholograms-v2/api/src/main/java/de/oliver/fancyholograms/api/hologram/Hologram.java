@@ -10,6 +10,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Player;
@@ -222,7 +223,11 @@ public abstract class Hologram {
      * Refreshes the hologram for players currently viewing it in the same world as the hologram.
      */
     public void refreshForViewersInWorld() {
-        World world = data.getLocation().getWorld();
+        Location location = data.getLocation();
+        if (!location.isWorldLoaded()) {
+            return;
+        }
+        World world = location.getWorld();
         final var players = getViewers()
                 .stream()
                 .map(Bukkit::getPlayer)
@@ -286,8 +291,8 @@ public abstract class Hologram {
     }
 
     public boolean isWithinVisibilityDistance(@NotNull final Player player) {
-        final var location = getData().getLocation();
-        if (!location.getWorld().equals(player.getWorld())) {
+        final Location location = getData().getLocation();
+        if (!location.isWorldLoaded() || !location.getWorld().equals(player.getWorld())) {
             return false;
         }
 

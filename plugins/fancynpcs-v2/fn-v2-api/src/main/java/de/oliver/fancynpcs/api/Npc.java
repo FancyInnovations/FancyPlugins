@@ -236,10 +236,10 @@ public abstract class Npc {
      * <p><b>
      * DO NOT USE THIS METHOD! IT IS INTENDED FOR INTERNAL USE ONLY AND MAY CHANGE WITHOUT NOTICE.
      * IF YOU USE THIS METHOD, YOUR PLUGIN MAY BREAK IN FUTURE VERSIONS OF FANCYNPCS.
-     * </p></b>
+     * </b></p>
      * <p><b>
      * DO NOT ASK FOR SUPPORT IF YOU USE THIS METHOD - YOU WILL BE BANNED FROM THE DISCORD SERVER IF YOU ASK FOR SUPPORT ABOUT THIS METHOD!
-     * </p></b>
+     * </b></p>
      *
      * @param <T> the {@link NpcData#getType()} of the npc
      * @return the entity if the npc is created

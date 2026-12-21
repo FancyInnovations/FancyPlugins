@@ -143,25 +143,30 @@ public class HologramControllerImpl implements HologramController {
             for (final var hologram : FancyHologramsPlugin.get().getRegistry().getAll()) {
                 HologramData data = hologram.getData();
 
-                if (!data.hasChanges()) {
+                if (!data.consumeChanges()) {
                     continue;
                 }
 
-                for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-                    FoliaSchedulerHelper.playerScheduler(onlinePlayer, () -> {
-                        try {
-                            if (!shouldSeeHologram(hologram, onlinePlayer)) {
-                                return;
+                try {
+                    for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+                        FoliaSchedulerHelper.playerScheduler(onlinePlayer, () -> {
+                            try {
+                                if (!shouldSeeHologram(hologram, onlinePlayer)) {
+                                    return;
+                                }
+
+                                hologram.updateFor(onlinePlayer);
+                            } catch (Throwable throwable) {
+                                data.retryUpdate();
+                                logTaskFailure("update:" + hologram.getData().getName(), "Failed to update hologram " + hologram.getData().getName() + " for " + onlinePlayer.getName(), throwable);
                             }
-
-                            hologram.updateFor(onlinePlayer);
-                        } catch (Throwable throwable) {
-                            logTaskFailure("update:" + hologram.getData().getName(), "Failed to update hologram " + hologram.getData().getName() + " for " + onlinePlayer.getName(), throwable);
-                        }
-                    });
+                        });
+                    }
+                } catch (Throwable throwable) {
+                    data.retryUpdate();
+                    logTaskFailure("update:" + data.getName(), "Failed to schedule update of hologram " + data.getName(), throwable);
+                    continue;
                 }
-
-                data.setHasChanges(false);
 
                 if (data instanceof TextHologramData) {
                     updateTimes.put(hologram.getData().getName(), time);

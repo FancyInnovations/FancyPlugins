@@ -253,6 +253,7 @@ public final class HologramManagerImpl implements HologramManager {
                         hologram.refreshForViewersInWorld();
                     } catch (Throwable throwable) {
                         logTaskFailure("update:" + hologram.getName(), "Failed to update hologram " + hologram.getName(), throwable);
+                        continue;
                     }
 
                     data.setHasChanges(false);

@@ -17,6 +17,7 @@ import org.jetbrains.annotations.Nullable;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class HologramData implements YamlData {
 
@@ -30,7 +31,7 @@ public class HologramData implements YamlData {
     private String filePath;
     private Location location;
     private String worldName;
-    private boolean hasChanges = false;
+    private final AtomicBoolean hasChanges = new AtomicBoolean();
     private Runnable onModify;
     private int visibilityDistance = DEFAULT_VISIBILITY_DISTANCE;
     private Visibility visibility = DEFAULT_VISIBILITY;
@@ -136,7 +137,7 @@ public class HologramData implements YamlData {
      */
     @ApiStatus.Internal
     public final boolean hasChanges() {
-        return hasChanges;
+        return hasChanges.get();
     }
 
     /**
@@ -144,10 +145,26 @@ public class HologramData implements YamlData {
      */
     @ApiStatus.Internal
     public final void setHasChanges(boolean hasChanges) {
-        this.hasChanges = hasChanges;
+        this.hasChanges.set(hasChanges);
         if (hasChanges && onModify != null) {
             onModify.run();
         }
+    }
+
+    /**
+     * Claims a pending update so changes queued during the update remain pending.
+     */
+    @ApiStatus.Internal
+    public final boolean consumeChanges() {
+        return hasChanges.getAndSet(false);
+    }
+
+    /**
+     * Requeues a failed update without invoking modification callbacks.
+     */
+    @ApiStatus.Internal
+    public final void retryUpdate() {
+        hasChanges.set(true);
     }
 
     @ApiStatus.Internal

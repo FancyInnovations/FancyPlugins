@@ -420,19 +420,17 @@ public class Npc_1_21_9 extends Npc {
     }
 
     private ClientboundPlayerInfoUpdatePacket.Entry getEntry(ServerPlayer npcPlayer, ServerPlayer viewer) {
-        GameProfile profile;
-        if (!data.isMirrorSkin()) {
-            profile = new GameProfile(npcPlayer.getGameProfile().id(), npcPlayer.getGameProfile().name(), npcPlayer.getGameProfile().properties());
-        } else {
-            Property textures = viewer.getGameProfile().properties().get("textures").iterator().next();
-
-            PropertyMap propertyMap = new PropertyMap(
-                    ImmutableMultimap.of(
-                            "textures",
-                            new Property("textures", textures.value(), textures.signature())
-                    )
-            );
-            profile = new GameProfile(uuid, localName, propertyMap);
+        GameProfile npcProfile = npcPlayer.getGameProfile();
+        GameProfile profile = new GameProfile(npcProfile.id(), npcProfile.name(), npcProfile.properties());
+        if (data.isMirrorSkin()) {
+            Property texture = viewer.getGameProfile().properties().get("textures").stream()
+                    .filter(property -> !property.value().isBlank())
+                    .findFirst()
+                    .orElse(null);
+            if (texture != null) {
+                PropertyMap propertyMap = new PropertyMap(ImmutableMultimap.of("textures", texture));
+                profile = new GameProfile(npcProfile.id(), npcProfile.name(), propertyMap);
+            }
         }
 
         return new ClientboundPlayerInfoUpdatePacket.Entry(

@@ -404,13 +404,17 @@ public class Npc_1_21_6 extends Npc {
     }
 
     private ClientboundPlayerInfoUpdatePacket.Entry getEntry(ServerPlayer npcPlayer, ServerPlayer viewer) {
-        GameProfile profile = new GameProfile(npcPlayer.getGameProfile().getId(), npcPlayer.getGameProfile().getName());
-        if (!data.isMirrorSkin()) {
-            profile.getProperties().putAll(npcPlayer.getGameProfile().getProperties());
-        } else {
-            GameProfile newProfile = new GameProfile(profile.getId(), profile.getName());
-            newProfile.getProperties().putAll(viewer.getGameProfile().getProperties());
-            profile = newProfile;
+        GameProfile npcProfile = npcPlayer.getGameProfile();
+        GameProfile profile = new GameProfile(npcProfile.getId(), npcProfile.getName());
+        profile.getProperties().putAll(npcProfile.getProperties());
+        if (data.isMirrorSkin()) {
+            Property texture = viewer.getGameProfile().getProperties().get("textures").stream()
+                    .filter(property -> !property.value().isBlank())
+                    .findFirst()
+                    .orElse(null);
+            if (texture != null) {
+                profile.getProperties().replaceValues("textures", ImmutableList.of(texture));
+            }
         }
 
         return new ClientboundPlayerInfoUpdatePacket.Entry(

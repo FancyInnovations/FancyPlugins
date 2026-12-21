@@ -24,6 +24,8 @@ public final class DisplayNameCMD extends FancyContext {
     public static final DisplayNameCMD INSTANCE = new DisplayNameCMD();
     // Storing in a static variable to avoid re-creating the array each time suggestion is requested.
     private static final List<String> NONE_SUGGESTIONS = List.of("@none");
+    // Resolve through Adventure's name index because RUN_COMMAND changed its field type in Adventure 5.
+    private static final ClickEvent.Action<?> RUN_COMMAND = ClickEvent.Action.NAMES.valueOrThrow("run_command");
 
     private DisplayNameCMD() {
     }
@@ -71,7 +73,7 @@ public final class DisplayNameCMD extends FancyContext {
         return StreamSupport.stream(component.iterable(ComponentIteratorType.DEPTH_FIRST).spliterator(), false).anyMatch(it -> {
             final ClickEvent event = it.clickEvent();
             // We only care about click events with run_command as an action. Continuing if not found.
-            if (event == null || event.action() != ClickEvent.Action.RUN_COMMAND)
+            if (event == null || event.action() != RUN_COMMAND)
                 return false;
             // Iterating over list of blocked commands...
             for (final String blockedCommand : blockedCommands) {

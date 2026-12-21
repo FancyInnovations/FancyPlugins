@@ -15,6 +15,7 @@ import de.oliver.fancynpcs.api.events.NpcSpawnEvent;
 import de.oliver.fancynpcs.api.utils.NpcEquipmentSlot;
 import io.papermc.paper.adventure.PaperAdventure;
 import net.minecraft.Optionull;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -33,6 +34,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.decoration.painting.Painting;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
@@ -141,6 +143,14 @@ public class Npc_26_3 extends Npc {
             }
         }
 
+        int spawnData = 0;
+        if (npc instanceof Painting painting) {
+            // Paintings require a horizontal direction in both the spawn packet and entity metadata.
+            Direction direction = Direction.fromYRot(data.getLocation().getYaw());
+            painting.setDirection(direction);
+            spawnData = direction.get3DDataValue();
+        }
+
         ClientboundAddEntityPacket addEntityPacket = new ClientboundAddEntityPacket(
                 npc.getId(),
                 npc.getUUID(),
@@ -150,7 +160,7 @@ public class Npc_26_3 extends Npc {
                 data.getLocation().getPitch(),
                 data.getLocation().getYaw(),
                 npc.getType(),
-                0,
+                spawnData,
                 Vec3.ZERO,
                 data.getLocation().getYaw()
         );

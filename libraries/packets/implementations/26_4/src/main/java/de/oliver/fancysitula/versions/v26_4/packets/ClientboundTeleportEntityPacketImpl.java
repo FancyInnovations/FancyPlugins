@@ -22,6 +22,7 @@ public class ClientboundTeleportEntityPacketImpl extends FS_ClientboundTeleportE
                 PositionPath.of(new Vec3(x, y, z)),
                 yaw,
                 pitch,
+                yaw,
                 onGround
         );
 

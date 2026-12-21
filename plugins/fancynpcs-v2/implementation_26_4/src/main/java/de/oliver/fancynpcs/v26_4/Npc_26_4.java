@@ -224,6 +224,7 @@ public class Npc_26_4 extends Npc {
                 PositionPath.of(new Vec3(data.getLocation().getX(), data.getLocation().getY(), data.getLocation().getZ())),
                 yaw,
                 pitch,
+                yaw,
                 false
         );
         packets.add(positionSyncPacket);

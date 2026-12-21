@@ -1,1 +1,6 @@
-- Fixed using recessive genes on Pandas had no effect
+- Fixed recessive genes having no effect on panda NPCs
+- Fixed NPC position and rotation updates by using the correct entity position synchronization packets, including on Minecraft 26.4.1
+- Fixed painting NPCs spawning with an invalid facing direction by using their configured yaw
+- Fixed mirror-skin NPCs for players with missing or empty skin textures. They now fall back to the NPC's own skin
+- Fixed Adventure version compatibility when validating clickable `run_command` actions in NPC display names
+- Updated the bundled packet library to use Minecraft's packet codecs for animation, head rotation, and passenger packets

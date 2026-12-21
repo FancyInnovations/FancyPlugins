@@ -1,0 +1,6 @@
+- Fixed scheduled hologram visibility checks, data updates, and text refreshes silently stopping after a single hologram failed. Failures are now logged and other holograms continue updating
+- Fixed autosaving stopping permanently after a failed save
+- Failed hologram data updates now remain pending and are retried
+- Fixed concurrent access to hologram viewers and manual visibility tracking
+- Added world-loading checks when showing holograms and checking their visibility distance
+- Fixed hologram position and rotation updates by using the correct entity position synchronization packets, including on Minecraft 26.4.1

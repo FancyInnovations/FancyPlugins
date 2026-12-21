@@ -17,7 +17,7 @@ Text, item, and block holograms, MiniMessage and legacy formatting, PlaceholderA
 ### Requirements
 
 - Java 25 or newer
-- Paper or Folia on a supported Minecraft version: 1.21.7 - 26.3
+- Paper or Folia on a supported Minecraft version (1.21.7 through 26.4.1)
 - FancyNpcs if you use NPC linking or the interaction trait
 
 Spigot is not supported. Support for development versions of Minecraft depends on the FancyHolograms build you use.

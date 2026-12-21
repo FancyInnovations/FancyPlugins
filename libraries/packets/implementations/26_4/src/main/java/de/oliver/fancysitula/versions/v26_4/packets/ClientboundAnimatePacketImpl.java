@@ -35,7 +35,7 @@ public class ClientboundAnimatePacketImpl extends FS_ClientboundAnimatePacket {
     }
 
     private ClientboundAnimatePacket createAnimatePacket(int action) {
-        var buf = new FriendlyByteBuf(Unpooled.buffer(VarInt.MAX_VARINT_SIZE + 1));
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer(VarInt.MAX_VARINT_SIZE + 1));
         try {
             buf.writeVarInt(entityId);
             buf.writeByte(action);

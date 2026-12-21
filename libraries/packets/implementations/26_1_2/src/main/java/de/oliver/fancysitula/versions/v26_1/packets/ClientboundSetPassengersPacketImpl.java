@@ -2,8 +2,9 @@ package de.oliver.fancysitula.versions.v26_1.packets;
 
 import de.oliver.fancysitula.api.entities.FS_RealPlayer;
 import de.oliver.fancysitula.api.packets.FS_ClientboundSetPassengersPacket;
-import de.oliver.fancysitula.api.utils.reflections.ReflectionUtils;
 import de.oliver.fancysitula.versions.v26_1.utils.VanillaPlayerAdapter;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -17,27 +18,25 @@ public class ClientboundSetPassengersPacketImpl extends FS_ClientboundSetPasseng
 
 
     @Override
-    public Object createPacket() {
-        int[] passengers = new int[this.passengers.size()];
-        for (int i = 0; i < this.passengers.size(); i++) {
-            passengers[i] = this.passengers.get(i);
-        }
-
+    public ClientboundSetPassengersPacket createPacket() {
+        List<Integer> passengerIds = this.passengers;
+        // The initial capacity fits a vehicle ID, the count, and two passenger IDs.
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer(16));
         try {
-            ClientboundSetPassengersPacket packet = ReflectionUtils.createUnsafeInstance(ClientboundSetPassengersPacket.class);
-            ReflectionUtils.setFinalField(packet, "vehicle", entityId);
-            ReflectionUtils.setFinalField(packet, "passengers", passengers);
-            return packet;
-        } catch (Exception e) {
-            e.printStackTrace();
+            buf.writeVarInt(entityId);
+            buf.writeVarInt(passengerIds.size());
+            for (int passengerId : passengerIds) {
+                buf.writeVarInt(passengerId);
+            }
+            return ClientboundSetPassengersPacket.STREAM_CODEC.decode(buf);
+        } finally {
+            buf.release();
         }
-
-        return null;
     }
 
     @Override
     public void sendPacketTo(FS_RealPlayer player) {
-        ClientboundSetPassengersPacket packet = (ClientboundSetPassengersPacket) createPacket();
+        ClientboundSetPassengersPacket packet = createPacket();
 
         ServerPlayer vanillaPlayer = VanillaPlayerAdapter.asVanilla(player.getBukkitPlayer());
         vanillaPlayer.connection.send(packet);

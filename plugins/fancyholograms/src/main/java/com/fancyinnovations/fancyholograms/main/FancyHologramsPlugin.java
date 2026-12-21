@@ -138,6 +138,8 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
         hologramThread = Executors.newSingleThreadScheduledExecutor(
                 new ThreadFactoryBuilder()
                         .setNameFormat("FancyHolograms-Hologram")
+                        .setUncaughtExceptionHandler((t, e) -> getFancyLogger()
+                                .error("Thread " + t.getName() + " crashed", ThrowableProperty.of(e)))
                         .build()
         );
 
@@ -146,6 +148,8 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
                         .setDaemon(true)
                         .setPriority(Thread.MIN_PRIORITY + 1)
                         .setNameFormat("FancyHolograms-Storage")
+                        .setUncaughtExceptionHandler((t, e) -> getFancyLogger()
+                                .error("Thread " + t.getName() + " crashed", ThrowableProperty.of(e)))
                         .build()
         );
 
@@ -270,13 +274,7 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
 
         if (configuration.isAutosaveEnabled()) {
             getHologramThread().scheduleWithFixedDelay(
-                    () -> {
-                        try {
-                            savePersistentHolograms();
-                        } catch (Throwable throwable) {
-                            fancyLogger.error("Failed to autosave holograms", ThrowableProperty.of(throwable));
-                        }
-                    },
+                    this::savePersistentHolograms,
                     configuration.getAutosaveInterval(),
                     120L, TimeUnit.SECONDS
             );
@@ -485,6 +483,7 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
         return backupService;
     }
 
+    @Override
     public ScheduledExecutorService getHologramThread() {
         return hologramThread;
     }

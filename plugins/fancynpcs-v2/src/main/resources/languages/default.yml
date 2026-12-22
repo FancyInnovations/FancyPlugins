@@ -381,4 +381,6 @@ messages:
   # Commands (npcconvert)
   npcconvert_plugin_not_found: "{errorColor}Source plugin {primaryColor}{source_plugin}{errorColor} is not supported or not found."
   npcconvert_success: "Converted {primaryColor}{converted_count}{secondaryColor} NPCs from {primaryColor}{source_plugin}{secondaryColor} to {primaryColor}FancyNpcs{secondaryColor}."
+  npcconvert_npc_failed: "{errorColor}Could not convert NPC {primaryColor}{npc}{errorColor} (ID: {id}): {reason}"
+  npcconvert_failed_summary: "{errorColor}Failed to convert {primaryColor}{failed_count}{errorColor} NPCs from {primaryColor}{source_plugin}{errorColor}. Check the console for details."
   npcconvert_no_npcs_found: "{errorColor}No NPCs found for conversion from {primaryColor}{source_plugin}{secondaryColor}."

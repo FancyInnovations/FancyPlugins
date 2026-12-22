@@ -1,5 +1,6 @@
 package de.oliver.fancynpcs.commands.oldCommands;
 
+import de.oliver.fancyanalytics.logger.properties.ThrowableProperty;
 import de.oliver.fancyanalytics.sdk.events.Event;
 import de.oliver.fancylib.ReflectionUtils;
 import de.oliver.fancylib.translations.Translator;
@@ -56,118 +57,24 @@ public final class NpcConvertCMD {
 
         NPCRegistry npcRegistry = CitizensAPI.getNPCRegistry();
         int convertedCount = 0;
+        int failedCount = 0;
         for (NPC npc : npcRegistry) {
-            // UUID and name
-            Owner ownerTrait = npc.getTraitNullable(Owner.class);
-            UUID ownerUUID = ownerTrait != null ? ownerTrait.getOwnerId() : null;
-            String name = npc.getName().replaceAll(" ", "_");
-
-            // Location
-            Location loc = npc.getStoredLocation();
-            if (loc == null) {
-                loc = npc.getEntity().getLocation();
+            try {
+                convertNpc(npc);
+                convertedCount++;
+            } catch (Exception e) {
+                failedCount++;
+                plugin.getFancyLogger().error("Could not convert Citizens NPC '" + npc.getName() + "' (ID: " + npc.getId() + ")", ThrowableProperty.of(e));
+                translator.translate("npcconvert_npc_failed")
+                        .withPrefix()
+                        .replaceStripped("npc", npc.getName())
+                        .replace("id", String.valueOf(npc.getId()))
+                        .replaceStripped("reason", e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName())
+                        .send(sender);
             }
-
-            NpcData data = new NpcData(name, ownerUUID, loc);
-
-            // type
-            MobType mobTypeTrait = npc.getTraitNullable(MobType.class);
-            if (mobTypeTrait != null) {
-                data.setType(mobTypeTrait.getType());
-            }
-
-            // skin
-            SkinTrait skinTrait = npc.getTraitNullable(SkinTrait.class);
-            if (skinTrait != null && skinTrait.getSkinName() != null) {
-                String skinName = skinTrait.getSkinName();
-                data.setSkin(skinName);
-            }
-
-            // turn to player
-            LookClose lookCloseTrait = npc.getTraitNullable(LookClose.class);
-            if (lookCloseTrait != null && lookCloseTrait.isEnabled()) {
-                data.setTurnToPlayer(true);
-                data.setTurnToPlayerDistance((int) lookCloseTrait.getRange());
-            }
-
-            // glowing
-            ScoreboardTrait scoreboardTrait = npc.getTraitNullable(ScoreboardTrait.class);
-            if (scoreboardTrait != null && scoreboardTrait.getColor() != null) {
-                NamedTextColor color = NamedTextColor.NAMES.value(scoreboardTrait.getColor().name().toLowerCase(Locale.ROOT));
-                if (color != null) {
-                    data.setGlowing(true);
-                    data.setGlowingColor(color);
-                }
-            }
-
-            // equipment
-            Equipment equipmentTrait = npc.getTraitNullable(Equipment.class);
-            if (equipmentTrait != null) {
-                for (Map.Entry<Equipment.EquipmentSlot, ItemStack> entry : equipmentTrait.getEquipmentBySlot().entrySet()) {
-                    if (entry.getValue() == null) continue;
-
-                    NpcEquipmentSlot fnSlot = switch (entry.getKey()) {
-                        case HAND -> NpcEquipmentSlot.MAINHAND;
-                        case OFF_HAND -> NpcEquipmentSlot.OFFHAND;
-                        case BOOTS -> NpcEquipmentSlot.FEET;
-                        case LEGGINGS -> NpcEquipmentSlot.LEGS;
-                        case CHESTPLATE, BODY -> NpcEquipmentSlot.CHEST;
-                        case HELMET -> NpcEquipmentSlot.HEAD;
-                        default -> null;
-                    };
-                    if (fnSlot != null) {
-                        data.addEquipment(fnSlot, entry.getValue().clone());
-                    }
-                }
-            }
-
-            // actions: message
-            int actionIndex = 1;
-            Text textTrait = npc.getTraitNullable(Text.class);
-            if (textTrait != null) {
-                NpcAction action = FancyNpcs.getInstance().getActionManager().getActionByName("message");
-                for (String text : textTrait.getTexts()) {
-                    data.addAction(
-                            ActionTrigger.ANY_CLICK,
-                            actionIndex++,
-                            action,
-                            text
-                    );
-                }
-            }
-
-            // actions: console command
-            CommandTrait commandTrait = npc.getTraitNullable(CommandTrait.class);
-            if (commandTrait != null) {
-                NpcAction action = FancyNpcs.getInstance().getActionManager().getActionByName("console_command");
-                Map<Integer, Object> commands = (Map<Integer, Object>) ReflectionUtils.getValue(commandTrait, "commands");
-                for (Object commandObj : commands.values()) {
-                    String command = (String) ReflectionUtils.getValue(commandObj, "command");
-
-                    Enum<?> hand = (Enum<?>) ReflectionUtils.getValue(commandObj, "hand");
-                    ActionTrigger trigger = switch (hand.name()) {
-                        case "LEFT", "SHIT_LEFT" -> ActionTrigger.LEFT_CLICK;
-                        case "RIGHT", "SHIFT_RIGHT" -> ActionTrigger.RIGHT_CLICK;
-                        default -> ActionTrigger.ANY_CLICK;
-                    };
-
-                    data.addAction(
-                            trigger,
-                            actionIndex++,
-                            action,
-                            command
-                    );
-                }
-            }
-
-            // Register FancyNpcs npc
-            Npc fnNpc = FancyNpcs.getInstance().getNpcAdapter().apply(data);
-            fnNpc.create();
-            FancyNpcs.getInstance().getNpcManager().registerNpc(fnNpc);
-            convertedCount++;
         }
 
-        if (convertedCount == 0) {
+        if (convertedCount == 0 && failedCount == 0) {
             translator.translate("npcconvert_no_npcs_found")
                     .withPrefix()
                     .replace("source_plugin", "Citizens")
@@ -175,15 +82,138 @@ public final class NpcConvertCMD {
             return;
         }
 
-        Event event = new Event("NpcsConverted", new HashMap<>())
-                .withProperty("source_plugin", "Citizens")
-                .withProperty("count", String.valueOf(convertedCount));
-        FancyNpcs.getInstance().getFancyAnalytics().sendEvent(event);
+        if (convertedCount > 0) {
+            Event event = new Event("NpcsConverted", new HashMap<>())
+                    .withProperty("source_plugin", "Citizens")
+                    .withProperty("count", String.valueOf(convertedCount));
+            FancyNpcs.getInstance().getFancyAnalytics().sendEvent(event);
 
-        translator.translate("npcconvert_success")
-                .withPrefix()
-                .replace("source_plugin", "Citizens")
-                .replace("converted_count", String.valueOf(convertedCount))
-                .send(sender);
+            translator.translate("npcconvert_success")
+                    .withPrefix()
+                    .replace("source_plugin", "Citizens")
+                    .replace("converted_count", String.valueOf(convertedCount))
+                    .send(sender);
+        }
+
+        if (failedCount > 0) {
+            translator.translate("npcconvert_failed_summary")
+                    .withPrefix()
+                    .replace("failed_count", String.valueOf(failedCount))
+                    .replace("source_plugin", "Citizens")
+                    .send(sender);
+        }
+    }
+
+    private void convertNpc(final NPC npc) {
+        // UUID and name
+        Owner ownerTrait = npc.getTraitNullable(Owner.class);
+        UUID ownerUUID = ownerTrait != null ? ownerTrait.getOwnerId() : null;
+        String name = npc.getName().replaceAll(" ", "_");
+
+        // Location
+        Location loc = npc.getStoredLocation();
+        if (loc == null) {
+            if (npc.getEntity() == null) {
+                throw new IllegalStateException("NPC has no location, its world might not be loaded");
+            }
+            loc = npc.getEntity().getLocation();
+        }
+
+        NpcData data = new NpcData(name, ownerUUID, loc);
+
+        // type
+        MobType mobTypeTrait = npc.getTraitNullable(MobType.class);
+        if (mobTypeTrait != null) {
+            data.setType(mobTypeTrait.getType());
+        }
+
+        // skin
+        SkinTrait skinTrait = npc.getTraitNullable(SkinTrait.class);
+        if (skinTrait != null && skinTrait.getSkinName() != null) {
+            String skinName = skinTrait.getSkinName();
+            data.setSkin(skinName);
+        }
+
+        // turn to player
+        LookClose lookCloseTrait = npc.getTraitNullable(LookClose.class);
+        if (lookCloseTrait != null && lookCloseTrait.isEnabled()) {
+            data.setTurnToPlayer(true);
+            data.setTurnToPlayerDistance((int) lookCloseTrait.getRange());
+        }
+
+        // glowing
+        ScoreboardTrait scoreboardTrait = npc.getTraitNullable(ScoreboardTrait.class);
+        if (scoreboardTrait != null && scoreboardTrait.getColor() != null) {
+            NamedTextColor color = NamedTextColor.NAMES.value(scoreboardTrait.getColor().name().toLowerCase(Locale.ROOT));
+            if (color != null) {
+                data.setGlowing(true);
+                data.setGlowingColor(color);
+            }
+        }
+
+        // equipment
+        Equipment equipmentTrait = npc.getTraitNullable(Equipment.class);
+        if (equipmentTrait != null) {
+            for (Map.Entry<Equipment.EquipmentSlot, ItemStack> entry : equipmentTrait.getEquipmentBySlot().entrySet()) {
+                if (entry.getValue() == null) continue;
+
+                NpcEquipmentSlot fnSlot = switch (entry.getKey()) {
+                    case HAND -> NpcEquipmentSlot.MAINHAND;
+                    case OFF_HAND -> NpcEquipmentSlot.OFFHAND;
+                    case BOOTS -> NpcEquipmentSlot.FEET;
+                    case LEGGINGS -> NpcEquipmentSlot.LEGS;
+                    case CHESTPLATE, BODY -> NpcEquipmentSlot.CHEST;
+                    case HELMET -> NpcEquipmentSlot.HEAD;
+                    default -> null;
+                };
+                if (fnSlot != null) {
+                    data.addEquipment(fnSlot, entry.getValue().clone());
+                }
+            }
+        }
+
+        // actions: message
+        int actionIndex = 1;
+        Text textTrait = npc.getTraitNullable(Text.class);
+        if (textTrait != null) {
+            NpcAction action = FancyNpcs.getInstance().getActionManager().getActionByName("message");
+            for (String text : textTrait.getTexts()) {
+                data.addAction(
+                        ActionTrigger.ANY_CLICK,
+                        actionIndex++,
+                        action,
+                        text
+                );
+            }
+        }
+
+        // actions: console command
+        CommandTrait commandTrait = npc.getTraitNullable(CommandTrait.class);
+        if (commandTrait != null) {
+            NpcAction action = FancyNpcs.getInstance().getActionManager().getActionByName("console_command");
+            Map<Integer, Object> commands = (Map<Integer, Object>) ReflectionUtils.getValue(commandTrait, "commands");
+            for (Object commandObj : commands.values()) {
+                String command = (String) ReflectionUtils.getValue(commandObj, "command");
+
+                Enum<?> hand = (Enum<?>) ReflectionUtils.getValue(commandObj, "hand");
+                ActionTrigger trigger = switch (hand.name()) {
+                    case "LEFT", "SHIT_LEFT" -> ActionTrigger.LEFT_CLICK;
+                    case "RIGHT", "SHIFT_RIGHT" -> ActionTrigger.RIGHT_CLICK;
+                    default -> ActionTrigger.ANY_CLICK;
+                };
+
+                data.addAction(
+                        trigger,
+                        actionIndex++,
+                        action,
+                        command
+                );
+            }
+        }
+
+        // Register FancyNpcs npc
+        Npc fnNpc = FancyNpcs.getInstance().getNpcAdapter().apply(data);
+        fnNpc.create();
+        FancyNpcs.getInstance().getNpcManager().registerNpc(fnNpc);
     }
 }

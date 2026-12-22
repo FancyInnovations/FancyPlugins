@@ -35,6 +35,23 @@ public abstract class NpcAction {
      */
     public abstract void execute(@NotNull ActionExecutionContext context, @Nullable String value);
 
+    /**
+     * Validates the action value.
+     *
+     * @throws IllegalArgumentException if the value is invalid
+     */
+    public void validateValue(@Nullable String value) {
+    }
+
+    /**
+     * Whether another execution of the same action list should be blocked until this execution finishes.
+     *
+     * @return true if further executions of this list for the player should be blocked
+     */
+    public boolean blocksUntilDone() {
+        return false;
+    }
+
     public String getName() {
         return name;
     }

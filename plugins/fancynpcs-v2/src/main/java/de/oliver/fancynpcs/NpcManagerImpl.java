@@ -3,13 +3,14 @@ package de.oliver.fancynpcs;
 import de.oliver.fancyanalytics.logger.ExtendedFancyLogger;
 import de.oliver.fancyanalytics.logger.properties.ThrowableProperty;
 import de.oliver.fancylib.serverSoftware.ServerSoftware;
+import de.oliver.fancynpcs.actions.UnknownActionAction;
 import de.oliver.fancynpcs.api.Npc;
 import de.oliver.fancynpcs.api.NpcAttribute;
 import de.oliver.fancynpcs.api.NpcData;
 import de.oliver.fancynpcs.api.NpcManager;
 import de.oliver.fancynpcs.api.actions.ActionTrigger;
 import de.oliver.fancynpcs.api.actions.NpcAction;
-import de.oliver.fancynpcs.api.actions.types.UnknownActionAction;
+import de.oliver.fancynpcs.api.actions.executor.ActionExecutor;
 import de.oliver.fancynpcs.api.data.property.NpcVisibility;
 import de.oliver.fancynpcs.api.events.NpcsLoadedEvent;
 import de.oliver.fancynpcs.api.skins.SkinData;
@@ -63,6 +64,7 @@ public class NpcManagerImpl implements NpcManager {
 
     @Override
     public void removeNpc(Npc npc) {
+        ActionExecutor.cancelForNpc(npc);
         npcs.remove(npc.getData().getId());
 
         YamlConfiguration npcConfig = YamlConfiguration.loadConfiguration(npcConfigFile);
@@ -432,6 +434,8 @@ public class NpcManagerImpl implements NpcManager {
 
     @Override
     public void reloadNpcs() {
+        ActionExecutor.cancelAll();
+
         Collection<Npc> npcCopy = new ArrayList<>(getAllNpcs());
         npcs.clear();
         for (Npc npc : npcCopy) {

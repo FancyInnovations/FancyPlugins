@@ -1,4 +1,4 @@
-package de.oliver.fancynpcs.api.actions.types;
+package de.oliver.fancynpcs.actions;
 
 import de.oliver.fancynpcs.api.actions.NpcAction;
 import de.oliver.fancynpcs.api.actions.executor.ActionExecutionContext;
@@ -14,6 +14,11 @@ public class BlockUntilDoneAction extends NpcAction {
 
     public BlockUntilDoneAction() {
         super("block_until_done", false);
+    }
+
+    @Override
+    public boolean blocksUntilDone() {
+        return true;
     }
 
     @Override

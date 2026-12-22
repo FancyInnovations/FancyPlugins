@@ -1,4 +1,4 @@
-package de.oliver.fancynpcs.api.actions.types;
+package de.oliver.fancynpcs.actions;
 
 import de.oliver.fancynpcs.api.FancyNpcsPlugin;
 import de.oliver.fancynpcs.api.actions.NpcAction;
@@ -7,6 +7,8 @@ import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 import org.lushplugins.chatcolorhandler.common.parser.Parsers;
 import org.lushplugins.chatcolorhandler.paper.PaperColor;
+
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Represents a console command action that can be executed for an NPC.
@@ -35,11 +37,23 @@ public class ConsoleCommandAction extends NpcAction {
 
         String finalCommand = PaperColor.handler().translateRaw(command, context.getPlayer(), Parsers::placeholder);
 
+        CompletableFuture<Void> future = new CompletableFuture<>();
+        context.await(future);
+
         FancyNpcsPlugin.get().getScheduler().runTask(null, () -> {
+            if (context.hasFailed()) {
+                future.cancel(false);
+                return;
+            }
+
             try {
-                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), finalCommand);
+                if (!Bukkit.dispatchCommand(Bukkit.getConsoleSender(), finalCommand)) {
+                    context.fail();
+                }
+
+                future.complete(null);
             } catch (Exception e) {
-                FancyNpcsPlugin.get().getFancyLogger().warn("Failed to execute command: " + finalCommand);
+                future.completeExceptionally(e);
             }
         });
     }

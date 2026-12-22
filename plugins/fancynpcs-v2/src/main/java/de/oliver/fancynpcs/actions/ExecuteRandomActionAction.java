@@ -1,4 +1,4 @@
-package de.oliver.fancynpcs.api.actions.types;
+package de.oliver.fancynpcs.actions;
 
 import de.oliver.fancynpcs.api.FancyNpcsPlugin;
 import de.oliver.fancynpcs.api.actions.NpcAction;
@@ -33,7 +33,7 @@ public class ExecuteRandomActionAction extends NpcAction {
 
         if (currentIndex >= actionCount) {
             FancyNpcsPlugin.get().getFancyLogger().warn("Misplaced execute_random_action for npc '" + npcId + "' (trigger " + trigger + "): no following actions to choose from. Skipping execution. Move execute_random_action before the actions it should choose from.");
-            context.terminate();
+            context.fail();
             return;
         }
 

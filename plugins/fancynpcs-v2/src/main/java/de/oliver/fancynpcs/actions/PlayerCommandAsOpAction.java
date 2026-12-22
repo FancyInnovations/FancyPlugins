@@ -1,4 +1,4 @@
-package de.oliver.fancynpcs.api.actions.types;
+package de.oliver.fancynpcs.actions;
 
 import de.oliver.fancynpcs.api.FancyNpcsPlugin;
 import de.oliver.fancynpcs.api.actions.NpcAction;

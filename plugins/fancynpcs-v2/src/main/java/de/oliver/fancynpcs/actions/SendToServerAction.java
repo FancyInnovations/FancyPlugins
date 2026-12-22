@@ -1,4 +1,4 @@
-package de.oliver.fancynpcs.api.actions.types;
+package de.oliver.fancynpcs.actions;
 
 import com.google.common.io.ByteArrayDataOutput;
 import com.google.common.io.ByteStreams;

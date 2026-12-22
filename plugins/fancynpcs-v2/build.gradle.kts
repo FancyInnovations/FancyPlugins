@@ -21,6 +21,8 @@ allprojects {
         maven(url = "https://repo.extendedclip.com/releases/") // for PlaceholderAPI
         maven(url = "https://maven.enginehub.org/repo/") // for WorldEdit
         maven(url = "https://maven.citizensnpcs.co/repo") // for Citizens
+        maven(url = "https://repo.codemc.org/repository/maven-public/") // for Vault
+        maven(url = "https://nexus.hc.to/content/repositories/pub_releases") // for Vault
     }
 }
 
@@ -61,6 +63,7 @@ dependencies {
     annotationProcessor("org.incendo:cloud-annotations:2.1.0")
     implementation("org.mineskin:java-client-jsoup:3.2.6")
 
+    compileOnly("net.milkbowl.vault:VaultAPI:1.7")
     compileOnly("me.clip:placeholderapi:2.12.2")
     compileOnly("com.intellectualsites.plotsquared:plotsquared-core:7.6.0")
     compileOnly("com.sk89q.worldedit:worldedit-bukkit:7.4.5")
@@ -79,6 +82,10 @@ paper {
     description = "Simple, lightweight and fast NPC plugin using packets"
     apiVersion = "1.19"
     serverDependencies {
+        register("Vault") {
+            required = false
+            load = PaperPluginDescription.RelativeLoadOrder.BEFORE
+        }
         register("PlaceholderAPI") {
             required = false
             load = PaperPluginDescription.RelativeLoadOrder.BEFORE

@@ -4,3 +4,34 @@
 - Fixed mirror-skin NPCs for players with missing or empty skin textures. They now fall back to the NPC's own skin
 - Fixed Adventure version compatibility when validating clickable `run_command` actions in NPC display names
 - Updated the bundled packet library to use Minecraft's packet codecs for animation, head rotation, and passenger packets
+
+Added 29 new NPC action types:
+  - `action_bar <message>`
+  - `title <title> [<subtitle>] [<fade-in> <stay> <fade-out>]`
+  - `spawn_particle <particle> [count] [npc/player] [spread] [speed]`
+  - `play_firework [npc/player] [color] [shape] [power]`
+  - `stop_sound [sound/all] [category]`
+  - `animate <animation> [player/all]`
+  - `look_at_player [player/all]`
+  - `set_npc_equipment <slot> <material-or-air>`
+  - `move_npc <world> <x> <y> <z> [yaw pitch]`
+  - `give_item <material> [amount]`
+  - `take_item <material> [amount]`
+  - `clear_inventory [all/storage/armor/offhand]`
+  - `give_experience <amount> [points/levels]`
+  - `heal [amount]`
+  - `feed [amount]`
+  - `damage <amount>`
+  - `apply_effect <effect> <seconds> [level]`
+  - `set_gamemode <mode>`
+  - `teleport_player <world> <x> <y> <z> [yaw pitch]`
+  - `need_placeholder <placeholder> <operator> <expected>`
+  - `need_experience <amount> [points/levels]`
+  - `need_distance <blocks>`
+  - `need_item_in_hand <material> [amount] [mainhand/offhand]`
+  - `need_sneaking [true/false]`
+  - `chance <percent>`
+  - `stop`
+  - `need_money <amount>`
+  - `give_money <amount>`
+  - `take_money <amount>`

@@ -1,9 +1,9 @@
 package de.oliver.fancynpcs.api.actions.executor;
 
+import de.oliver.fancynpcs.api.FancyNpcsPlugin;
 import de.oliver.fancynpcs.api.Npc;
 import de.oliver.fancynpcs.api.actions.ActionTrigger;
 import de.oliver.fancynpcs.api.actions.NpcAction;
-import de.oliver.fancynpcs.api.actions.types.BlockUntilDoneAction;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Context for executing a sequence of NPC actions initiated by different triggers.
@@ -53,7 +54,11 @@ public class ActionExecutionContext {
      * terminated and no further actions should be executed.
      * </p>
      */
-    private int actionIndex;
+    private volatile int actionIndex;
+    private volatile boolean failed;
+
+    private volatile CompletableFuture<?> pendingAction;
+    private volatile Thread executionThread;
 
     /**
      * Constructs an ActionExecutionContext with the specified ActionTrigger, Npc, and an optional Player.
@@ -87,23 +92,39 @@ public class ActionExecutionContext {
      * @param index the index of the action to be executed. If the index is out of bounds, the method returns immediately.
      */
     public void run(int index) {
-        if (index < 0 || index >= actions.size()) {
+        if (failed || index < 0 || index >= actions.size()) {
             return;
         }
 
         NpcAction.NpcActionData actionData = actions.get(index);
-        actionData.action().execute(this, actionData.value());
+
+        try {
+            actionData.action().execute(this, actionData.value());
+
+            CompletableFuture<?> pending = pendingAction;
+            if (pending != null) {
+                pending.join();
+            }
+        } catch (RuntimeException e) {
+            if (!hasFailed()) {
+                FancyNpcsPlugin.get().getFancyLogger().warn("Failed to execute " + actionData.action().getName() + " action: " + e.getMessage());
+            }
+
+            fail();
+        } finally {
+            pendingAction = null;
+        }
     }
 
     /**
      * Executes the next action in the list of actions.
      * <p>
      * If the current action index is out of bounds, the method returns immediately.
-     * The action index is incremented after the action is executed.
+     * The action index is incremented before the action is executed.
      * </p>
      */
     public void runNext() {
-        if (actionIndex < 0 || actionIndex >= actions.size()) {
+        if (failed || actionIndex < 0 || actionIndex >= actions.size()) {
             return;
         }
 
@@ -116,7 +137,7 @@ public class ActionExecutionContext {
      * @return true if there are more actions to be executed, false otherwise
      */
     public boolean hasNext() {
-        return actionIndex >= 0 && actionIndex < actions.size();
+        return !failed && actionIndex >= 0 && actionIndex < actions.size();
     }
 
     /**
@@ -125,6 +146,7 @@ public class ActionExecutionContext {
      */
     public void reset() {
         actionIndex = 0;
+        failed = false;
     }
 
     /**
@@ -133,6 +155,49 @@ public class ActionExecutionContext {
      */
     public void terminate() {
         actionIndex = -1;
+    }
+
+    /**
+     * Registers asynchronous work that must finish before the next action can execute.
+     *
+     * @param future the completion of the current action's asynchronous work
+     */
+    public void await(CompletableFuture<?> future) {
+        pendingAction = future;
+
+        if (hasFailed()) {
+            future.cancel(false);
+        }
+    }
+
+    void setExecutionThread(Thread thread) {
+        executionThread = thread;
+    }
+
+    void cancel() {
+        fail();
+
+        CompletableFuture<?> pending = pendingAction;
+        if (pending != null) {
+            pending.cancel(false);
+        }
+
+        Thread thread = executionThread;
+        if (thread != null && thread != Thread.currentThread()) {
+            thread.interrupt();
+        }
+    }
+
+    /**
+     * Terminates the current action list and marks it as failed.
+     */
+    public void fail() {
+        failed = true;
+        terminate();
+    }
+
+    public boolean hasFailed() {
+        return failed;
     }
 
     /**
@@ -145,8 +210,10 @@ public class ActionExecutionContext {
     }
 
     public boolean shouldBlockUntilDone() {
-        for (NpcAction.NpcActionData action : actions) {
-            if (action.action() instanceof BlockUntilDoneAction) {
+        for (NpcAction.NpcActionData actionData : actions) {
+            NpcAction action = actionData.action();
+
+            if (action != null && action.blocksUntilDone()) {
                 return true;
             }
         }

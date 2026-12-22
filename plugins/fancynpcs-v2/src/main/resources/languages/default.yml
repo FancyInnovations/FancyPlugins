@@ -58,6 +58,8 @@ messages:
 
   # Common (Other)
   interaction_on_cooldown: "{errorColor}You're currently on cooldown. {primaryColor}{time}{errorColor} remaining."
+  action_condition_failed: "{errorColor}You do not meet the requirements for {action}."
+  action_execution_failed: "{errorColor}Could not execute action {action}."
   action_missing_permissions: "{errorColor}Insufficient permissions. You cannot perform this action."
   action_missing_item: "{errorColor}You must have at least x{amount} of {item} to perform this action."
   player_npcs_cannot_modify_npc: "{errorColor}You can only modify NPCs you own."
@@ -207,6 +209,7 @@ messages:
   npc_action_move_up_failure: "{errorColor}Action trigger {primaryColor}{number}{errorColor} is already at the top."
   npc_action_move_down_success: "Action trigger {primaryColor}{number}{secondaryColor} has been moved down."
   npc_action_move_down_failure: "{errorColor}Action trigger {primaryColor}{number}{errorColor} is already at the bottom."
+  npc_action_invalid_value: "{errorColor}Invalid action value: {reason}"
   npc_action_requires_value: "{errorColor}You must specify a value for this action."
   npc_action_remove_success: "Action trigger {primaryColor}{number}{secondaryColor} has been removed. There are {primaryColor}{total}{secondaryColor} actions in total."
   npc_action_remove_failure: "{errorColor}Action trigger {primaryColor}{number}{errorColor} does not exist."

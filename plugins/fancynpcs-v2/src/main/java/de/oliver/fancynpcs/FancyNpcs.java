@@ -25,11 +25,12 @@ import de.oliver.fancylib.translations.TextConfig;
 import de.oliver.fancylib.translations.Translator;
 import de.oliver.fancylib.versionFetcher.MasterVersionFetcher;
 import de.oliver.fancylib.versionFetcher.VersionFetcher;
+import de.oliver.fancynpcs.actions.*;
 import de.oliver.fancynpcs.api.FancyNpcsPlugin;
 import de.oliver.fancynpcs.api.Npc;
 import de.oliver.fancynpcs.api.NpcData;
 import de.oliver.fancynpcs.api.NpcManager;
-import de.oliver.fancynpcs.api.actions.types.*;
+import de.oliver.fancynpcs.api.actions.executor.ActionExecutor;
 import de.oliver.fancynpcs.api.skins.SkinData;
 import de.oliver.fancynpcs.api.skins.SkinManager;
 import de.oliver.fancynpcs.commands.lampCommands.LampCommandManager;
@@ -204,6 +205,7 @@ public class FancyNpcs extends JavaPlugin implements FancyNpcsPlugin {
 
         attributeManager = new AttributeManagerImpl();
         actionManager = new ActionManagerImpl();
+
         actionManager.registerAction(new MessageAction());
         actionManager.registerAction(new PlayerCommandAction());
         actionManager.registerAction(new PlayerCommandAsOpAction());
@@ -215,6 +217,35 @@ public class FancyNpcs extends JavaPlugin implements FancyNpcsPlugin {
         actionManager.registerAction(new NeedPermissionAction());
         actionManager.registerAction(new NeedItemAction());
         actionManager.registerAction(new PlaySoundAction());
+        actionManager.registerAction(new StopAction());
+        actionManager.registerAction(new ActionBarAction());
+        actionManager.registerAction(new TitleAction());
+        actionManager.registerAction(new GiveItemAction());
+        actionManager.registerAction(new TakeItemAction());
+        actionManager.registerAction(new ClearInventoryAction());
+        actionManager.registerAction(new GiveExperienceAction());
+        actionManager.registerAction(new HealAction());
+        actionManager.registerAction(new FeedAction());
+        actionManager.registerAction(new DamageAction());
+        actionManager.registerAction(new SetGamemodeAction());
+        actionManager.registerAction(new ApplyEffectAction());
+        actionManager.registerAction(new NeedExperienceAction());
+        actionManager.registerAction(new NeedDistanceAction());
+        actionManager.registerAction(new NeedSneakingAction());
+        actionManager.registerAction(new NeedItemInHandAction());
+        actionManager.registerAction(new NeedPlaceholderAction());
+        actionManager.registerAction(new ChanceAction());
+        actionManager.registerAction(new TeleportPlayerAction());
+        actionManager.registerAction(new StopSoundAction());
+        actionManager.registerAction(new SpawnParticleAction());
+        actionManager.registerAction(new PlayFireworkAction());
+        actionManager.registerAction(new AnimateAction());
+        actionManager.registerAction(new LookAtPlayerAction());
+        actionManager.registerAction(new SetNpcEquipmentAction());
+        actionManager.registerAction(new MoveNpcAction());
+        actionManager.registerAction(new NeedMoneyAction());
+        actionManager.registerAction(new GiveMoneyAction());
+        actionManager.registerAction(new TakeMoneyAction());
 
         skinManager = new SkinManagerImpl(new UUIDFileCache(), new SkinCacheFile(), new SkinCacheMemory(), MojangQueue.get(), MineSkinQueue.get());
         OldSkinCacheMigrator.migrate();
@@ -271,6 +302,7 @@ public class FancyNpcs extends JavaPlugin implements FancyNpcsPlugin {
         usingPlotSquared = pluginManager.isPluginEnabled("PlotSquared");
 
         // register listeners
+        pluginManager.registerEvents((PlayFireworkAction) actionManager.getActionByName("play_firework"), instance);
         pluginManager.registerEvents(new PlayerJoinListener(), instance);
         pluginManager.registerEvents(new PlayerQuitListener(), instance);
         pluginManager.registerEvents(new PlayerTeleportListener(), instance);
@@ -352,6 +384,8 @@ public class FancyNpcs extends JavaPlugin implements FancyNpcsPlugin {
 
     @Override
     public void onDisable() {
+        ActionExecutor.cancelAll();
+
         getServer().getMessenger().unregisterOutgoingPluginChannel(this);
         if (npcManager != null) {
             npcManager.saveNpcs(true);

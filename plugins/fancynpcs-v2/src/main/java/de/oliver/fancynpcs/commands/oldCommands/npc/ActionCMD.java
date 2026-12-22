@@ -52,6 +52,16 @@ public enum ActionCMD {
             return;
         }
 
+        try {
+            actionType.validateValue(value);
+        } catch (IllegalArgumentException e) {
+            translator.translate("npc_action_invalid_value")
+                    .withPrefix()
+                    .replace("reason", e.getMessage())
+                    .send(sender);
+            return;
+        }
+
         if (actionType.getName().equalsIgnoreCase("player_command_as_op")) {
             translator.translate("npc_action_add_op_warning")
                     .withPrefix()
@@ -92,6 +102,16 @@ public enum ActionCMD {
         if (actionType.requiresValue() && (value == null || value.isEmpty())) {
             translator.translate("npc_action_requires_value")
                     .withPrefix()
+                    .send(sender);
+            return;
+        }
+
+        try {
+            actionType.validateValue(value);
+        } catch (IllegalArgumentException e) {
+            translator.translate("npc_action_invalid_value")
+                    .withPrefix()
+                    .replace("reason", e.getMessage())
                     .send(sender);
             return;
         }
@@ -143,6 +163,16 @@ public enum ActionCMD {
             return;
         }
 
+        try {
+            actionType.validateValue(value);
+        } catch (IllegalArgumentException e) {
+            translator.translate("npc_action_invalid_value")
+                    .withPrefix()
+                    .replace("reason", e.getMessage())
+                    .send(sender);
+            return;
+        }
+
         if (actionType.getName().equalsIgnoreCase("player_command_as_op")) {
             translator.translate("npc_action_add_op_warning")
                     .withPrefix()
@@ -185,6 +215,16 @@ public enum ActionCMD {
         if (actionType.requiresValue() && (value == null || value.isEmpty())) {
             translator.translate("npc_action_requires_value")
                     .withPrefix()
+                    .send(sender);
+            return;
+        }
+
+        try {
+            actionType.validateValue(value);
+        } catch (IllegalArgumentException e) {
+            translator.translate("npc_action_invalid_value")
+                    .withPrefix()
+                    .replace("reason", e.getMessage())
                     .send(sender);
             return;
         }

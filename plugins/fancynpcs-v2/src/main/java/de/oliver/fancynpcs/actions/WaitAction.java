@@ -1,4 +1,4 @@
-package de.oliver.fancynpcs.api.actions.types;
+package de.oliver.fancynpcs.actions;
 
 import de.oliver.fancynpcs.api.FancyNpcsPlugin;
 import de.oliver.fancynpcs.api.actions.NpcAction;
@@ -27,13 +27,15 @@ public class WaitAction extends NpcAction {
             time = Integer.parseInt(value);
         } catch (NumberFormatException e) {
             FancyNpcsPlugin.get().getFancyLogger().warn("Invalid time value for wait action: " + value);
+            context.fail();
             return;
         }
 
         try {
             Thread.sleep(time * 1000L);
         } catch (InterruptedException e) {
-            FancyNpcsPlugin.get().getFancyLogger().warn("Thread was interrupted while waiting");
+            Thread.currentThread().interrupt();
+            context.fail();
         }
     }
 }

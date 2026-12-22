@@ -50,7 +50,7 @@ public class FancyWorldsConfigImpl implements FancyWorldsConfig {
 
         config.addField(new ConfigField<>(
                 AUTOMATICALLY_LINK_WORLDS_PATH,
-                "Whether worlds should be automatically linked when loaded.",
+                "Whether worlds should be automatically linked on startup and when loaded.",
                 false,
                 true,
                 false,

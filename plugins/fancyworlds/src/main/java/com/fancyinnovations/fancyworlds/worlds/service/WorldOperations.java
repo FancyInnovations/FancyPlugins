@@ -5,6 +5,7 @@ import com.fancyinnovations.fancyworlds.api.worlds.WorldService;
 import com.fancyinnovations.fancyworlds.main.FancyWorldsPlugin;
 import com.fancyinnovations.fancyworlds.utils.WorldFileUtils;
 import com.fancyinnovations.fancyworlds.worlds.FWorldImpl;
+import com.fancyinnovations.fancyworlds.worlds.FWorldSettingsImpl;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -18,6 +19,36 @@ import java.util.stream.Stream;
 public final class WorldOperations {
 
     private WorldOperations() {
+    }
+
+    public static void linkLoadedWorld(World world) {
+        FancyWorldsPlugin plugin = FancyWorldsPlugin.get();
+        WorldService service = WorldService.get();
+        FWorldImpl fworld = (FWorldImpl) service.getWorldByName(world.getName());
+        if (fworld == null) {
+            if (!plugin.getFancyWorldsConfig().automaticallyLinkWorlds()) {
+                plugin.getFancyLogger().debug("The world '" + world.getName() + "' is not registered to FancyWorlds and automatic linking is disabled. Skipping.");
+                return;
+            }
+
+            fworld = new FWorldImpl(
+                    world.getUID(),
+                    world.getName(),
+                    world.getSeed(),
+                    world.getEnvironment(),
+                    null,
+                    world.canGenerateStructures(),
+                    new FWorldSettingsImpl()
+            );
+            fworld.setBukkitWorld(world);
+            service.registerWorld(fworld);
+
+            plugin.getFancyLogger().info("The world '" + world.getName() + "' has been registered to FancyWorlds");
+        } else {
+            fworld.setBukkitWorld(world);
+        }
+
+        plugin.getFancyLogger().info("The world '" + world.getName() + "' has been linked to FancyWorlds");
     }
 
     public static boolean load(FWorldImpl world) {

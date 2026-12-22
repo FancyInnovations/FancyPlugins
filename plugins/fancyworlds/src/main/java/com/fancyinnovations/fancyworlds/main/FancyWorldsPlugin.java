@@ -30,6 +30,7 @@ import com.fancyinnovations.fancyworlds.portals.service.PortalServiceImpl;
 import com.fancyinnovations.fancyworlds.portals.storage.json.JsonPortalStorage;
 import com.fancyinnovations.fancyworlds.utils.WorldFileUtils;
 import com.fancyinnovations.fancyworlds.worlds.FWorldImpl;
+import com.fancyinnovations.fancyworlds.worlds.service.WorldOperations;
 import com.fancyinnovations.fancyworlds.worlds.service.WorldServiceImpl;
 import com.fancyinnovations.fancyworlds.worlds.storage.json.JsonWorldStorage;
 import de.oliver.fancyanalytics.logger.ExtendedFancyLogger;
@@ -181,6 +182,10 @@ public class FancyWorldsPlugin extends JavaPlugin implements FancyWorlds {
                 return;
             }
         }, 20L * 20); // 20s
+
+        for (World world : Bukkit.getWorlds()) {
+            WorldOperations.linkLoadedWorld(world);
+        }
 
         for (FWorld world : worldService.getAllWorlds()) {
             if (world.isWorldLoaded()) {

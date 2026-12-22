@@ -104,7 +104,11 @@ public final class NpcConvertCMD {
         }
     }
 
-    private void convertNpc(final NPC npc) {
+    // The parameter must not be a Citizens type: the command framework reads the signatures of all methods in this class,
+    // which would fail on servers without Citizens and prevent the plugin from being enabled.
+    private void convertNpc(final Object citizensNpc) {
+        final NPC npc = (NPC) citizensNpc;
+
         // UUID and name
         Owner ownerTrait = npc.getTraitNullable(Owner.class);
         UUID ownerUUID = ownerTrait != null ? ownerTrait.getOwnerId() : null;

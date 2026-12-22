@@ -56,6 +56,12 @@ messages:
           not_found: "{errorColor}Could not find backup file {primaryColor}{file}{errorColor}."
           success: "Successfully deleted backup {primaryColor}{file}{secondaryColor}."
           failed: "{errorColor}Failed to delete backup {primaryColor}{file}{errorColor}."
+      convert:
+        plugin_not_found: "{errorColor}Source plugin {primaryColor}{source_plugin}{errorColor} is not supported or not enabled."
+        no_holograms_found: "{errorColor}No holograms found for conversion from {primaryColor}{source_plugin}{errorColor}."
+        hologram_failed: "{errorColor}Could not convert hologram {primaryColor}{name}{errorColor}: {reason}"
+        success: "Converted {primaryColor}{converted_count}{secondaryColor} holograms from {primaryColor}{source_plugin}{secondaryColor} to {primaryColor}FancyHolograms{secondaryColor}."
+        failed_summary: "{errorColor}Failed to convert {primaryColor}{failed_count}{errorColor} holograms from {primaryColor}{source_plugin}{errorColor}. Check the console for details."
 
     hologram:
       create:

@@ -21,6 +21,9 @@ allprojects {
         maven(url = "https://s01.oss.sonatype.org/content/repositories/snapshots/")
         maven(url = "https://repo.viaversion.com/")
         maven(url = "https://repo.opencollab.dev/main/")
+        maven(url = "https://jitpack.io") { // for DecentHolograms
+            content { includeGroup("com.github.decentsoftware-eu") }
+        }
     }
 }
 
@@ -48,6 +51,9 @@ dependencies {
     compileOnly("org.lushplugins.chatcolorhandler:paper:8.1.1")
     compileOnly("com.viaversion:viaversion-api:5.7.1")
     compileOnly("org.geysermc.floodgate:api:2.2.4-SNAPSHOT")
+    compileOnly("com.github.decentsoftware-eu:decentholograms:2.10.2") {
+        exclude(group = "*", module = "*")
+    }
 }
 
 paper {
@@ -84,6 +90,11 @@ paper {
             joinClasspath = true
         }
         register("ViaVersion") {
+            required = false
+            load = PaperPluginDescription.RelativeLoadOrder.BEFORE
+            joinClasspath = true
+        }
+        register("DecentHolograms") {
             required = false
             load = PaperPluginDescription.RelativeLoadOrder.BEFORE
             joinClasspath = true

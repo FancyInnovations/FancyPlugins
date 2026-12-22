@@ -84,6 +84,7 @@ Many edit commands now use underscores. Update scripts, command actions, and per
 | `/fancyholograms backup create` | Creates a data backup. |
 | `/fancyholograms backup restore <file>` | Replaces the current data with a backup. |
 | `/fancyholograms backup delete <file>` | Deletes a backup. |
+| `/fancyholograms convert decentholograms` | Converts all holograms from DecentHolograms, which must be installed and enabled. |
 
 Save any changes you want to keep before loading data from disk. Configuration reload does not reload language files or recreate scheduled tasks; restart after changing the language or scheduling settings.
 

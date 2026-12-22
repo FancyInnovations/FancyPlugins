@@ -12,6 +12,7 @@ import com.fancyinnovations.fancyholograms.commands.conditions.HologramTraitCond
 import com.fancyinnovations.fancyholograms.commands.conditions.HologramTypeCondition;
 import com.fancyinnovations.fancyholograms.commands.fancyholograms.BackupCMD;
 import com.fancyinnovations.fancyholograms.commands.fancyholograms.ConfigCMD;
+import com.fancyinnovations.fancyholograms.commands.fancyholograms.ConvertCMD;
 import com.fancyinnovations.fancyholograms.commands.fancyholograms.StorageCMD;
 import com.fancyinnovations.fancyholograms.commands.fancyholograms.VersionCMD;
 import com.fancyinnovations.fancyholograms.commands.hologram.*;
@@ -22,7 +23,6 @@ import com.fancyinnovations.fancyholograms.commands.traits.MultiplePagesTraitCMD
 import com.fancyinnovations.fancyholograms.commands.types.*;
 import com.fancyinnovations.fancyholograms.config.FHConfiguration;
 import com.fancyinnovations.fancyholograms.controller.HologramControllerImpl;
-import com.fancyinnovations.fancyholograms.converter.FHConversionRegistry;
 import com.fancyinnovations.fancyholograms.hologram.HologramImpl;
 import com.fancyinnovations.fancyholograms.listeners.*;
 import com.fancyinnovations.fancyholograms.metrics.FHMetrics;
@@ -280,8 +280,6 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
             );
         }
 
-        FHConversionRegistry.registerBuiltInConverters();
-
         fancyLogger.info("Successfully enabled FancyHolograms version %s".formatted(getDescription().getVersion()));
     }
 
@@ -331,6 +329,7 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
         lamp.register(ConfigCMD.INSTANCE);
         lamp.register(StorageCMD.INSTANCE);
         lamp.register(BackupCMD.INSTANCE);
+        lamp.register(ConvertCMD.INSTANCE);
 
         // hologram commands
         lamp.register(CreateCMD.INSTANCE);

@@ -2,6 +2,7 @@ package com.fancyinnovations.fancydialogs.registry;
 
 import com.fancyinnovations.fancydialogs.FancyDialogsPlugin;
 import com.fancyinnovations.fancydialogs.api.data.DialogBodyData;
+import com.fancyinnovations.fancydialogs.api.data.DialogBodyItem;
 import com.fancyinnovations.fancydialogs.api.data.DialogButton;
 import com.fancyinnovations.fancydialogs.api.data.DialogData;
 import com.fancyinnovations.fancydialogs.api.data.inputs.DialogCheckbox;
@@ -42,6 +43,11 @@ public class DefaultDialogs {
                         new DialogBodyData(""),
                         new DialogBodyData("This dialog is a demonstration of how to use FancyDialogs to create interactive and user-friendly dialogs."),
                         new DialogBodyData("FancyDialogs supports <rainbow>MiniMessages</rainbow> and PlaceholderAPI"),
+                        new DialogBodyData(
+                                "You can also display items. Hover over the sword to see its tooltip!",
+                                null,
+                                new DialogBodyItem("minecraft:diamond_sword[custom_name={text:'Fancy Sword',color:'#ff7300',italic:false},enchantments={sharpness:5,unbreaking:3}]")
+                        ),
                         new DialogBodyData("Explore more features in the documentation (<click:open_url:'https://fancyinnovations.com/docs/minecraft-plugins/fancydialogs'><u>click here</u></click>)."),
                         new DialogBodyData("<gradient:#ff7300:#ffd199:#ff7300>Enjoy using FancyDialogs :D</gradient>")
                 ),
@@ -125,8 +131,16 @@ public class DefaultDialogs {
                 List.of(
                         new DialogBodyData("<color:#a8ffb4><i>The best Minecraft server on earth!<i></color>"),
                         new DialogBodyData(""),
-                        new DialogBodyData("We are glad to have you here!"),
-                        new DialogBodyData("If you have any questions, feel free to ask our staff members.")
+                        new DialogBodyData(
+                                "We are glad to have you here!",
+                                null,
+                                new DialogBodyItem("minecraft:cake", null, false, null, null)
+                        ),
+                        new DialogBodyData(
+                                "If you have any questions, feel free to ask our staff members.",
+                                null,
+                                new DialogBodyItem("minecraft:writable_book", null, false, null, null)
+                        )
                 ),
                 DialogInputs.EMPTY,
                 List.of(
@@ -178,7 +192,11 @@ public class DefaultDialogs {
                 "<u><b><color:gold>Quick Actions</color></b></u>",
                 false,
                 List.of(
-                        new DialogBodyData("Here you can quickly access some of the most important features of our server.")
+                        new DialogBodyData(
+                                "Here you can quickly access some of the most important features of our server.",
+                                null,
+                                new DialogBodyItem("minecraft:compass", null, false, null, null)
+                        )
                 ),
                 DialogInputs.EMPTY,
                 List.of(

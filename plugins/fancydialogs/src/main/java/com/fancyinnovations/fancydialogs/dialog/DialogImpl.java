@@ -3,12 +3,14 @@ package com.fancyinnovations.fancydialogs.dialog;
 import com.fancyinnovations.fancydialogs.FancyDialogsPlugin;
 import com.fancyinnovations.fancydialogs.api.Dialog;
 import com.fancyinnovations.fancydialogs.api.data.DialogBodyData;
+import com.fancyinnovations.fancydialogs.api.data.DialogBodyItem;
 import com.fancyinnovations.fancydialogs.api.data.DialogButton;
 import com.fancyinnovations.fancydialogs.api.data.DialogData;
 import com.fancyinnovations.fancydialogs.api.data.inputs.DialogCheckbox;
 import com.fancyinnovations.fancydialogs.api.data.inputs.DialogInput;
 import com.fancyinnovations.fancydialogs.api.data.inputs.DialogSelect;
 import com.fancyinnovations.fancydialogs.api.data.inputs.DialogTextField;
+import de.oliver.fancyanalytics.logger.properties.ThrowableProperty;
 import de.oliver.fancysitula.api.dialogs.FS_CommonDialogData;
 import de.oliver.fancysitula.api.dialogs.FS_Dialog;
 import de.oliver.fancysitula.api.dialogs.FS_DialogAction;
@@ -18,13 +20,17 @@ import de.oliver.fancysitula.api.dialogs.actions.FS_DialogActionButtonAction;
 import de.oliver.fancysitula.api.dialogs.actions.FS_DialogCopyToClipboardAction;
 import de.oliver.fancysitula.api.dialogs.actions.FS_DialogCustomAction;
 import de.oliver.fancysitula.api.dialogs.body.FS_DialogBody;
+import de.oliver.fancysitula.api.dialogs.body.FS_DialogItemBody;
 import de.oliver.fancysitula.api.dialogs.body.FS_DialogTextBody;
 import de.oliver.fancysitula.api.dialogs.inputs.*;
 import de.oliver.fancysitula.api.dialogs.types.FS_MultiActionDialog;
 import de.oliver.fancysitula.api.dialogs.types.FS_NoticeDialog;
 import de.oliver.fancysitula.api.entities.FS_RealPlayer;
 import de.oliver.fancysitula.factories.FancySitula;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
 import org.lushplugins.chatcolorhandler.common.parser.Parsers;
 import org.lushplugins.chatcolorhandler.paper.PaperColor;
 
@@ -77,6 +83,47 @@ public class DialogImpl extends Dialog {
         return true;
     }
 
+    /**
+     * Builds the item body for the given item.
+     *
+     * @return the item body, or null if the item is invalid
+     */
+    private @Nullable FS_DialogItemBody buildItemBody(Player player, DialogBodyItem itemData, @Nullable FS_DialogTextBody description, String[] args) {
+        if (itemData.item() == null || itemData.item().isBlank()) {
+            FancyDialogsPlugin.get().getFancyLogger().warn("Missing item in body of dialog " + id);
+            return null;
+        }
+
+        String itemString = replaceArgs(itemData.item(), args);
+        PaperColor colorHandler = PaperColor.handler();
+        itemString = colorHandler.parsers().parseString(itemString, player, new Parsers(colorHandler).placeholder());
+
+        ItemStack item;
+        try {
+            item = Bukkit.getItemFactory().createItemStack(itemString);
+        } catch (IllegalArgumentException e) {
+            FancyDialogsPlugin.get().getFancyLogger().warn("Invalid item '" + itemString + "' in body of dialog " + id, ThrowableProperty.of(e));
+            return null;
+        }
+
+        // Minecraft does not allow empty items (e.g. air) in dialogs
+        if (item.isEmpty()) {
+            FancyDialogsPlugin.get().getFancyLogger().warn("Empty item '" + itemString + "' in body of dialog " + id);
+            return null;
+        }
+
+        return new FS_DialogItemBody(
+                item,
+                description,
+                itemData.showDecorations() == null || itemData.showDecorations(),
+                itemData.showTooltip() == null || itemData.showTooltip(),
+                (itemData.width() == null || itemData.width() <= 0 || itemData.width() > 256)
+                        ? 16 : itemData.width(),
+                (itemData.height() == null || itemData.height() <= 0 || itemData.height() > 256)
+                        ? 16 : itemData.height()
+        );
+    }
+
     private FS_Dialog buildForPlayer(Player player, String[] args) {
         List<FS_DialogBody> body = new ArrayList<>();
         for (DialogBodyData bodyData : data.body()) {
@@ -85,12 +132,27 @@ public class DialogImpl extends Dialog {
                     ? bodyData.width()
                     : 200;
 
-            String bodyText = replaceArgs(bodyData.text(), args);
-            FS_DialogTextBody fsDialogTextBody = new FS_DialogTextBody(
-                    PaperColor.handler().translateRaw(bodyText, player, Parsers::placeholder),
-                    textWidth
-            );
-            body.add(fsDialogTextBody);
+            FS_DialogTextBody fsDialogTextBody = null;
+            if (bodyData.text() != null) {
+                String bodyText = replaceArgs(bodyData.text(), args);
+                fsDialogTextBody = new FS_DialogTextBody(
+                        PaperColor.handler().translateRaw(bodyText, player, Parsers::placeholder),
+                        textWidth
+                );
+            }
+
+            if (bodyData.item() != null) {
+                FS_DialogItemBody fsDialogItemBody = buildItemBody(player, bodyData.item(), fsDialogTextBody, args);
+                if (fsDialogItemBody != null) {
+                    body.add(fsDialogItemBody);
+                    continue;
+                }
+            }
+
+            // Also used as fallback if the item is invalid
+            if (fsDialogTextBody != null) {
+                body.add(fsDialogTextBody);
+            }
         }
 
         List<FS_DialogInput> inputs = new ArrayList<>();

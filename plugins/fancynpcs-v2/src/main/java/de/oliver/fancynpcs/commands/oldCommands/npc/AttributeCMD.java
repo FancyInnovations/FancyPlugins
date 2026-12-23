@@ -7,6 +7,7 @@ import de.oliver.fancynpcs.api.Npc;
 import de.oliver.fancynpcs.api.NpcAttribute;
 import de.oliver.fancynpcs.api.events.NpcModifyEvent;
 import de.oliver.fancynpcs.commands.oldCommands.exceptions.ReplyingParseException;
+import de.oliver.fancynpcs.utils.AttributeValues;
 import org.bukkit.command.CommandSender;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
@@ -96,8 +97,8 @@ public enum AttributeCMD {
     public String parseAttributeValue(final CommandContext<CommandSender> context, final CommandInput input) {
         // Getting the 'attribute' argument that should already exist within the command context.
         final NpcAttribute attribute = context.get("attribute");
-        // Reading the string, which is supposed to be an attribute name.
-        final String value = input.read(input.remainingLength());
+        // Reading the string, which is supposed to be an attribute value.
+        final String value = AttributeValues.resolveHand(context.sender(), attribute, input.read(input.remainingLength()));
         // Sending error message if attribute is null or cannot accept provided value.
         if (!attribute.isValidValue(value))
             throw ReplyingParseException.replying(() -> translator.translate("command_invalid_attribute_value").withPrefix().replaceStripped("input", value).send(context.sender()));
@@ -115,7 +116,11 @@ public enum AttributeCMD {
     public List<String> suggestAttributeValue(final CommandContext<CommandSender> context, final CommandInput input) {
         final Npc npc = context.get("npc");
         final NpcAttribute attribute = context.get("attribute");
-        return attributeManager.getAttributeByName(npc.getData().getType(), attribute.getName()).getPossibleValues();
+        final List<String> suggestions = attributeManager.getAttributeByName(npc.getData().getType(), attribute.getName()).getPossibleValues();
+        // If applicable, adding '@hand' placeholder which is replaced with type of the item player currently have in their hand.
+        if (AttributeValues.canUseHand(context.sender(), attribute))
+            suggestions.add(AttributeValues.HAND_PLACEHOLDER);
+        return suggestions;
     }
 
 }

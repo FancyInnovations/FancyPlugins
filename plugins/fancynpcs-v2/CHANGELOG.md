@@ -1,3 +1,6 @@
+- Added the `carried` attribute to Enderman NPCs to make them carry a block (`none` to remove it)
+- Added the `pumpkin` attribute to Snow Golem NPCs to show or hide their pumpkin
+- Added support for `@hand` as value for block attributes (`carried` for Enderman and `block` for Block Display NPCs)
 - Fixed recessive genes having no effect on panda NPCs
 - Fixed NPC position and rotation updates by using the correct entity position synchronization packets, including on Minecraft 26.4.1
 - Fixed painting NPCs spawning with an invalid facing direction by using their configured yaw

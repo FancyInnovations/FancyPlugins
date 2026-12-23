@@ -1,6 +1,7 @@
 package de.oliver.fancynpcs.commands.lampCommands.types;
 
 import de.oliver.fancynpcs.api.NpcAttribute;
+import de.oliver.fancynpcs.utils.AttributeValues;
 import org.jetbrains.annotations.NotNull;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 import revxrsal.commands.node.ExecutionContext;
@@ -16,8 +17,8 @@ public final class AttributeValueCommandType implements ParameterType<BukkitComm
 
     @Override
     public String parse(@NotNull MutableStringStream input, @NotNull ExecutionContext<BukkitCommandActor> context) {
-        String value = input.consumeRemaining();
         NpcAttribute attribute = context.getResolvedArgument("attribute");
+        String value = AttributeValues.resolveHand(context.actor().sender(), attribute, input.consumeRemaining());
         if (!attribute.isValidValue(value)) {
             throw new FancyNpcsParameterException("command_invalid_attribute_value", value);
         }

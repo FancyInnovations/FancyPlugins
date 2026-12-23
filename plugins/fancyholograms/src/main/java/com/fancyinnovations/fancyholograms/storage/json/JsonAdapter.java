@@ -2,6 +2,7 @@ package com.fancyinnovations.fancyholograms.storage.json;
 
 import com.fancyinnovations.fancyholograms.api.FancyHolograms;
 import com.fancyinnovations.fancyholograms.api.data.HologramData;
+import com.fancyinnovations.fancyholograms.api.data.TextHologramData;
 import com.fancyinnovations.fancyholograms.api.trait.HologramTrait;
 import com.fancyinnovations.fancyholograms.api.trait.HologramTraitRegistry;
 import com.fancyinnovations.fancyholograms.storage.json.model.*;
@@ -63,7 +64,7 @@ public class JsonAdapter {
         );
     }
 
-    public static JsonTextHologramData textHologramDataToJson(com.fancyinnovations.fancyholograms.api.data.TextHologramData data) {
+    public static JsonTextHologramData textHologramDataToJson(TextHologramData data) {
         return new JsonTextHologramData(
                 data.getText(),
                 data.hasTextShadow(),
@@ -71,7 +72,8 @@ public class JsonAdapter {
                 data.getTextAlignment(),
                 data.getTextUpdateInterval(),
                 data.getBackground() == null ? "" : "#" + Integer.toHexString(data.getBackground().asARGB()),
-                Byte.toUnsignedInt(data.getTextOpacity())
+                Byte.toUnsignedInt(data.getTextOpacity()),
+                data.getLineWidth()
         );
     }
 
@@ -87,7 +89,7 @@ public class JsonAdapter {
         );
     }
 
-    public static JsonDataUnion toUnion(com.fancyinnovations.fancyholograms.api.data.TextHologramData data) {
+    public static JsonDataUnion toUnion(TextHologramData data) {
         JsonHologramData hologramData = hologramDataToJson(data);
         JsonDisplayHologramData displayHologramData = displayHologramDataToJson(data);
         JsonTextHologramData textHologramData = textHologramDataToJson(data);
@@ -163,14 +165,16 @@ public class JsonAdapter {
 
         HologramData hologramData = switch (data.hologram_data().type()) {
             case TEXT ->
-                    new com.fancyinnovations.fancyholograms.api.data.TextHologramData(data.hologram_data().name(), loc)
+                    new TextHologramData(data.hologram_data().name(), loc)
                             .setText(data.text_data().text()) // text data
+                            .setLineWidth(data.text_data().line_width() != null && data.text_data().line_width() > 0
+                                    ? data.text_data().line_width() : TextHologramData.DEFAULT_LINE_WIDTH)
                             .setBackground(data.text_data().background_color())
                             .setTextAlignment(data.text_data().text_alignment())
                             .setTextShadow(data.text_data().text_shadow())
                             .setSeeThrough(data.text_data().see_through())
                             .setTextUpdateInterval(data.text_data().text_update_interval())
-                            .setTextOpacity(data.text_data().text_opacity() != null ? data.text_data().text_opacity().byteValue() : com.fancyinnovations.fancyholograms.api.data.TextHologramData.DEFAULT_TEXT_OPACITY)
+                            .setTextOpacity(data.text_data().text_opacity() != null ? data.text_data().text_opacity().byteValue() : TextHologramData.DEFAULT_TEXT_OPACITY)
                             .setBillboard(data.display_data().billboard()) // display data
                             .setScale(scale)
                             .setTranslation(translation)

@@ -88,7 +88,8 @@ public final class HologramUpdateEvent extends HologramEvent {
         GLOWING,
         TEXT_OPACITY,
         ITEM,
-        BLOCK;
+        BLOCK,
+        LINE_WIDTH;
     }
 
 }

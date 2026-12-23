@@ -106,6 +106,10 @@ public final class InfoCMD extends FancyContext {
                     .replace("alignment", textData.getTextAlignment().name())
                     .send(actor.sender());
 
+            translator.translate("commands.hologram.info.line_width")
+                    .replace("width", String.valueOf(textData.getLineWidth()))
+                    .send(actor.sender());
+
             translator.translate("commands.hologram.info.see_through")
                     .replace("enabled", textData.isSeeThrough() ? "enabled" : "disabled")
                     .send(actor.sender());

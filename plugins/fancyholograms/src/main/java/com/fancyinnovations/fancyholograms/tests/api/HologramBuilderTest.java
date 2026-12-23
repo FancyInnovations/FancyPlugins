@@ -43,6 +43,7 @@ public class HologramBuilderTest {
             throw new AssertionError("Hologram is not a text hologram");
         }
         expect(data.getTextOpacity()).toEqual(TextHologramData.DEFAULT_TEXT_OPACITY);
+        expect(data.getLineWidth()).toEqual(1000);
     }
 
     @FPTest(name = "Test text hologram builder with one line")
@@ -155,6 +156,52 @@ public class HologramBuilderTest {
 
         TextHologramData copy = data.copy("TestCopy");
         expect(copy.getTextOpacity()).toEqual((byte) 200);
+    }
+
+    @FPTest(name = "Test text hologram builder with line width")
+    public void testTextHologramBuilderWithLineWidth(Player player) {
+        Hologram hologram = TextHologramBuilder.create("Test", player.getLocation())
+                .lineWidth(160)
+                .build();
+
+        if (!(hologram.getData() instanceof TextHologramData data)) {
+            throw new AssertionError("Hologram is not a text hologram");
+        }
+
+        expect(data.getLineWidth()).toEqual(160);
+        TextHologramData copy = data.copy("TestCopy");
+        expect(copy.getLineWidth()).toEqual(160);
+
+        data.consumeChanges();
+        data.setLineWidth(160);
+        expect(data.hasChanges()).toBe(false);
+
+        data.setLineWidth(200);
+        expect(data.hasChanges()).toBe(true);
+        expect(data.getLineWidth()).toEqual(200);
+        expect(copy.getLineWidth()).toEqual(160);
+
+        try {
+            data.setLineWidth(0);
+            throw new AssertionError("A line width of zero should be rejected");
+        } catch (IllegalArgumentException expected) {
+            expect(data.getLineWidth()).toEqual(200);
+        }
+    }
+
+    @FPTest(name = "Test that copying manual visibility preserves distant viewers")
+    public void testCopyManualVisibility(Player player) {
+        Hologram hologram = TextHologramBuilder.create("TestManualVisibility", player.getLocation()).build();
+        TextHologramData data = (TextHologramData) hologram.getData();
+        data.setVisibility(Visibility.MANUAL);
+        Visibility.ManualVisibility.addDistantViewer(hologram, player.getUniqueId());
+
+        try {
+            data.copy(data.getName()).setLineWidth(160);
+            expect(Visibility.ManualVisibility.canSee(player, hologram)).toBe(true);
+        } finally {
+            Visibility.ManualVisibility.remove(hologram);
+        }
     }
 
     @FPTest(name = "Test item hologram builder")

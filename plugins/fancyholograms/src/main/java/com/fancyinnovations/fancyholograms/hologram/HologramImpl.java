@@ -189,7 +189,7 @@ public final class HologramImpl extends Hologram {
             textDisplay.setText(text);
 
             // line width
-            textDisplay.setLineWidth(Hologram.LINE_WIDTH);
+            textDisplay.setLineWidth(textData.getLineWidth());
 
             // opacity
             textDisplay.setTextOpacity(textData.getTextOpacity());

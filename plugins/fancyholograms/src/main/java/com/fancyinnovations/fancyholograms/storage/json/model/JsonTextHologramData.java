@@ -11,6 +11,7 @@ public record JsonTextHologramData(
         TextDisplay.TextAlignment text_alignment,
         Integer text_update_interval,
         String background_color,
-        Integer text_opacity
+        Integer text_opacity,
+        Integer line_width
 ) {
 }

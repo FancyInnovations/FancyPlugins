@@ -7,7 +7,7 @@ The main changes are:
 - Rewritten commands with configurable translations, hologram selection, and more editing options
 - JSON storage with folders for organizing holograms and automatic backups
 - Traits for interactions, multiple pages, file content, and custom behavior
-- Text opacity, block-state customization, and colored outlines for item and block holograms
+- Text opacity, configurable line width, block-state customization, and colored outlines for item and block holograms
 - A new API with builders, a hologram registry, a visibility controller, and extensible traits
 
 Text, item, and block holograms, MiniMessage and legacy formatting, PlaceholderAPI, MiniPlaceholders, and NPC linking remain available.
@@ -185,6 +185,17 @@ The command accepts percentages from 0 to 100, with or without the `%` suffix. T
 
 The API and JSON storage represent opacity as a value from 0 to 255. See the [builder examples](#builders).
 
+### Text line width
+
+Set the maximum text line width in pixels before the Minecraft client wraps text.
+
+```text
+/hologram edit <hologram> line_width <width>
+/hologram edit welcome line_width 200
+```
+
+The width must be a positive integer. The default is 1000 pixels for new and existing holograms without a saved width. The current width is shown by `/hologram info <hologram>`. The edit command requires `fancyholograms.commands.hologram.edit.line_width`.
+
 ### Block states
 
 Block holograms can display block-state properties, such as the facing direction of stairs or whether a lamp is lit:
@@ -269,7 +280,8 @@ Each file contains an array of holograms. A text hologram might look like this; 
       "text_alignment": "CENTER",
       "text_update_interval": 1000,
       "background_color": "#40000000",
-      "text_opacity": 255
+      "text_opacity": 255,
+      "line_width": 200
     }
   }
 ]
@@ -279,7 +291,7 @@ The components are:
 
 - `hologram_data`: name, type, location, world, visibility, NPC link, and attached trait names
 - `display_data`: scale, translation, billboard, brightness, shadows, and glowing
-- `text_data`: text, alignment, background, shadow, update interval, and opacity
+- `text_data`: text, alignment, background, shadow, update interval, opacity, and line width
 
 Item and block holograms use `item_data` or `block_data` instead of `text_data`. Item data is serialized as Base64, and block data includes the material and any state properties.
 
@@ -492,6 +504,7 @@ import org.bukkit.entity.TextDisplay;
 
 Hologram hologram = TextHologramBuilder.create("Test", player.getLocation())
         .text("<gold>Welcome!", "Enjoy your stay.")
+        .lineWidth(200)
         .background(Color.BLACK)
         .textAlignment(TextDisplay.TextAlignment.LEFT)
         .textShadow(true)
@@ -513,7 +526,7 @@ Hologram hologram = TextHologramBuilder.create("Test", player.getLocation())
 
 `build()` creates the hologram without registering it. `buildAndRegister()` also registers it with FancyHolograms.
 
-Text update intervals are measured in **milliseconds**; display interpolation durations are measured in **ticks**. Text opacity uses 0–255; the byte overload also accepts `-1` for fully opaque text.
+Text update intervals are measured in **milliseconds**; display interpolation durations are measured in **ticks**. Text opacity uses 0–255; the byte overload also accepts `-1` for fully opaque text. Line width is measured in pixels.
 
 Call type-specific methods such as `textOpacity` or `blockState` before shared methods such as `visibilityDistance`, because shared methods return the base `HologramBuilder` type.
 

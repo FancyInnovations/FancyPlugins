@@ -19,6 +19,7 @@ public class TextHologramData extends DisplayHologramData {
     public static final List<String> DEFAULT_TEXT = List.of(
             "<gray>Use <#ffcc24>/hologram edit <hologram> <gray>to edit this hologram."
     );
+    public static final int DEFAULT_LINE_WIDTH = Hologram.LINE_WIDTH;
     public static final TextDisplay.TextAlignment DEFAULT_TEXT_ALIGNMENT = TextDisplay.TextAlignment.CENTER;
     public static final boolean DEFAULT_TEXT_SHADOW_STATE = false;
     public static final boolean DEFAULT_SEE_THROUGH = false;
@@ -26,6 +27,7 @@ public class TextHologramData extends DisplayHologramData {
     public static final byte DEFAULT_TEXT_OPACITY = (byte) -1;
 
     private List<String> text = new ArrayList<>(DEFAULT_TEXT);
+    private int lineWidth = DEFAULT_LINE_WIDTH;
     private Color background = null;
     private TextDisplay.TextAlignment textAlignment = DEFAULT_TEXT_ALIGNMENT;
     private boolean textShadow = DEFAULT_TEXT_SHADOW_STATE;
@@ -76,6 +78,32 @@ public class TextHologramData extends DisplayHologramData {
     public TextHologramData clearText() {
         text.clear();
         setHasChanges(true);
+        return this;
+    }
+
+    /**
+     * @return the maximum line width in pixels before the client wraps text
+     */
+    public int getLineWidth() {
+        return lineWidth;
+    }
+
+    /**
+     * Sets the maximum line width in pixels before the client wraps text.
+     *
+     * @param lineWidth the positive line width in pixels
+     * @throws IllegalArgumentException if the width is less than 1
+     */
+    public TextHologramData setLineWidth(int lineWidth) {
+        if (lineWidth < 1) {
+            throw new IllegalArgumentException("Line width must be positive");
+        }
+
+        if (this.lineWidth != lineWidth) {
+            this.lineWidth = lineWidth;
+            setHasChanges(true);
+        }
+
         return this;
     }
 
@@ -177,6 +205,8 @@ public class TextHologramData extends DisplayHologramData {
             //TODO: maybe return false here?
         }
 
+        int savedLineWidth = section.getInt("line_width", DEFAULT_LINE_WIDTH);
+        lineWidth = savedLineWidth > 0 ? savedLineWidth : DEFAULT_LINE_WIDTH;
         textShadow = section.getBoolean("text_shadow", DEFAULT_TEXT_SHADOW_STATE);
         seeThrough = section.getBoolean("see_through", DEFAULT_SEE_THROUGH);
         textUpdateInterval = section.getInt("update_text_interval", DEFAULT_TEXT_UPDATE_INTERVAL);
@@ -211,6 +241,7 @@ public class TextHologramData extends DisplayHologramData {
     public boolean write(ConfigurationSection section, String name) {
         super.write(section, name);
         section.set("text", text);
+        section.set("line_width", lineWidth);
         section.set("text_shadow", textShadow);
         section.set("see_through", seeThrough);
         section.set("text_alignment", textAlignment.name().toLowerCase(Locale.ROOT));
@@ -237,6 +268,7 @@ public class TextHologramData extends DisplayHologramData {
         TextHologramData textHologramData = new TextHologramData(name, getLocation());
         textHologramData
                 .setText(new ArrayList<>(this.getText()))
+                .setLineWidth(this.getLineWidth())
                 .setBackground(this.getBackground())
                 .setTextAlignment(this.getTextAlignment())
                 .setTextShadow(this.hasTextShadow())

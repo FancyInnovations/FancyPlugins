@@ -362,6 +362,7 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
         lamp.register(SeeThroughCMD.INSTANCE);
         lamp.register(ShadowRadiusCMD.INSTANCE);
         lamp.register(ShadowStrengthCMD.INSTANCE);
+        lamp.register(LineWidthCMD.INSTANCE);
         lamp.register(TextAlignmentCMD.INSTANCE);
         lamp.register(TextShadowCMD.INSTANCE);
         lamp.register(TextOpacityCMD.INSTANCE);

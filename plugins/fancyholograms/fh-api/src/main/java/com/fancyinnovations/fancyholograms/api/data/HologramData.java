@@ -201,11 +201,11 @@ public class HologramData implements YamlData {
     public HologramData setVisibility(@NotNull Visibility visibility) {
         if (!Objects.equals(this.visibility, visibility)) {
             this.visibility = visibility;
-            setHasChanges(true);
-
-            if (this.visibility.equals(Visibility.MANUAL)) {
-                Visibility.ManualVisibility.clear();
+            if (this.visibility.equals(Visibility.MANUAL) && onModify != null
+                    && FancyHolograms.get().getRegistry().get(name).filter(hologram -> hologram.getData() == this).isPresent()) {
+                Visibility.ManualVisibility.remove(name);
             }
+            setHasChanges(true);
         }
 
         return this;

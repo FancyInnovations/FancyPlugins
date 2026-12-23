@@ -56,6 +56,16 @@ public class TextHologramBuilder extends HologramBuilder {
     }
 
     /**
+     * Sets the maximum line width in pixels before the client wraps text.
+     *
+     * @param lineWidth the positive line width in pixels
+     */
+    public TextHologramBuilder lineWidth(int lineWidth) {
+        ((TextHologramData) data).setLineWidth(lineWidth);
+        return this;
+    }
+
+    /**
      * Sets the background color of the text hologram.
      *
      * @param background the background color

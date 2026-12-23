@@ -1,0 +1,2 @@
+- You can now press the Quick Actions key (G) to open the Quick Actions dialog
+- Items are now supported in the body of a dialog

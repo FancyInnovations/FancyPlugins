@@ -1,5 +1,6 @@
 package com.fancyinnovations.fancydialogs.loaders;
 
+import com.fancyinnovations.fancydialogs.quickactions.QuickActionsLauncher;
 import io.papermc.paper.plugin.bootstrap.BootstrapContext;
 import io.papermc.paper.plugin.bootstrap.PluginBootstrap;
 import io.papermc.paper.plugin.bootstrap.PluginProviderContext;
@@ -9,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 public class FancyDialogsBootstrapper implements PluginBootstrap {
     @Override
     public void bootstrap(@NotNull BootstrapContext bootstrapContext) {
-
+        QuickActionsLauncher.register(bootstrapContext);
     }
 
     @Override

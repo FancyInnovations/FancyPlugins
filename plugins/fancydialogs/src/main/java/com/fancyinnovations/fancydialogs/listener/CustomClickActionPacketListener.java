@@ -5,6 +5,8 @@ import com.fancyinnovations.fancydialogs.api.Dialog;
 import com.fancyinnovations.fancydialogs.api.DialogAction;
 import com.fancyinnovations.fancydialogs.api.data.DialogButton;
 import com.fancyinnovations.fancydialogs.api.events.DialogButtonClickedEvent;
+import com.fancyinnovations.fancydialogs.config.FDFeatureFlags;
+import com.fancyinnovations.fancydialogs.quickactions.QuickActionsLauncher;
 import de.oliver.fancysitula.api.packets.FS_ServerboundCustomClickActionPacket;
 import de.oliver.fancysitula.api.packets.FS_ServerboundPacket;
 import de.oliver.fancysitula.api.utils.FS_PacketListener;
@@ -33,6 +35,14 @@ public class CustomClickActionPacketListener {
     private void onPacketReceived(FS_PacketListener.PacketReceivedEvent event) {
         if (!(event.packet() instanceof FS_ServerboundCustomClickActionPacket packet)) {
             return; // Ignore if the packet is not of the expected type
+        }
+
+        if (packet.getId().equals(QuickActionsLauncher.OPEN_MENU_ACTION)) {
+            if (!FDFeatureFlags.DISABLE_QUICK_ACTIONS_DIALOG.isEnabled()) {
+                event.player().getScheduler().run(FancyDialogsPlugin.get(), task ->
+                        QuickActionsLauncher.openMenu(event.player()), null);
+            }
+            return;
         }
 
         if (!packet.getId().namespace().equals("fancysitula") && !packet.getId().namespace().equals("fancydialogs_dialog_action")) {

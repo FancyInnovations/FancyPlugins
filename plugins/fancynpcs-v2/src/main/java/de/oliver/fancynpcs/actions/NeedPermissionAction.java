@@ -20,7 +20,14 @@ public class NeedPermissionAction extends PlayerNpcAction {
         require(!permission.isEmpty(), "Expected a permission");
 
         return (context, player) -> {
-            if (player.hasPermission(permission) == invertCheck) {
+            boolean hasPermission = player.hasPermission(permission);
+
+            if (invertCheck) {
+                checkCondition(context, player, !hasPermission);
+                return;
+            }
+
+            if (!hasPermission) {
                 FancyNpcsPlugin.get().getTranslator().translate("action_missing_permissions").send(player);
                 context.fail();
             }

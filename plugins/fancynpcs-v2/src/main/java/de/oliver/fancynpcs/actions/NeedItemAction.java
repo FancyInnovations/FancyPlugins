@@ -23,7 +23,12 @@ public class NeedItemAction extends PlayerNpcAction {
         return (context, player) -> {
             boolean hasItem = player.getInventory().contains(material, amount);
 
-            if (hasItem == invertCheck) {
+            if (invertCheck) {
+                checkCondition(context, player, !hasItem);
+                return;
+            }
+
+            if (!hasItem) {
                 FancyNpcsPlugin.get().getTranslator().translate("action_missing_item")
                         .replace("item", material.name())
                         .replace("amount", String.valueOf(amount))

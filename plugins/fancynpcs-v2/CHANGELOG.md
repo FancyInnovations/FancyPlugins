@@ -6,6 +6,7 @@
 - Fixed painting NPCs spawning with an invalid facing direction by using their configured yaw
 - Fixed mirror-skin NPCs for players with missing or empty skin textures. They now fall back to the NPC's own skin
 - Fixed Adventure version compatibility when validating clickable `run_command` actions in NPC display names
+- Fixed the `need_item` and `need_permission` actions sending a wrong message when an inverted check (`!`) fails
 - Fixed the Citizens converter aborting when a single NPC fails to convert. Failed NPCs are now reported and skipped
 - Updated the bundled packet library to use Minecraft's packet codecs for animation, head rotation, and passenger packets
 

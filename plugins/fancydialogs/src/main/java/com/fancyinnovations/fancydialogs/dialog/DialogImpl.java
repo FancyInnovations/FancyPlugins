@@ -14,11 +14,7 @@ import de.oliver.fancyanalytics.logger.properties.ThrowableProperty;
 import de.oliver.fancysitula.api.dialogs.FS_CommonDialogData;
 import de.oliver.fancysitula.api.dialogs.FS_Dialog;
 import de.oliver.fancysitula.api.dialogs.FS_DialogAction;
-import de.oliver.fancysitula.api.dialogs.actions.FS_CommonButtonData;
-import de.oliver.fancysitula.api.dialogs.actions.FS_DialogActionButton;
-import de.oliver.fancysitula.api.dialogs.actions.FS_DialogActionButtonAction;
-import de.oliver.fancysitula.api.dialogs.actions.FS_DialogCopyToClipboardAction;
-import de.oliver.fancysitula.api.dialogs.actions.FS_DialogCustomAction;
+import de.oliver.fancysitula.api.dialogs.actions.*;
 import de.oliver.fancysitula.api.dialogs.body.FS_DialogBody;
 import de.oliver.fancysitula.api.dialogs.body.FS_DialogItemBody;
 import de.oliver.fancysitula.api.dialogs.body.FS_DialogTextBody;
@@ -34,13 +30,11 @@ import org.jetbrains.annotations.Nullable;
 import org.lushplugins.chatcolorhandler.common.parser.Parsers;
 import org.lushplugins.chatcolorhandler.paper.PaperColor;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 public class DialogImpl extends Dialog {
+
+    public static final String CLOSE_ACTION_ID = "fancydialogs_dialog_action--close";
 
     public DialogImpl(String id, DialogData data) {
         super(id, data);
@@ -71,13 +65,19 @@ public class DialogImpl extends Dialog {
     }
 
     private boolean checkRequirements(Player player, Map<String, String> requirements) {
-        if (requirements == null) { return true; }
-        if (requirements.get("type") == null) { return true; }
+        if (requirements == null) {
+            return true;
+        }
+        if (requirements.get("type") == null) {
+            return true;
+        }
         if (requirements.get("type").equals("permission")) {
             return checkPerm(player, requirements.get("permission"));
         }
         if (requirements.get("type").equals("stringMatch")) {
-            if (requirements.get("input") == null || requirements.get("output") == null) { return true; }
+            if (requirements.get("input") == null || requirements.get("output") == null) {
+                return true;
+            }
             return PaperColor.handler().translateRaw(requirements.get("input"), player, Parsers::placeholder).equals(PaperColor.handler().translateRaw(requirements.get("output"), player, Parsers::placeholder));
         }
         return true;
@@ -158,7 +158,9 @@ public class DialogImpl extends Dialog {
         List<FS_DialogInput> inputs = new ArrayList<>();
         if (data.inputs() != null) {
             for (DialogInput input : data.inputs().all()) {
-                if (!checkRequirements(player, input.getRequirements())) { continue; }
+                if (!checkRequirements(player, input.getRequirements())) {
+                    continue;
+                }
                 FS_DialogInputControl control = null;
                 if (input instanceof DialogTextField textField) {
                     String label = replaceArgs(textField.getLabel(), args);
@@ -210,10 +212,12 @@ public class DialogImpl extends Dialog {
         List<FS_DialogActionButton> actions = new ArrayList<>();
         for (DialogButton button : data.buttons()) {
             FS_DialogActionButtonAction buttonAction;
-            if (!checkRequirements(player, button.requirements())) { continue; }
+            if (!checkRequirements(player, button.requirements())) {
+                continue;
+            }
 
             if (button.actions().size() == 1 &&
-                button.actions().getFirst().name().equals("copy_to_clipboard")) {
+                    button.actions().getFirst().name().equals("copy_to_clipboard")) {
                 String clipboardData = replaceArgs(button.actions().getFirst().data(), args);
                 String text = PaperColor.handler().translateRaw(
                         clipboardData,
@@ -296,6 +300,12 @@ public class DialogImpl extends Dialog {
         String title = replaceArgs(data.title(), args);
         String translatedTitle = PaperColor.handler().translateRaw(title, player, Parsers::placeholder);
 
+        FS_DialogAction afterAction = switch (data.afterActionOrDefault()) {
+            case CLOSE -> FS_DialogAction.CLOSE;
+            case NONE -> FS_DialogAction.NONE;
+            case WAIT_FOR_RESPONSE -> FS_DialogAction.WAIT_FOR_RESPONSE;
+        };
+
         if (actions.isEmpty()) {
             return new FS_NoticeDialog(
                     new FS_CommonDialogData(
@@ -303,7 +313,7 @@ public class DialogImpl extends Dialog {
                             translatedTitle,
                             data.canCloseWithEscape(),
                             false,
-                            FS_DialogAction.CLOSE,
+                            afterAction,
                             body,
                             inputs
                     ),
@@ -314,8 +324,8 @@ public class DialogImpl extends Dialog {
                                     150 // default button width
                             ),
                             new FS_DialogCustomAction(
-                                    "fancydialogs_dialog_action--none",
-                                    Map.of())
+                                    afterAction == FS_DialogAction.CLOSE ? "fancydialogs_dialog_action--none" : CLOSE_ACTION_ID,
+                                    Map.of("dialog_id", id))
                     )
             );
         }
@@ -326,7 +336,7 @@ public class DialogImpl extends Dialog {
                         translatedTitle,
                         data.canCloseWithEscape(),
                         false,
-                        FS_DialogAction.CLOSE,
+                        afterAction,
                         body,
                         inputs
                 ),

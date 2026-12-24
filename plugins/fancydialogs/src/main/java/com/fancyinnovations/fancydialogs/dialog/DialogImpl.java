@@ -373,9 +373,14 @@ public class DialogImpl extends Dialog {
             return false;
         }
 
+        int closeTimeout = FancyDialogsPlugin.get().getFancyDialogsConfig().getCloseTimeout();
+        if (closeTimeout <= 0) {
+            return true; // no timeout
+        }
+
         long openedAt = viewers.get(uuid);
         long now = System.currentTimeMillis();
-        if (now - openedAt > FancyDialogsPlugin.get().getFancyDialogsConfig().getCloseTimeout()) {
+        if (now - openedAt > closeTimeout) {
             viewers.remove(uuid);
             return false;
         }

@@ -9,6 +9,7 @@ messages:
       open:
         self: "Opened dialog {primaryColor}{id}{secondaryColor}."
         other: "Opened dialog {primaryColor}{id}{secondaryColor} for {target}."
+        no_permission_others: "You do not have permission to open dialogs for other players."
         console_requires_target: "Console must specify a target player to open dialog {primaryColor}{id}{secondaryColor}. Use: /dialog open {id} <player>"
       list:
         empty: "There are no dialogs registered."

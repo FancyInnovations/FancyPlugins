@@ -1,2 +1,3 @@
 - You can now press the Quick Actions key (G) to open the Quick Actions dialog
 - Items are now supported in the body of a dialog
+- Opening a dialog for other players with `/dialog open <dialog> <player>` now requires the `fancydialogs.commands.dialog.open.others` permission in addition to `fancydialogs.commands.dialog.open`

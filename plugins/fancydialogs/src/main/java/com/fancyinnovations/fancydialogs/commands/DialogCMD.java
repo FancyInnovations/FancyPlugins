@@ -73,6 +73,14 @@ public final class DialogCMD {
                         .send(actor.sender());
             }
         } else {
+            boolean targetsOthers = target.stream().anyMatch(player -> !player.equals(actor.sender()));
+            if (targetsOthers && !actor.sender().hasPermission("fancydialogs.commands.dialog.open.others")) {
+                translator.translate("commands.dialog.open.no_permission_others")
+                        .withPrefix()
+                        .send(actor.sender());
+                return;
+            }
+
             for (Player player : target) {
                 dialog.open(player, dialogArgs);
             }

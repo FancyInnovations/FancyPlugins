@@ -23,7 +23,8 @@ public class WorldCreateCMD extends FancyContext {
             @Flag @Optional Long seed,
             @Flag @Optional World.Environment environment,
             @Flag @Optional @Suggest({"normal", "flat", "amplified", "large_biomes"}) String generator,
-            @Switch(shorthand = 'x') @Optional Boolean structures
+            @Switch(shorthand = 'x') @Optional Boolean structures,
+            @Flag("pre-generate") @Optional @Range(min = 1, max = 29_999_984) Integer preGenerateRadius
     ) {
         if (!WorldCreationService.isValidName(name)) {
             translator.translate("commands.world.create.invalid_name")
@@ -58,5 +59,9 @@ public class WorldCreateCMD extends FancyContext {
                 .withPrefix()
                 .replace("worldName", name)
                 .send(actor.sender());
+
+        if (preGenerateRadius != null && result.status() == WorldCreationService.Status.CREATED) {
+            WorldPreGenerateCMD.INSTANCE.start(actor.sender(), result.world().getBukkitWorld(), preGenerateRadius);
+        }
     }
 }

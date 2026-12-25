@@ -49,6 +49,7 @@ public final class WorldOperations {
         }
 
         plugin.getFancyLogger().info("The world '" + world.getName() + "' has been linked to FancyWorlds");
+        plugin.getWorldPreGenerator().resume(world);
     }
 
     public static boolean load(FWorldImpl world) {

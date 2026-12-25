@@ -30,6 +30,7 @@ import com.fancyinnovations.fancyworlds.portals.service.PortalServiceImpl;
 import com.fancyinnovations.fancyworlds.portals.storage.json.JsonPortalStorage;
 import com.fancyinnovations.fancyworlds.utils.WorldFileUtils;
 import com.fancyinnovations.fancyworlds.worlds.FWorldImpl;
+import com.fancyinnovations.fancyworlds.pregen.WorldPreGenerator;
 import com.fancyinnovations.fancyworlds.worlds.service.WorldOperations;
 import com.fancyinnovations.fancyworlds.worlds.service.WorldServiceImpl;
 import com.fancyinnovations.fancyworlds.worlds.storage.json.JsonWorldStorage;
@@ -81,6 +82,7 @@ public class FancyWorldsPlugin extends JavaPlugin implements FancyWorlds {
     private PortalSelectionManager portalSelectionManager;
     private PortalWand portalWand;
     private WorldsDialogController dialogs;
+    private WorldPreGenerator worldPreGenerator;
 
     public FancyWorldsPlugin() {
         INSTANCE = this;
@@ -145,6 +147,7 @@ public class FancyWorldsPlugin extends JavaPlugin implements FancyWorlds {
         portalService = new PortalServiceImpl(portalStorage);
         portalSelectionManager = new PortalSelectionManager();
         portalWand = new PortalWand(this);
+        worldPreGenerator = new WorldPreGenerator(this);
 
         fancyLogger.info("Successfully loaded FancyWorlds version %s".formatted(getDescription().getVersion()));
     }
@@ -215,12 +218,16 @@ public class FancyWorldsPlugin extends JavaPlugin implements FancyWorlds {
         metrics.register();
         metrics.checkIfPluginVersionUpdated();
 
+        worldPreGenerator.resumeAll();
+
         fancyLogger.info("Successfully enabled FancyWorlds version %s".formatted(getDescription().getVersion()));
     }
 
     @Override
     public void onDisable() {
         fancyLogger.info("Disabling FancyWorlds version %s...".formatted(getDescription().getVersion()));
+
+        worldPreGenerator.onDisable();
 
         if (dialogs != null) dialogs.shutdown();
 
@@ -257,6 +264,7 @@ public class FancyWorldsPlugin extends JavaPlugin implements FancyWorlds {
         lamp.register(WorldLinkCMD.INSTANCE);
         lamp.register(WorldUnlinkCMD.INSTANCE);
         lamp.register(WorldCreateCMD.INSTANCE);
+        lamp.register(WorldPreGenerateCMD.INSTANCE);
         lamp.register(WorldTeleportCMD.INSTANCE);
         lamp.register(WorldLoadCMD.INSTANCE);
         lamp.register(WorldDeleteCMD.INSTANCE);
@@ -368,5 +376,9 @@ public class FancyWorldsPlugin extends JavaPlugin implements FancyWorlds {
     @Override
     public PortalService getPortalService() {
         return portalService;
+    }
+
+    public WorldPreGenerator getWorldPreGenerator() {
+        return worldPreGenerator;
     }
 }

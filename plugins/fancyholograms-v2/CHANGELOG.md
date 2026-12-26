@@ -4,3 +4,4 @@
 - Fixed concurrent access to hologram viewers and manual visibility tracking
 - Added world-loading checks when showing holograms and checking their visibility distance
 - Fixed hologram position and rotation updates by using the correct entity position synchronization packets, including on Minecraft 26.4.1
+- Fix block tab completion loading legacy material support

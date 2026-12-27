@@ -81,8 +81,8 @@ jobs:
       - name: Build config
         run: ./gradlew :libraries:config:jar
 
-      - name: Build jdb
-        run: ./gradlew :libraries:jdb:jar
+      - name: Build and test JDB
+        run: ./gradlew :libraries:jdb:jar :libraries:jdb:test
 
       - name: Build packets
         run: ./gradlew :libraries:packets:shadowJar

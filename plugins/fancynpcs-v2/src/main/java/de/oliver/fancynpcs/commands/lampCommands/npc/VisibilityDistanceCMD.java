@@ -20,7 +20,7 @@ public final class VisibilityDistanceCMD extends FancyContext {
     private VisibilityDistanceCMD() {
     }
 
-    @Command("npc visibility_distance <npc> <distance>")
+    @Command("npc edit <npc> visibility_distance <distance>")
     @CommandPermission("fancynpcs.command.npc.visibility_distance")
     public void onVisibilityDistance(
             final BukkitCommandActor actor,

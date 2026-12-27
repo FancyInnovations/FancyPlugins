@@ -30,7 +30,7 @@ public final class DisplayNameCMD extends FancyContext {
     private DisplayNameCMD() {
     }
 
-    @Command("npc displayname <npc> <name>")
+    @Command("npc edit <npc> displayname <name>")
     @CommandPermission("fancynpcs.command.npc.displayname")
     public void onDisplayName(
             final BukkitCommandActor actor,

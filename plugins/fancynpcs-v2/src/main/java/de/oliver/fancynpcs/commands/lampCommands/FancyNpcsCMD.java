@@ -23,7 +23,7 @@ public final class FancyNpcsCMD extends FancyContext {
         plugin.getVersionConfig().checkVersionAndDisplay(sender, false);
     }
 
-    @Command("fancynpcs reload")
+    @Command({"fancynpcs config reload", "fancynpcs reload"})
     @CommandPermission("fancynpcs.command.fancynpcs.reload")
     public void onReload(final BukkitCommandActor actor) {
         final CommandSender sender = actor.sender();
@@ -43,7 +43,7 @@ public final class FancyNpcsCMD extends FancyContext {
         translator.translate("fancynpcs_reload_success").withPrefix().send(sender);
     }
 
-    @Command("fancynpcs save")
+    @Command({"fancynpcs storage save", "fancynpcs save"})
     @CommandPermission("fancynpcs.command.fancynpcs.save")
     public void onSave(final BukkitCommandActor actor) {
         final CommandSender sender = actor.sender();

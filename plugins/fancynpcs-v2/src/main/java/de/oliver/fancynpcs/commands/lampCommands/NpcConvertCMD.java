@@ -40,7 +40,7 @@ public final class NpcConvertCMD extends FancyContext {
     private NpcConvertCMD() {
     }
 
-    @Command("npcconvert citizens")
+    @Command({"fancynpcs convert citizens", "npcconvert citizens"})
     @CommandPermission("fancynpcs.command.npcconvert.citizens")
     public void onCitizens(final BukkitCommandActor actor) {
         final CommandSender sender = actor.sender();

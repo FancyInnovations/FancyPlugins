@@ -16,7 +16,7 @@ public final class VisibilityCMD extends FancyContext {
     private VisibilityCMD() {
     }
 
-    @Command("npc visibility <npc> <visibility>")
+    @Command("npc edit <npc> visibility <visibility>")
     @CommandPermission("fancynpcs.command.npc.visibility")
     public void onVisibility(
             final BukkitCommandActor actor,

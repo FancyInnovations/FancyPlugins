@@ -20,7 +20,7 @@ public final class TurnToPlayerDistanceCMD extends FancyContext {
     private TurnToPlayerDistanceCMD() {
     }
 
-    @Command("npc turn_to_player_distance <npc> <distance>")
+    @Command("npc edit <npc> turn_to_player_distance <distance>")
     @CommandPermission("fancynpcs.command.npc.turn_to_player_distance")
     public void onTurnToPlayerDistance(
             final BukkitCommandActor actor,

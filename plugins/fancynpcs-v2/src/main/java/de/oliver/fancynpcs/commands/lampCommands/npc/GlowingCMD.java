@@ -19,7 +19,7 @@ public final class GlowingCMD extends FancyContext {
     private GlowingCMD() {
     }
 
-    @Command("npc glowing <npc>")
+    @Command("npc edit <npc> glowing")
     @CommandPermission("fancynpcs.command.npc.glowing")
     public void onGlowing(
             final BukkitCommandActor actor,

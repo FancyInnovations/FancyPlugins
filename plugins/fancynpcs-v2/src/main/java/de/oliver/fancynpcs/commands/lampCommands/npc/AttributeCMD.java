@@ -23,7 +23,7 @@ public final class AttributeCMD extends FancyContext {
     private AttributeCMD() {
     }
 
-    @Command("npc attribute <npc> set <attribute> <attributeValue>")
+    @Command("npc edit <npc> attribute set <attribute> <attributeValue>")
     @CommandPermission("fancynpcs.command.npc.attribute.set")
     public void onAttributeSet(
             final BukkitCommandActor actor,
@@ -47,7 +47,7 @@ public final class AttributeCMD extends FancyContext {
         }
     }
 
-    @Command("npc attribute <npc> list")
+    @Command("npc edit <npc> attribute list")
     @CommandPermission("fancynpcs.command.npc.attribute.list")
     public void onAttributeList(
             final BukkitCommandActor actor,
@@ -56,7 +56,7 @@ public final class AttributeCMD extends FancyContext {
         final CommandSender sender = actor.sender();
         // Sending error message if the list is empty.
         if (npc.getData().getAttributes().isEmpty()) {
-            translator.translate("npc_attribute_list_failure_empty")
+            translator.translate("lamp_npc_attribute_list_failure_empty")
                     .withPrefix()
                     .send(sender);
             return;

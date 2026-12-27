@@ -31,7 +31,7 @@ public final class EquipmentCMD extends FancyContext {
     private EquipmentCMD() {
     }
 
-    @Command("npc equipment <npc> set <slot> <item>")
+    @Command("npc edit <npc> equipment set <slot> <item>")
     @CommandPermission("fancynpcs.command.npc.equipment.set")
     public void onEquipmentSet(
             final BukkitCommandActor actor,
@@ -55,7 +55,7 @@ public final class EquipmentCMD extends FancyContext {
         }
     }
 
-    @Command("npc equipment <npc> clear")
+    @Command("npc edit <npc> equipment clear")
     @CommandPermission("fancynpcs.command.npc.equipment.clear")
     public void onEquipmentClear(
             final BukkitCommandActor actor,
@@ -74,7 +74,7 @@ public final class EquipmentCMD extends FancyContext {
         }
     }
 
-    @Command("npc equipment <npc> list")
+    @Command("npc edit <npc> equipment list")
     @CommandPermission("fancynpcs.command.npc.equipment.list")
     public void onEquipmentList(
             final BukkitCommandActor actor,
@@ -83,7 +83,7 @@ public final class EquipmentCMD extends FancyContext {
         final CommandSender sender = actor.sender();
         // Sending error message if the list is empty or all items are Material.AIR.
         if (npc.getData().getEquipment().isEmpty() || npc.getData().getEquipment().values().stream().allMatch(item -> item == null || item.getType() == Material.AIR)) {
-            translator.translate("npc_equipment_list_failure_empty").withPrefix().send(sender);
+            translator.translate("lamp_npc_equipment_list_failure_empty").withPrefix().send(sender);
             return;
         }
         translator.translate("npc_equipment_list_header").send(sender);

@@ -17,7 +17,7 @@ public final class CollidableCMD extends FancyContext {
     private CollidableCMD() {
     }
 
-    @Command("npc collidable <npc>")
+    @Command("npc edit <npc> collidable")
     @CommandPermission("fancynpcs.command.npc.collidable")
     public void onCollidable(
             final BukkitCommandActor actor,

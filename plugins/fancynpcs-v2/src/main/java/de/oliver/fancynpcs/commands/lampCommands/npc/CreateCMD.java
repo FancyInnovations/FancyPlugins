@@ -78,6 +78,9 @@ public final class CreateCMD extends FancyContext {
             npc.create();
             plugin.getNpcManagerImpl().registerNpc(npc);
             npc.spawnForAll();
+            if (sender instanceof Player player) {
+                SelectCMD.selectNpc(player, npc);
+            }
             translator.translate("npc_create_success").withPrefix().replace("npc", name).send(sender);
         } else {
             translator.translate("command_npc_modification_cancelled").withPrefix().send(sender);

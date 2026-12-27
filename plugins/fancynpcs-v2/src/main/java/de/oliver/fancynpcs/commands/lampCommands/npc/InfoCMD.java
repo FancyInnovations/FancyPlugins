@@ -48,7 +48,7 @@ public final class InfoCMD extends FancyContext {
                 : String.valueOf(npc.getData().getVisibilityDistance());
         // Getting the creator player profile, this will be completed from cache in order to get name of the player.
         final PlayerProfile creatorProfile = Bukkit.createProfile(npc.getData().getCreator());
-        translator.translate("npc_info_general")
+        translator.translate("lamp_npc_info_general")
                 .replace("name", npc.getData().getName())
                 .replace("id", npc.getData().getId())
                 .replace("id_short", npc.getData().getId().substring(0, 13) + "...")

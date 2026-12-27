@@ -17,7 +17,7 @@ public final class ShowInTabCMD extends FancyContext {
     private ShowInTabCMD() {
     }
 
-    @Command("npc show_in_tab <npc>")
+    @Command("npc edit <npc> show_in_tab")
     @CommandPermission("fancynpcs.command.npc.show_in_tab")
     public void onCommand(
             final BukkitCommandActor actor,

@@ -24,7 +24,7 @@ public final class ActionCMD extends FancyContext {
     private ActionCMD() {
     }
 
-    @Command("npc action <npc> <trigger> add <actionType>")
+    @Command("npc edit <npc> action <trigger> add <actionType>")
     @CommandPermission("fancynpcs.command.npc.action.add")
     public void onActionAdd(
             final BukkitCommandActor actor,
@@ -78,7 +78,7 @@ public final class ActionCMD extends FancyContext {
                 .send(sender);
     }
 
-    @Command("npc action <npc> <trigger> add_before <index> <actionType>")
+    @Command("npc edit <npc> action <trigger> add_before <index> <actionType>")
     @CommandPermission("fancynpcs.command.npc.action.addBefore")
     public void onActionAddBefore(
             final BukkitCommandActor actor,
@@ -135,7 +135,7 @@ public final class ActionCMD extends FancyContext {
                 .send(sender);
     }
 
-    @Command("npc action <npc> <trigger> add_after <index> <actionType>")
+    @Command("npc edit <npc> action <trigger> add_after <index> <actionType>")
     @CommandPermission("fancynpcs.command.npc.action.addAfter")
     public void onActionAddAfter(
             final BukkitCommandActor actor,
@@ -193,7 +193,7 @@ public final class ActionCMD extends FancyContext {
                 .send(sender);
     }
 
-    @Command("npc action <npc> <trigger> set <number> <actionType>")
+    @Command("npc edit <npc> action <trigger> set <number> <actionType>")
     @CommandPermission("fancynpcs.command.npc.action.set")
     public void onActionSet(
             final BukkitCommandActor actor,
@@ -257,7 +257,7 @@ public final class ActionCMD extends FancyContext {
                 .send(sender);
     }
 
-    @Command("npc action <npc> <trigger> remove <number>")
+    @Command("npc edit <npc> action <trigger> remove <number>")
     @CommandPermission("fancynpcs.command.npc.action.remove")
     public void onActionRemove(
             final BukkitCommandActor actor,
@@ -285,7 +285,7 @@ public final class ActionCMD extends FancyContext {
                 .send(sender);
     }
 
-    @Command("npc action <npc> <trigger> move_up <number>")
+    @Command("npc edit <npc> action <trigger> move_up <number>")
     @CommandPermission("fancynpcs.command.npc.action.moveUp")
     public void onActionMoveUp(
             final BukkitCommandActor actor,
@@ -314,7 +314,7 @@ public final class ActionCMD extends FancyContext {
                 .send(sender);
     }
 
-    @Command("npc action <npc> <trigger> move_down <number>")
+    @Command("npc edit <npc> action <trigger> move_down <number>")
     @CommandPermission("fancynpcs.command.npc.action.moveDown")
     public void onActionMoveDown(
             final BukkitCommandActor actor,
@@ -343,7 +343,7 @@ public final class ActionCMD extends FancyContext {
                 .send(sender);
     }
 
-    @Command("npc action <npc> <trigger> clear")
+    @Command("npc edit <npc> action <trigger> clear")
     @CommandPermission("fancynpcs.command.npc.action.clear")
     public void onActionClear(
             final BukkitCommandActor actor,
@@ -357,7 +357,7 @@ public final class ActionCMD extends FancyContext {
                 .send(sender);
     }
 
-    @Command("npc action <npc> <trigger> list")
+    @Command("npc edit <npc> action <trigger> list")
     @CommandPermission("fancynpcs.command.npc.action.list")
     public void onActionList(
             final BukkitCommandActor actor,
@@ -367,7 +367,7 @@ public final class ActionCMD extends FancyContext {
         final CommandSender sender = actor.sender();
         List<NpcAction.NpcActionData> actions = npc.getData().getActions(trigger);
         if (actions.isEmpty()) {
-            translator.translate("npc_action_list_failure_empty")
+            translator.translate("lamp_npc_action_list_failure_empty")
                     .withPrefix()
                     .send(sender);
             return;

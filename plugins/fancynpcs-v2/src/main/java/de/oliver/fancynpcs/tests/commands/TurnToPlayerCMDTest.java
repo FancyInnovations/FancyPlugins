@@ -7,6 +7,7 @@ import de.oliver.plugintests.annotations.FPBeforeEach;
 import de.oliver.plugintests.annotations.FPTest;
 import org.bukkit.entity.Player;
 
+import static de.oliver.fancynpcs.tests.commands.NpcCommandSyntax.edit;
 import static de.oliver.plugintests.Expectable.expect;
 import static de.oliver.plugintests.utils.Delay.delay;
 
@@ -33,7 +34,7 @@ public class TurnToPlayerCMDTest {
 
     @FPTest(name = "Set turnToPlayer to true")
     public void setTurnToPlayerToTrue(Player player) {
-        expect(player.performCommand("npc turn_to_player " + npcName + " true")).toBe(true);
+        expect(player.performCommand(edit(npcName, "turn_to_player") + " true")).toBe(true);
 
         delay(() -> {
             expect(npc.getData().isTurnToPlayer()).toBe(true);
@@ -44,7 +45,7 @@ public class TurnToPlayerCMDTest {
     public void setTurnToPlayerToFalse(Player player) {
         npc.getData().setTurnToPlayer(true);
 
-        expect(player.performCommand("npc turn_to_player " + npcName + " false")).toBe(true);
+        expect(player.performCommand(edit(npcName, "turn_to_player") + " false")).toBe(true);
 
         delay(() -> {
             expect(npc.getData().isTurnToPlayer()).toBe(false);

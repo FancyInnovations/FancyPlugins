@@ -21,7 +21,7 @@ public final class InteractionCooldownCMD extends FancyContext {
     private InteractionCooldownCMD() {
     }
 
-    @Command("npc interaction_cooldown <npc> <cooldown>")
+    @Command("npc edit <npc> interaction_cooldown <cooldown>")
     @CommandPermission("fancynpcs.command.npc.interaction_cooldown")
     public void onInteractionCooldown(
             final BukkitCommandActor actor,

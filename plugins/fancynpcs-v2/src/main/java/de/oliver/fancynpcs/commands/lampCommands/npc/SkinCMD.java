@@ -25,7 +25,7 @@ public final class SkinCMD extends FancyContext {
 
     /* PARSERS AND SUGGESTIONS */
 
-    @Command("npc skin <npc> <skin>")
+    @Command("npc edit <npc> skin <skin>")
     @CommandPermission("fancynpcs.command.npc.skin")
     public void onSkin(
             final BukkitCommandActor actor,

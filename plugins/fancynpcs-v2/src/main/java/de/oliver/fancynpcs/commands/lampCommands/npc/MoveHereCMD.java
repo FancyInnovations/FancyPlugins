@@ -16,7 +16,7 @@ public final class MoveHereCMD extends FancyContext {
     private MoveHereCMD() {
     }
 
-    @Command("npc move_here <npc>")
+    @Command("npc edit <npc> move_here")
     @CommandPermission("fancynpcs.command.npc.move_here")
     public void onCommand(
             final BukkitCommandActor actor,

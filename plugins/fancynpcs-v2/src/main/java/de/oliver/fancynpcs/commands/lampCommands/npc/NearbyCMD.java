@@ -30,11 +30,11 @@ public final class NearbyCMD extends FancyContext {
     private NearbyCMD() {
     }
 
-    @Command("npc nearby")
+    @Command("npc nearby <range>")
     @CommandPermission("fancynpcs.command.npc.nearby")
     public void onCommand(
             final BukkitCommandActor actor,
-            final @Optional @Nullable @Flag("radius") Long radius,
+            final @Optional @Nullable Long range,
             final @Optional @Nullable @Flag("type") EntityType type,
             final @Optional @Nullable @Flag("sort") SortType sort
     ) {
@@ -56,8 +56,8 @@ public final class NearbyCMD extends FancyContext {
         if (FancyNpcs.PLAYER_NPCS_FEATURE_FLAG.isEnabled())
             stream = stream.filter(npc -> npc.getData().getCreator().equals(sender.getUniqueId()));
         // Excluding NPCs that are not in radius, if specified and sender is a player. (radius is calculated from the senderLocation of player)
-        if (radius != null)
-            stream = stream.filter(npc -> npc.getData().getLocation().distance(senderLocation) <= radius);
+        if (range != null)
+            stream = stream.filter(npc -> npc.getData().getLocation().distance(senderLocation) <= range);
         // Excluding NPCs that are not of a specified type, if desired.
         if (type != null)
             stream = stream.filter(npc -> npc.getData().getType() == type);

@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 
+import static de.oliver.fancynpcs.tests.commands.NpcCommandSyntax.edit;
 import static de.oliver.plugintests.Expectable.expect;
 import static de.oliver.plugintests.utils.Delay.delay;
 
@@ -37,7 +38,7 @@ public class DisplayNameCMDTest {
     @FPTest(name = "Set display name")
     public void setDisplayName(Player player) {
         String displayName = "<red>Test Display Name";
-        expect(player.performCommand("npc displayname " + npcName + " " + displayName)).toBe(true);
+        expect(player.performCommand(edit(npcName, "displayname") + " " + displayName)).toBe(true);
 
         delay(() -> {
             expect(npc.getData().getDisplayName()).toEqual(displayName);
@@ -46,7 +47,7 @@ public class DisplayNameCMDTest {
 
     @FPTest(name = "Set display name to none")
     public void setDisplayNameToNone(Player player) {
-        expect(player.performCommand("npc displayname " + npcName + " @none")).toBe(true);
+        expect(player.performCommand(edit(npcName, "displayname") + " @none")).toBe(true);
 
         delay(() -> {
             expect(npc.getData().getDisplayName()).toEqual("<empty>");
@@ -55,7 +56,7 @@ public class DisplayNameCMDTest {
 
     @FPTest(name = "Set display name to empty")
     public void setDisplayNameToEmpty(Player player) {
-        expect(player.performCommand("npc displayname " + npcName + " <empty>")).toBe(true);
+        expect(player.performCommand(edit(npcName, "displayname") + " <empty>")).toBe(true);
 
         delay(() -> {
             expect(npc.getData().getDisplayName()).toEqual("<empty>");
@@ -70,7 +71,7 @@ public class DisplayNameCMDTest {
         }
         String blockedCommand = blockedCommands.get(0);
 
-        expect(player.performCommand("npc displayname " + npcName + " <click:run_command:'/" + blockedCommand + "'>hello</click>")).toBe(true);
+        expect(player.performCommand(edit(npcName, "displayname") + " <click:run_command:'/" + blockedCommand + "'>hello</click>")).toBe(true);
 
         delay(() -> {
             expect(npc.getData().getDisplayName()).toEqual(npcName);

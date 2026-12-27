@@ -17,7 +17,7 @@ public final class TurnToPlayerCMD extends FancyContext {
     private TurnToPlayerCMD() {
     }
 
-    @Command("npc turn_to_player <npc>")
+    @Command("npc edit <npc> turn_to_player")
     @CommandPermission("fancynpcs.command.npc.turn_to_player")
     public void onTurnToPlayer(
             final BukkitCommandActor actor,

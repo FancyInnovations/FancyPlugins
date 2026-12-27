@@ -16,7 +16,19 @@ public final class RotateCMD extends FancyContext {
     private RotateCMD() {
     }
 
-    @Command("npc rotate <npc> <yaw> <pitch>")
+    @Command("npc edit <npc> rotation yaw <angle>")
+    @CommandPermission("fancynpcs.command.npc.rotate")
+    public void yaw(BukkitCommandActor actor, Npc npc, float angle) {
+        onRotate(actor, npc, angle, npc.getData().getLocation().getPitch());
+    }
+
+    @Command("npc edit <npc> rotation pitch <angle>")
+    @CommandPermission("fancynpcs.command.npc.rotate")
+    public void pitch(BukkitCommandActor actor, Npc npc, float angle) {
+        onRotate(actor, npc, npc.getData().getLocation().getYaw(), angle);
+    }
+
+    @Command("npc edit <npc> rotate <yaw> <pitch>")
     @CommandPermission("fancynpcs.command.npc.rotate")
     public void onRotate(
             final BukkitCommandActor actor,

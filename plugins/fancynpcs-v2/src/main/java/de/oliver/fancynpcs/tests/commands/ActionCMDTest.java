@@ -14,6 +14,7 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.List;
 
+import static de.oliver.fancynpcs.tests.commands.NpcCommandSyntax.edit;
 import static de.oliver.plugintests.Expectable.expect;
 import static de.oliver.plugintests.utils.Delay.delay;
 
@@ -46,7 +47,7 @@ public class ActionCMDTest {
         String actionType = "player_command";
         String actionValue = "say Hello World!";
 
-        expect(player.performCommand("npc action " + npcName + " " + actionTrigger + " add " + actionType + " " + actionValue)).toBe(true);
+        expect(player.performCommand(edit(npcName, "action") + " " + actionTrigger + " add " + actionType + " " + actionValue)).toBe(true);
 
         delay(() -> {
             expect(npc.getData().getActions(actionTrigger).size()).toEqual(1);
@@ -64,7 +65,7 @@ public class ActionCMDTest {
         String actionType = "player_command";
         String actionValue = "say Hello World 2!";
 
-        expect(player.performCommand("npc action " + npcName + " " + actionTrigger + " add_before 1 " + actionType + " " + actionValue)).toBe(true);
+        expect(player.performCommand(edit(npcName, "action") + " " + actionTrigger + " add_before 1 " + actionType + " " + actionValue)).toBe(true);
 
         delay(() -> {
             expect(npc.getData().getActions(actionTrigger).size()).toEqual(2);
@@ -84,7 +85,7 @@ public class ActionCMDTest {
         String actionType = "player_command";
         String actionValue = "say Hello World 2!";
 
-        expect(player.performCommand("npc action " + npcName + " " + actionTrigger + " add_after 1 " + actionType + " " + actionValue)).toBe(true);
+        expect(player.performCommand(edit(npcName, "action") + " " + actionTrigger + " add_after 1 " + actionType + " " + actionValue)).toBe(true);
 
         delay(() -> {
             expect(npc.getData().getActions(actionTrigger).size()).toEqual(2);
@@ -104,7 +105,7 @@ public class ActionCMDTest {
         String actionType = "player_command";
         String actionValue = "say Hello World 2!";
 
-        expect(player.performCommand("npc action " + npcName + " " + actionTrigger + " set 1 " + actionType + " " + actionValue)).toBe(true);
+        expect(player.performCommand(edit(npcName, "action") + " " + actionTrigger + " set 1 " + actionType + " " + actionValue)).toBe(true);
 
         delay(() -> {
             expect(npc.getData().getActions(actionTrigger).size()).toEqual(1);
@@ -119,7 +120,7 @@ public class ActionCMDTest {
         NpcAction.NpcActionData existingAction = new NpcAction.NpcActionData(1, actionManager.getActionByName("player_command"), "say Hello World!");
         npc.getData().setActions(actionTrigger, new ArrayList<>(List.of(existingAction)));
 
-        expect(player.performCommand("npc action " + npcName + " " + actionTrigger + " remove 1")).toBe(true);
+        expect(player.performCommand(edit(npcName, "action") + " " + actionTrigger + " remove 1")).toBe(true);
 
         delay(() -> {
             expect(npc.getData().getActions(actionTrigger).size()).toEqual(0);
@@ -133,7 +134,7 @@ public class ActionCMDTest {
         NpcAction.NpcActionData existingAction2 = new NpcAction.NpcActionData(2, actionManager.getActionByName("player_command"), "say Hello World 2!");
         npc.getData().setActions(actionTrigger, new ArrayList<>(List.of(existingAction1, existingAction2)));
 
-        expect(player.performCommand("npc action " + npcName + " " + actionTrigger + " move_up 2")).toBe(true);
+        expect(player.performCommand(edit(npcName, "action") + " " + actionTrigger + " move_up 2")).toBe(true);
 
         delay(() -> {
             expect(npc.getData().getActions(actionTrigger).size()).toEqual(2);
@@ -151,7 +152,7 @@ public class ActionCMDTest {
         NpcAction.NpcActionData existingAction2 = new NpcAction.NpcActionData(2, actionManager.getActionByName("player_command"), "say Hello World 2!");
         npc.getData().setActions(actionTrigger, new ArrayList<>(List.of(existingAction1, existingAction2)));
 
-        expect(player.performCommand("npc action " + npcName + " " + actionTrigger + " move_down 1")).toBe(true);
+        expect(player.performCommand(edit(npcName, "action") + " " + actionTrigger + " move_down 1")).toBe(true);
 
         delay(() -> {
             expect(npc.getData().getActions(actionTrigger).size()).toEqual(2);
@@ -168,7 +169,7 @@ public class ActionCMDTest {
         NpcAction.NpcActionData existingAction = new NpcAction.NpcActionData(1, actionManager.getActionByName("player_command"), "say Hello World!");
         npc.getData().setActions(actionTrigger, new ArrayList<>(List.of(existingAction)));
 
-        expect(player.performCommand("npc action " + npcName + " " + actionTrigger + " clear")).toBe(true);
+        expect(player.performCommand(edit(npcName, "action") + " " + actionTrigger + " clear")).toBe(true);
 
         delay(() -> {
             expect(npc.getData().getActions(actionTrigger).size()).toEqual(0);

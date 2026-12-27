@@ -1,7 +1,6 @@
 package de.oliver.fancynpcs.commands.lampCommands.suggestions;
 
-import de.oliver.fancylib.translations.message.MultiMessage;
-import de.oliver.fancynpcs.FancyNpcs;
+import de.oliver.fancynpcs.commands.lampCommands.npc.HelpCMD;
 import org.jetbrains.annotations.NotNull;
 import revxrsal.commands.autocomplete.SuggestionProvider;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
@@ -14,8 +13,7 @@ public final class HelpPageSuggestion implements SuggestionProvider<BukkitComman
 
     @Override
     public @NotNull Collection<String> getSuggestions(@NotNull ExecutionContext<BukkitCommandActor> context) {
-        MultiMessage contents = (MultiMessage) FancyNpcs.getInstance().getTranslator().translate("npc_help_contents");
-        int pages = contents.getRawMessages().size() / 6 + 1;
+        int pages = HelpCMD.INSTANCE.pageCount();
         ArrayList<String> result = new ArrayList<>();
         for (int i = 1; i <= pages; i++) result.add(String.valueOf(i));
         return result;

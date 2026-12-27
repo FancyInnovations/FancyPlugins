@@ -8,6 +8,7 @@ import de.oliver.plugintests.annotations.FPTest;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 
+import static de.oliver.fancynpcs.tests.commands.NpcCommandSyntax.edit;
 import static de.oliver.plugintests.Expectable.expect;
 import static de.oliver.plugintests.utils.Delay.delay;
 
@@ -34,7 +35,7 @@ public class TypeCMDTest {
 
     @FPTest(name = "Set type to COW")
     public void setTypeToCow(Player player) {
-        expect(player.performCommand("npc type " + npcName + " COW")).toBe(true);
+        expect(player.performCommand(edit(npcName, "type") + " COW")).toBe(true);
 
         delay(() -> {
             expect(npc.getData().getType()).toBe(EntityType.COW);

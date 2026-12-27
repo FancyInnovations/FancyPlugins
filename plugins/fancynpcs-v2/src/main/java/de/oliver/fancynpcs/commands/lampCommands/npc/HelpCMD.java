@@ -12,8 +12,17 @@ import revxrsal.commands.bukkit.annotation.CommandPermission;
 
 public final class HelpCMD extends FancyContext {
     public static final HelpCMD INSTANCE = new HelpCMD();
+    private static final int PAGE_SIZE = 6;
 
     private HelpCMD() {
+    }
+
+    private MultiMessage contents() {
+        return (MultiMessage) translator.translate("lamp_npc_help_contents");
+    }
+
+    public int pageCount() {
+        return contents().getPages(PAGE_SIZE);
     }
 
     @Command("npc help")
@@ -23,17 +32,12 @@ public final class HelpCMD extends FancyContext {
             final @SuggestWith(HelpPageSuggestion.class) @Default("1") int page
     ) {
         final CommandSender sender = actor.sender();
-        // Getting the (full) help contents.
-        final MultiMessage contents = (MultiMessage) translator.translate("npc_help_contents");
-        // Calculating max page number.
-        final int maxPage = (int) Math.ceil(contents.getRawMessages().size() / 6F);
-        // Getting the requested page. Defaults to 1 for invalid input and is capped by number of the last page.
+        final MultiMessage contents = contents();
+        final int maxPage = contents.getPages(PAGE_SIZE);
         final int finalPage = Math.clamp(page, 1, maxPage);
-        // Sending help contents to the sender.
+
         translator.translate("npc_help_page_header").replace("page", String.valueOf(finalPage)).replace("max_page", String.valueOf(maxPage)).send(sender);
-        contents.page(finalPage, 6).send(sender);
-        translator.translate("npc_help_page_footer").replace("page", String.valueOf(finalPage)).replace("max_page", String.valueOf(maxPage)).send(sender);
+        contents.page(finalPage, PAGE_SIZE).send(sender);
+        translator.translate("lamp_npc_help_page_footer").replace("page", String.valueOf(finalPage)).replace("max_page", String.valueOf(maxPage)).send(sender);
     }
-
-
 }

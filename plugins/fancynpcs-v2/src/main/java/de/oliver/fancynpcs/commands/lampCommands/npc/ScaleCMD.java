@@ -15,7 +15,7 @@ public final class ScaleCMD extends FancyContext {
     private ScaleCMD() {
     }
 
-    @Command("npc scale <npc> <factor>")
+    @Command("npc edit <npc> scale <factor>")
     @CommandPermission("fancynpcs.command.npc.scale")
     public void onScale(
             final BukkitCommandActor actor,

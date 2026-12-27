@@ -20,7 +20,7 @@ public final class TypeCMD extends FancyContext {
     private TypeCMD() {
     }
 
-    @Command("npc type <npc> <type>")
+    @Command("npc edit <npc> type <type>")
     @CommandPermission("fancynpcs.command.npc.type")
     public void onType(
             final BukkitCommandActor actor,

@@ -17,7 +17,7 @@ public final class CenterCMD extends FancyContext {
     private CenterCMD() {
     }
 
-    @Command("npc center <npc>")
+    @Command("npc edit <npc> center")
     @CommandPermission("fancynpcs.command.npc.center")
     public void onCenter(
             final BukkitCommandActor actor,

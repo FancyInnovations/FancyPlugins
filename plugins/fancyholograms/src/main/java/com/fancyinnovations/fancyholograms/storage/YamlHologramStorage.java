@@ -77,7 +77,12 @@ final class YamlHologramStorage {
         }
 
         // A slash in a v2 name should not create a subdirectory.
-        hologram.setFilePath(name.replace('/', '-').replace('\\', '-'));
+        String fileName = name.replace('/', '-').replace('\\', '-');
+        // JSON treats underscore files as disabled unless the filename matches a hologram name.
+        if (fileName.startsWith("_") && !fileName.equals(name)) {
+            fileName = "hologram" + fileName;
+        }
+        hologram.setFilePath(fileName);
         return hologram;
     }
 

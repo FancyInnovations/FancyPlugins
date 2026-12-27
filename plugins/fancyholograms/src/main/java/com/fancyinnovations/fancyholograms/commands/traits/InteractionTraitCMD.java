@@ -19,8 +19,13 @@ public class InteractionTraitCMD extends FancyContext {
 
     public static final InteractionTraitCMD INSTANCE = new InteractionTraitCMD();
 
-    private InteractionTraitCMD() {
+    protected InteractionTraitCMD() {
+    }
 
+    protected InteractionTrait getTrait(Hologram hologram) {
+        final InteractionTrait trait = hologram.getData().getTraitTrait().getTrait(InteractionTrait.class);
+        assert trait != null;
+        return trait;
     }
 
     @Command("hologramtrait interaction <hologram> info")
@@ -31,8 +36,7 @@ public class InteractionTraitCMD extends FancyContext {
             final @NotNull BukkitCommandActor actor,
             final @NotNull Hologram hologram
     ) {
-        final InteractionTrait trait = hologram.getData().getTraitTrait().getTrait(InteractionTrait.class);
-        assert trait != null;
+        final InteractionTrait trait = getTrait(hologram);
 
         translator.translate("commands.hologramtrait.interaction.info.header")
                 .withPrefix()
@@ -71,8 +75,7 @@ public class InteractionTraitCMD extends FancyContext {
             final @NotNull BukkitCommandActor actor,
             final @NotNull Hologram hologram
     ) {
-        final InteractionTrait trait = hologram.getData().getTraitTrait().getTrait(InteractionTrait.class);
-        assert trait != null;
+        final InteractionTrait trait = getTrait(hologram);
 
         trait.updateHitbox();
 
@@ -92,8 +95,7 @@ public class InteractionTraitCMD extends FancyContext {
             final @NotNull @SuggestWith(NpcActionSuggestion.class) String action,
             final @NotNull String value
     ) {
-        final InteractionTrait trait = hologram.getData().getTraitTrait().getTrait(InteractionTrait.class);
-        assert trait != null;
+        final InteractionTrait trait = getTrait(hologram);
 
         List<InteractionTrait.ActionConfig> actions = new ArrayList<>(trait.getConfig().actions());
         actions.add(new InteractionTrait.ActionConfig(action, value));
@@ -116,8 +118,7 @@ public class InteractionTraitCMD extends FancyContext {
             final @NotNull Hologram hologram,
             final int index
     ) {
-        final InteractionTrait trait = hologram.getData().getTraitTrait().getTrait(InteractionTrait.class);
-        assert trait != null;
+        final InteractionTrait trait = getTrait(hologram);
 
         List<InteractionTrait.ActionConfig> actions = new ArrayList<>(trait.getConfig().actions());
         if (index < 1 || index > actions.size()) {
@@ -150,8 +151,7 @@ public class InteractionTraitCMD extends FancyContext {
             final @NotNull BukkitCommandActor actor,
             final @NotNull Hologram hologram
     ) {
-        final InteractionTrait trait = hologram.getData().getTraitTrait().getTrait(InteractionTrait.class);
-        assert trait != null;
+        final InteractionTrait trait = getTrait(hologram);
 
         trait.setConfig(new InteractionTrait.Configuration(List.of()));
 
@@ -172,8 +172,7 @@ public class InteractionTraitCMD extends FancyContext {
             final @NotNull @SuggestWith(NpcActionSuggestion.class) String action,
             final @NotNull String value
     ) {
-        final InteractionTrait trait = hologram.getData().getTraitTrait().getTrait(InteractionTrait.class);
-        assert trait != null;
+        final InteractionTrait trait = getTrait(hologram);
 
         List<InteractionTrait.ActionConfig> actions = new ArrayList<>(trait.getConfig().actions());
         if (index < 1 || index > actions.size()) {

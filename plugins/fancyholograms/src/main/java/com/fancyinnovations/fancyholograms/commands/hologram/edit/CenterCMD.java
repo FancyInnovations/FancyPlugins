@@ -52,6 +52,7 @@ public final class CenterCMD extends FancyContext {
         translator.translate("commands.hologram.edit.position.updated")
                 .withPrefix()
                 .replace("hologram", hologram.getData().getName())
+                .replace("world", data.getWorldName() != null ? data.getWorldName() : "unknown")
                 .replace("x", Formats.COORDINATES_DECIMAL.format(newLocation.x()))
                 .replace("y", Formats.COORDINATES_DECIMAL.format(newLocation.y()))
                 .replace("z", Formats.COORDINATES_DECIMAL.format(newLocation.z()))

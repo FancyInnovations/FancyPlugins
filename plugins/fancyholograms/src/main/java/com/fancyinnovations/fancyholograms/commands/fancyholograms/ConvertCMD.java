@@ -25,11 +25,18 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-public final class ConvertCMD extends FancyContext {
+public class ConvertCMD extends FancyContext {
 
     public static final ConvertCMD INSTANCE = new ConvertCMD();
 
-    private ConvertCMD() {
+    protected ConvertCMD() {
+    }
+
+    protected Iterable<Hologram> getDecentHolograms() {
+        if (!Bukkit.getPluginManager().isPluginEnabled("DecentHolograms")) {
+            return null;
+        }
+        return DecentHologramsAPI.get().getHologramManager().getHolograms();
     }
 
     @Command("fancyholograms convert decentholograms")
@@ -37,7 +44,8 @@ public final class ConvertCMD extends FancyContext {
     @CommandPermission("fancyholograms.commands.fancyholograms.convert.decentholograms")
     public void onDecentHolograms(final BukkitCommandActor actor) {
         final CommandSender sender = actor.sender();
-        if (!Bukkit.getPluginManager().isPluginEnabled("DecentHolograms")) {
+        Iterable<Hologram> holograms = getDecentHolograms();
+        if (holograms == null) {
             translator.translate("commands.fancyholograms.convert.plugin_not_found")
                     .withPrefix()
                     .replace("source_plugin", "DecentHolograms")
@@ -47,7 +55,7 @@ public final class ConvertCMD extends FancyContext {
 
         int convertedCount = 0;
         int failedCount = 0;
-        for (Hologram hologram : DecentHologramsAPI.get().getHologramManager().getHolograms()) {
+        for (Hologram hologram : holograms) {
             if (!hologram.isSaveToFile()) continue; // temporary hologram of another plugin
 
             try {

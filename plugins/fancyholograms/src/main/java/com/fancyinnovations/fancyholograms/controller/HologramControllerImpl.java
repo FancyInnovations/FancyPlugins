@@ -28,6 +28,14 @@ import java.util.concurrent.TimeUnit;
 
 public class HologramControllerImpl implements HologramController {
 
+    protected void runForPlayer(Player player, Runnable task) {
+        FoliaSchedulerHelper.playerScheduler(player, task);
+    }
+
+    protected boolean isFoliaVisibilityFixEnabled() {
+        return ServerSoftware.isFolia() && FancyHologramsPlugin.get().getFHConfiguration().isFoliaVisibilityFixEnabled();
+    }
+
     private void showHologramTo(@NotNull final Hologram hologram, @NotNull final Player player) {
         boolean isVisible = hologram.isViewer(player);
         boolean shouldSee = shouldSeeHologram(hologram, player);
@@ -38,7 +46,7 @@ public class HologramControllerImpl implements HologramController {
 
         hologram.spawnTo(player);
 
-        if (ServerSoftware.isFolia() && FancyHologramsPlugin.get().getFHConfiguration().isFoliaVisibilityFixEnabled()) {
+        if (isFoliaVisibilityFixEnabled()) {
             FancyHologramsPlugin.get().getHologramThread().schedule(() -> {
                 hologram.despawnFrom(player);
                 hologram.spawnTo(player);
@@ -58,7 +66,7 @@ public class HologramControllerImpl implements HologramController {
     }
 
     public void updateHologramData(@NotNull final Hologram hologram, @NotNull final Player player) {
-        FoliaSchedulerHelper.playerScheduler(player, () -> {
+        runForPlayer(player, () -> {
             boolean isVisible = hologram.isViewer(player);
             boolean shouldSee = shouldSeeHologram(hologram, player);
 
@@ -81,7 +89,7 @@ public class HologramControllerImpl implements HologramController {
 
     @Override
     public void refreshHologram(@NotNull final Hologram hologram, @NotNull final Player player) {
-        FoliaSchedulerHelper.playerScheduler(player, () -> refreshHologramNow(hologram, player));
+        runForPlayer(player, () -> refreshHologramNow(hologram, player));
     }
 
     @ApiStatus.Internal
@@ -95,7 +103,7 @@ public class HologramControllerImpl implements HologramController {
     }
 
     private boolean isWithinVisibilityDistance(@NotNull final Hologram hologram, @NotNull final Player player) {
-        if (!hologram.getData().getWorldName().equals(player.getWorld().getName())) {
+        if (!player.getWorld().getName().equals(hologram.getData().getWorldName())) {
             return false;
         }
 
@@ -104,7 +112,7 @@ public class HologramControllerImpl implements HologramController {
             return false;
         }
 
-        int visibilityDistance = hologram.getData().getVisibilityDistance();
+        double visibilityDistance = hologram.getData().getVisibilityDistance();
         double distanceSquared = location.distanceSquared(player.getLocation());
 
         return distanceSquared <= visibilityDistance * visibilityDistance;
@@ -170,7 +178,7 @@ public class HologramControllerImpl implements HologramController {
 
     private void updateForOnlinePlayers(@NotNull final Hologram hologram) {
         for (Player player : Bukkit.getOnlinePlayers()) {
-            FoliaSchedulerHelper.playerScheduler(player, () -> {
+            runForPlayer(player, () -> {
                 if (shouldSeeHologram(hologram, player)) {
                     hologram.updateFor(player);
                 }

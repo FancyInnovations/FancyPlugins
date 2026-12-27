@@ -1,6 +1,6 @@
 package com.fancyinnovations.fancyholograms.commands.hologram.edit;
 
-import com.fancyinnovations.fancyholograms.api.data.TextHologramData;
+import com.fancyinnovations.fancyholograms.api.data.DisplayHologramData;
 import com.fancyinnovations.fancyholograms.api.events.HologramUpdateEvent;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.commands.FancyContext;
@@ -27,9 +27,9 @@ public final class BillboardCMD extends FancyContext {
             final @NotNull Hologram hologram,
             final @NotNull Display.Billboard billboard
     ) {
-        TextHologramData data = (TextHologramData) hologram.getData();
+        DisplayHologramData data = (DisplayHologramData) hologram.getData();
 
-        TextHologramData copied = data.copy(data.getName());
+        DisplayHologramData copied = data.copy(data.getName());
         copied.setBillboard(billboard);
 
         if (!HologramModification.callModificationEvent(hologram, actor.sender(), copied, HologramUpdateEvent.HologramModification.BILLBOARD)) {

@@ -116,6 +116,7 @@ public final class TraitCMD extends FancyContext {
 
         for (HologramTrait trait : traitTrait.getTraits()) {
             translator.translate("commands.hologram.edit.trait.list.entry")
+                    .replace("hologram", hologram.getData().getName())
                     .replace("name", trait.getName())
                     .send(actor.sender());
         }

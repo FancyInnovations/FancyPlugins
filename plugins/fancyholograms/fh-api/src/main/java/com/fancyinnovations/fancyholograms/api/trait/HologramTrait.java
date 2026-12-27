@@ -32,9 +32,17 @@ public abstract class HologramTrait {
     protected final ExtendedFancyLogger logger = api.getFancyLogger();
     protected final HologramController controller = api.getController();
     protected final HologramRegistry registry = api.getRegistry();
-    protected final ScheduledExecutorService hologramThread = api.getHologramThread();
+    protected final ScheduledExecutorService hologramThread;
     protected Hologram hologram;
     protected JDB storage;
+
+    public HologramTrait() {
+        this.hologramThread = api.getHologramThread();
+    }
+
+    protected HologramTrait(ScheduledExecutorService scheduler) {
+        this.hologramThread = scheduler;
+    }
 
     @ApiStatus.Internal
     public final void attachHologram(Hologram hologram) {

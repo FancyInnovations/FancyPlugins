@@ -3,7 +3,6 @@ package com.fancyinnovations.fancyholograms.commands.hologram.edit;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.commands.FancyContext;
 import com.fancyinnovations.fancyholograms.commands.suggestions.NpcNameSuggestion;
-import com.fancyinnovations.fancyholograms.util.PluginUtils;
 import de.oliver.fancynpcs.api.FancyNpcsPlugin;
 import de.oliver.fancynpcs.api.Npc;
 import org.jetbrains.annotations.NotNull;
@@ -13,11 +12,11 @@ import revxrsal.commands.annotation.SuggestWith;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 import revxrsal.commands.bukkit.annotation.CommandPermission;
 
-public final class LinkWithNpcCMD extends FancyContext {
+public class LinkWithNpcCMD extends FancyContext {
 
     public static final LinkWithNpcCMD INSTANCE = new LinkWithNpcCMD();
 
-    private LinkWithNpcCMD() {
+    protected LinkWithNpcCMD() {
     }
 
     @Command({"hologram edit <hologram> link_with_npc <npc>"})
@@ -28,7 +27,7 @@ public final class LinkWithNpcCMD extends FancyContext {
             final @NotNull Hologram hologram,
             final @NotNull @SuggestWith(NpcNameSuggestion.class) String npc
     ) {
-        if (!PluginUtils.isFancyNpcsEnabled()) {
+        if (!isFancyNpcsEnabled()) {
             translator.translate("commands.hologram.edit.link_with_npc.fancynpcs_not_installed")
                     .withPrefix()
                     .send(actor.sender());
@@ -44,8 +43,8 @@ public final class LinkWithNpcCMD extends FancyContext {
             return;
         }
 
-        final Npc foundNpc = FancyNpcsPlugin.get().getNpcManager().getNpc(npc);
-        if (foundNpc == null) {
+        String npcName = findNpcName(npc);
+        if (npcName == null) {
             translator.translate("commands.hologram.edit.link_with_npc.npc_not_found")
                     .withPrefix()
                     .replace("name", npc)
@@ -53,9 +52,9 @@ public final class LinkWithNpcCMD extends FancyContext {
             return;
         }
 
-        hologram.getData().setLinkedNpcName(foundNpc.getData().getName());
+        hologram.getData().setLinkedNpcName(npcName);
 
-        plugin.getControllerImpl().syncHologramWithNpc(hologram);
+        syncHologram(hologram);
 
         if (config.isSaveOnChangedEnabled()) {
             plugin.getStorage().save(hologram.getData());
@@ -64,7 +63,16 @@ public final class LinkWithNpcCMD extends FancyContext {
         translator.translate("commands.hologram.edit.link_with_npc.success")
                 .withPrefix()
                 .replace("hologram", hologram.getData().getName())
-                .replace("npc", foundNpc.getData().getName())
+                .replace("npc", npcName)
                 .send(actor.sender());
+    }
+
+    protected String findNpcName(String name) {
+        Npc npc = FancyNpcsPlugin.get().getNpcManager().getNpc(name);
+        return npc == null ? null : npc.getData().getName();
+    }
+
+    protected void syncHologram(Hologram hologram) {
+        plugin.getControllerImpl().syncHologramWithNpc(hologram);
     }
 }

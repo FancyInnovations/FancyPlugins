@@ -20,6 +20,7 @@ import static de.oliver.plugintests.Expectable.expect;
 
 public class SkinManagerTest {
 
+    private final UUIDMemoryCache uuidCache = new UUIDMemoryCache();
     private SkinManagerImpl manager;
     private SkinCache memCache;
     private SkinCache fileCache;
@@ -32,7 +33,7 @@ public class SkinManagerTest {
         fileCache = new SkinCacheFile();
         mojangQueue = new FakeSkinQueue();
         mineSkinQueue = new FakeSkinQueue();
-        manager = new SkinManagerImpl(new UUIDMemoryCache(), fileCache, memCache, mojangQueue, mineSkinQueue);
+        manager = new SkinManagerImpl(uuidCache, fileCache, memCache, mojangQueue, mineSkinQueue);
     }
 
     @FPAfterEach
@@ -132,6 +133,8 @@ public class SkinManagerTest {
     @FPTest(name = "SkinManagerImpl#getByUsername valid")
     public void testGetByUsernameValid(Player player) {
         String username = "OliverHD";
+        UUID uuid = UUID.randomUUID();
+        uuidCache.cacheUUID(username, uuid);
         SkinData.SkinVariant variant = SkinData.SkinVariant.SLIM;
 
         SkinData got = manager.getByUsername(username, variant);
@@ -142,7 +145,7 @@ public class SkinManagerTest {
         expect(mojangQueue.getQueue().size()).toBe(1);
         SkinGenerationRequest queued = mojangQueue.getQueue().getFirst();
         expect(queued).toBeDefined();
-        expect(queued.getID()).toHaveLength(UUID.randomUUID().toString().length());
+        expect(queued.getID()).toEqual(uuid.toString());
         expect(queued.getVariant()).toEqual(variant);
     }
 

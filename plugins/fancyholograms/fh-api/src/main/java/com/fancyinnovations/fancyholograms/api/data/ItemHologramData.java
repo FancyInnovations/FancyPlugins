@@ -13,7 +13,7 @@ public class ItemHologramData extends DisplayHologramData {
 
     public static final ItemStack DEFAULT_ITEM = new ItemStack(Material.APPLE);
 
-    private ItemStack item = DEFAULT_ITEM;
+    private ItemStack item = DEFAULT_ITEM.clone();
 
     /**
      * @param name     Name of hologram
@@ -30,7 +30,7 @@ public class ItemHologramData extends DisplayHologramData {
 
     public ItemHologramData setItemStack(ItemStack item) {
         if (!Objects.equals(this.item, item)) {
-            this.item = item;
+            this.item = item.clone();
             setHasChanges(true);
         }
 
@@ -66,6 +66,8 @@ public class ItemHologramData extends DisplayHologramData {
                 .setBillboard(this.getBillboard())
                 .setTranslation(this.getTranslation())
                 .setBrightness(this.getBrightness())
+                .setInterpolationDuration(this.getInterpolationDuration())
+                .setGlowingColor(this.getGlowingColor())
                 .setVisibilityDistance(this.getVisibilityDistance())
                 .setVisibility(this.getVisibility())
                 .setPersistent(this.isPersistent())

@@ -31,7 +31,7 @@ public class StorageMigrator {
         }
     }
 
-    int migrate(Path source, Path directory) throws IOException {
+    public int migrate(Path source, Path directory) throws IOException {
         Path archive = source.resolveSibling("holograms-old.yml");
         Path target = directory.resolve("migrated");
         if (Files.exists(archive) || Files.exists(target)) {

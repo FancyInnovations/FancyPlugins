@@ -4,6 +4,7 @@ import com.fancyinnovations.fancyholograms.api.data.HologramData;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.main.FancyHologramsPlugin;
 import com.fancyinnovations.fancyholograms.registry.HologramRegistryImpl;
+import com.fancyinnovations.fancyholograms.storage.HologramStorage;
 import com.fancyinnovations.fancyholograms.storage.json.JsonStorage;
 import com.fancyinnovations.fancyholograms.util.FileUtils;
 import com.google.gson.JsonParser;
@@ -39,9 +40,11 @@ public class BackupService {
 
     private final File dataFolder;
     private final File backupFolder;
+    private final HologramStorage storage;
+    private final HologramRegistryImpl registry;
 
     public BackupService() {
-        this(DATA_FOLDER, BACKUP_FOLDER);
+        this(DATA_FOLDER, BACKUP_FOLDER, FancyHologramsPlugin.get().getStorage(), FancyHologramsPlugin.get().getRegistry());
 
         // Schedule the backup task to run every hour
         FancyHologramsPlugin.get().getHologramThread().scheduleWithFixedDelay(
@@ -51,9 +54,11 @@ public class BackupService {
         );
     }
 
-    BackupService(File dataFolder, File backupFolder) {
+    public BackupService(File dataFolder, File backupFolder, HologramStorage storage, HologramRegistryImpl registry) {
         this.dataFolder = dataFolder;
         this.backupFolder = backupFolder;
+        this.storage = storage;
+        this.registry = registry;
     }
 
     private static void zip(Path sourceDir, Path zipPath) throws IOException {
@@ -113,7 +118,7 @@ public class BackupService {
      * @return the result of the backup operation
      */
     public BackupResult createBackup() {
-        synchronized (FancyHologramsPlugin.get().getStorage()) {
+        synchronized (storage) {
             return createBackupLocked();
         }
     }
@@ -177,7 +182,8 @@ public class BackupService {
         if (!backupFolder.exists()) {
             backupFolder.mkdirs();
         }
-        return List.of(backupFolder.listFiles((dir, name) -> name.endsWith(".zip")));
+        File[] files = backupFolder.listFiles(file -> file.isFile() && file.getName().endsWith(".zip"));
+        return files == null ? List.of() : List.of(files);
     }
 
     /**
@@ -192,7 +198,7 @@ public class BackupService {
         }
 
         try {
-            synchronized (FancyHologramsPlugin.get().getStorage()) {
+            synchronized (storage) {
                 restoreBackupLocked(backupFile);
             }
             return true;
@@ -219,8 +225,8 @@ public class BackupService {
             Files.createDirectory(staged);
             unzip(backupFile.toPath(), staged);
 
-            JsonStorage storage = new JsonStorage(staged.resolve("holograms").toFile());
-            Collection<HologramData> holograms = storage.loadAllStrict();
+            JsonStorage stagedStorage = new JsonStorage(staged.resolve("holograms").toFile());
+            Collection<HologramData> holograms = stagedStorage.loadAllStrict();
             applyBackup(dataPath, staged, previous, holograms);
             restored = true;
         } finally {
@@ -244,7 +250,6 @@ public class BackupService {
             Path previous,
             Collection<HologramData> holograms
     ) throws IOException {
-        HologramRegistryImpl registry = FancyHologramsPlugin.get().getRegistry();
         List<Hologram> previousHolograms = List.copyOf(registry.getAll());
 
         try {

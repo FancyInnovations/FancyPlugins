@@ -1,7 +1,9 @@
 package com.fancyinnovations.fancyholograms.commands.hologram;
 
+import com.fancyinnovations.fancyholograms.api.HologramRegistry;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.commands.FancyContext;
+import com.fancyinnovations.fancyholograms.main.FancyHologramsPlugin;
 import com.fancyinnovations.fancyholograms.util.Formats;
 import org.bukkit.Location;
 import org.jetbrains.annotations.NotNull;
@@ -16,9 +18,12 @@ import java.util.Collection;
 
 public final class ListCMD extends FancyContext {
 
-    public static final ListCMD INSTANCE = new ListCMD();
+    public static final ListCMD INSTANCE = new ListCMD(FancyHologramsPlugin.get().getRegistry());
 
-    private ListCMD() {
+    private final HologramRegistry registry;
+
+    public ListCMD(HologramRegistry registry) {
+        this.registry = registry;
     }
 
     @Command({"hologram list"})
@@ -28,7 +33,7 @@ public final class ListCMD extends FancyContext {
             final @NotNull BukkitCommandActor actor,
             final @Optional @Default("1") Integer page
     ) {
-        Collection<Hologram> holograms = plugin.getRegistry().getAllPersistent();
+        Collection<Hologram> holograms = registry.getAllPersistent();
 
         if (holograms.isEmpty()) {
             translator.translate("commands.hologram.list.empty")

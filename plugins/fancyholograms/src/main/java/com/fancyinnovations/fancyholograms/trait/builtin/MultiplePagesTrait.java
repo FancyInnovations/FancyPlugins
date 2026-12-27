@@ -11,6 +11,7 @@ import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
@@ -34,6 +35,14 @@ public class MultiplePagesTrait extends HologramTrait {
     private boolean registered;
     private boolean updateFailed;
     private long generation;
+
+    public MultiplePagesTrait() {
+    }
+
+    @ApiStatus.Internal
+    public MultiplePagesTrait(ScheduledExecutorService scheduler) {
+        super(scheduler);
+    }
 
     @Override
     public void onAttach() {

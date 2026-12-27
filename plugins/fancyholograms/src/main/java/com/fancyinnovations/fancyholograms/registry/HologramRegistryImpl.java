@@ -1,5 +1,6 @@
 package com.fancyinnovations.fancyholograms.registry;
 
+import com.fancyinnovations.fancyholograms.api.HologramConfiguration;
 import com.fancyinnovations.fancyholograms.api.HologramRegistry;
 import com.fancyinnovations.fancyholograms.api.data.HologramData;
 import com.fancyinnovations.fancyholograms.api.events.HologramsLoadEvent;
@@ -10,6 +11,7 @@ import com.fancyinnovations.fancyholograms.storage.HologramStorage;
 import com.google.common.collect.ImmutableList;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -20,16 +22,31 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class HologramRegistryImpl implements HologramRegistry {
 
-    private final Map<String, Hologram> holograms;
+    private final Map<String, Hologram> holograms = new ConcurrentHashMap<>();
+    private final HologramConfiguration config;
+    private final HologramStorage storage;
 
     public HologramRegistryImpl() {
-        this.holograms = new ConcurrentHashMap<>();
+        this(FancyHologramsPlugin.get().getHologramConfiguration(), FancyHologramsPlugin.get().getStorage());
+    }
+
+    protected HologramRegistryImpl(HologramConfiguration config, HologramStorage storage) {
+        this.config = config;
+        this.storage = storage;
+    }
+
+    public Hologram create(HologramData data) {
+        return FancyHologramsPlugin.get().getHologramFactory().apply(data);
+    }
+
+    public void saveOnChange(HologramData data) {
+        if (config.isSaveOnChangedEnabled() && data.isPersistent()) {
+            storage.save(data);
+        }
     }
 
     @Override
     public boolean register(Hologram hologram) {
-        FancyHologramsPlugin plugin = FancyHologramsPlugin.get();
-        HologramStorage storage = plugin.getStorage();
         HologramData data = hologram.getData();
 
         synchronized (storage) {
@@ -40,7 +57,7 @@ public class HologramRegistryImpl implements HologramRegistry {
             try {
                 data.getTraitTrait().load();
                 data.getTraitTrait().onRegister();
-                plugin.getController().refreshHologram(hologram, Bukkit.getOnlinePlayers());
+                refreshHologram(hologram);
                 return true;
             } catch (RuntimeException | LinkageError e) {
                 holograms.remove(data.getName(), hologram);
@@ -51,9 +68,12 @@ public class HologramRegistryImpl implements HologramRegistry {
         }
     }
 
+    protected void refreshHologram(Hologram hologram) {
+        FancyHologramsPlugin.get().getController().refreshHologram(hologram, Bukkit.getOnlinePlayers());
+    }
+
     @Override
     public boolean unregister(Hologram hologram) {
-        HologramStorage storage = FancyHologramsPlugin.get().getStorage();
         HologramData data = hologram.getData();
 
         synchronized (storage) {
@@ -86,9 +106,8 @@ public class HologramRegistryImpl implements HologramRegistry {
     }
 
     public void registerAll(Collection<HologramData> holograms) {
-        FancyHologramsPlugin plugin = FancyHologramsPlugin.get();
         for (HologramData data : holograms) {
-            Hologram hologram = plugin.getHologramFactory().apply(data);
+            Hologram hologram = create(data);
             if (!register(hologram)) {
                 throw new IllegalStateException("Could not register hologram " + data.getName());
             }
@@ -103,11 +122,15 @@ public class HologramRegistryImpl implements HologramRegistry {
     }
 
     public void notifyLoaded() {
-        new HologramsLoadEvent(ImmutableList.copyOf(getAll())).callEvent();
+        callEvent(new HologramsLoadEvent(ImmutableList.copyOf(getAll())));
     }
 
     public void notifyUnloaded(Collection<Hologram> previous) {
-        new HologramsUnloadEvent(ImmutableList.copyOf(previous)).callEvent();
+        callEvent(new HologramsUnloadEvent(ImmutableList.copyOf(previous)));
+    }
+
+    protected void callEvent(Event event) {
+        event.callEvent();
     }
 
     @Override
@@ -144,7 +167,6 @@ public class HologramRegistryImpl implements HologramRegistry {
 
     @Override
     public void clear() {
-        HologramStorage storage = FancyHologramsPlugin.get().getStorage();
         synchronized (storage) {
             Collection<Hologram> unloaded = new ArrayList<>(holograms.values());
             for (Hologram hologram : unloaded) {

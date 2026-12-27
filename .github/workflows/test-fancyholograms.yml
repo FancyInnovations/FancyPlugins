@@ -1,0 +1,46 @@
+name: Test FancyHolograms
+
+on:
+  schedule:
+    - cron: '3 13 * * *' # Daily at 13:03 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fancyholograms-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plugin-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+
+      - name: Run plugin tests
+        env:
+          RELEASE_CHANNEL: snapshot
+          RELEASE_PLATFORM: paper
+        run: >-
+          ./gradlew :tools:plugin-test-runner:runServer
+          -PtestProject=:plugins:fancyholograms
+          -PtestVersion=26.4.1
+          -PtestDependency=FancyNpcs:2.13.0
+
+      - name: Upload server logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fancyholograms-test-logs
+          path: |
+            tools/plugin-test-runner/build/server/logs/latest.log
+            tools/plugin-test-runner/build/server/tests-passed.txt

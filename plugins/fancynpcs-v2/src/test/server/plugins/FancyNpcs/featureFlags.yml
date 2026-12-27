@@ -1,0 +1,3 @@
+feature-flags:
+  # Cloud requires a native Minecraft player. Lamp accepts the simulated test player.
+  use-lamp-commands: true

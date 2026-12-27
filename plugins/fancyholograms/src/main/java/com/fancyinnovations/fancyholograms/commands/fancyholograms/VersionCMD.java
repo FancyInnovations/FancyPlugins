@@ -1,6 +1,7 @@
 package com.fancyinnovations.fancyholograms.commands.fancyholograms;
 
 import com.fancyinnovations.fancyholograms.commands.FancyContext;
+import com.fancyinnovations.fancyholograms.main.FancyHologramsPlugin;
 import de.oliver.fancylib.VersionConfig;
 import de.oliver.fancylib.versionFetcher.VersionFetcher;
 import org.apache.maven.artifact.versioning.ComparableVersion;
@@ -11,10 +12,12 @@ import revxrsal.commands.bukkit.annotation.CommandPermission;
 
 public class VersionCMD extends FancyContext {
 
-    public static final VersionCMD INSTANCE = new VersionCMD();
+    public static final VersionCMD INSTANCE = new VersionCMD(FancyHologramsPlugin.get().getVersionFetcher());
 
-    private VersionCMD() {
+    private final VersionFetcher versionFetcher;
 
+    public VersionCMD(VersionFetcher versionFetcher) {
+        this.versionFetcher = versionFetcher;
     }
 
     @Command("fancyholograms version")
@@ -23,7 +26,6 @@ public class VersionCMD extends FancyContext {
     public void version(
             final BukkitCommandActor actor
     ) {
-        VersionFetcher versionFetcher = plugin.getVersionFetcher();
         VersionConfig versionConfig = plugin.getVersionConfig();
 
         ComparableVersion currentVersion = new ComparableVersion(versionConfig.getVersion());

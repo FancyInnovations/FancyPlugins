@@ -59,7 +59,7 @@ public class DisplayHologramData extends HologramData {
 
     public DisplayHologramData setScale(Vector3f scale) {
         if (!Objects.equals(this.scale, scale)) {
-            this.scale = scale;
+            this.scale = new Vector3f(scale);
             setHasChanges(true);
         }
 
@@ -72,7 +72,7 @@ public class DisplayHologramData extends HologramData {
 
     public DisplayHologramData setTranslation(Vector3f translation) {
         if (!Objects.equals(this.translation, translation)) {
-            this.translation = translation;
+            this.translation = new Vector3f(translation);
             setHasChanges(true);
         }
 

@@ -1,5 +1,8 @@
 package de.oliver.plugintests;
 
+import java.util.Collection;
+import java.util.stream.StreamSupport;
+
 /**
  * A generic class for making assertions on the expected values.
  *
@@ -218,27 +221,22 @@ public class Expectable<T> {
      *                        or if the actual value is not of type String, Iterable, or Array
      */
     public void toHaveLength(int expected) {
-        if (t instanceof String) {
-            if (((String) t).length() != expected) {
-                throw new AssertionError("Expected " + expected + " but got " + ((String) t).length());
-            } else {
-                return;
-            }
-        } else if (t instanceof Iterable) {
-            if (((Iterable<?>) t).spliterator().getExactSizeIfKnown() != expected) {
-                throw new AssertionError("Expected " + expected + " but got " + ((Iterable<?>) t).spliterator().getExactSizeIfKnown());
-            } else {
-                return;
-            }
-        } else if (t instanceof Object[]) {
-            if (((Object[]) t).length != expected) {
-                throw new AssertionError("Expected " + expected + " but got " + ((Object[]) t).length);
-            } else {
-                return;
-            }
+        long actual;
+        if (t instanceof String string) {
+            actual = string.length();
+        } else if (t instanceof Collection<?> collection) {
+            actual = collection.size();
+        } else if (t instanceof Iterable<?> iterable) {
+            actual = StreamSupport.stream(iterable.spliterator(), false).count();
+        } else if (t instanceof Object[] array) {
+            actual = array.length;
+        } else {
+            throw new AssertionError("Expected a string, iterable or object array");
         }
 
-        throw new AssertionError("toHaveLength can only be used on Strings");
+        if (actual != expected) {
+            throw new AssertionError("Expected " + expected + " but got " + actual);
+        }
     }
 
     public <E extends Throwable> E toThrow(Class<E> expected) {

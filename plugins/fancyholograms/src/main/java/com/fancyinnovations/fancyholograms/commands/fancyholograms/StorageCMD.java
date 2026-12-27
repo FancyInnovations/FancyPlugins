@@ -10,8 +10,15 @@ public class StorageCMD extends FancyContext {
 
     public static final StorageCMD INSTANCE = new StorageCMD();
 
-    private StorageCMD() {
+    protected StorageCMD() {
+    }
 
+    protected boolean saveHolograms() {
+        return plugin.savePersistentHolograms();
+    }
+
+    protected boolean reloadHolograms() {
+        return plugin.reloadHolograms();
     }
 
     @Command("fancyholograms storage save")
@@ -20,7 +27,7 @@ public class StorageCMD extends FancyContext {
     public void save(
             final BukkitCommandActor actor
     ) {
-        String message = plugin.savePersistentHolograms()
+        String message = saveHolograms()
                 ? "commands.fancyholograms.storage.save.success"
                 : "commands.fancyholograms.storage.save.failed";
         translator.translate(message)
@@ -34,7 +41,7 @@ public class StorageCMD extends FancyContext {
     public void load(
             final BukkitCommandActor actor
     ) {
-        String message = plugin.reloadHolograms()
+        String message = reloadHolograms()
                 ? "commands.fancyholograms.storage.load.success"
                 : "commands.fancyholograms.storage.load.failed";
         translator.translate(message)

@@ -124,7 +124,7 @@ public final class InfoCMD extends FancyContext {
                     .replace("opacity", String.valueOf(opacityPercentage))
                     .send(actor.sender());
 
-            if (textData.getTextUpdateInterval() == -1) {
+            if (textData.getTextUpdateInterval() <= 0) {
                 translator.translate("commands.hologram.info.update_text_interval_disabled")
                         .send(actor.sender());
             } else {

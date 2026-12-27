@@ -10,6 +10,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -97,36 +98,52 @@ public record FPTestClass(
                 continue;
             }
 
-
             long testStart = System.currentTimeMillis();
 
-            try {
-                if (beforeEach != null) beforeEach.invoke(testClassObj, player);
-
-                testMethod.invoke(testClassObj, player);
-
-                if (afterEach != null) afterEach.invoke(testClassObj, player);
-            } catch (InvocationTargetException e) {
-                logger.warning("Test " + displayName(testMethod) + " failed with exception: " + e.getCause().getMessage());
-                player.sendMessage(MiniMessage.miniMessage().deserialize("<red>Test " + displayName(testMethod) + " failed with exception: " + e.getCause().getMessage()));
-                return false;
-            } catch (Exception e) {
-                logger.warning("Unexpected exception in test " + fpTest.name() + ": " + e.getMessage());
+            Throwable failure = runTest(testClassObj, testMethod, player);
+            if (failure != null) {
+                String message = "Test " + displayName(testMethod) + " failed: " + failure.getMessage();
+                logger.log(Level.WARNING, message, failure);
+                player.sendMessage(MiniMessage.miniMessage().deserialize("<red>" + message));
                 return false;
             }
 
             long testEnd = System.currentTimeMillis();
             logger.info("Test " + displayName(testMethod) + " took " + (testEnd - testStart) + "ms");
             player.sendMessage(MiniMessage.miniMessage().deserialize("<green>Test " + displayName(testMethod) + " took " + (testEnd - testStart) + "ms"));
-
-            try {
-                Thread.sleep(100);
-            } catch (InterruptedException e) {
-                logger.warning("Thread interrupted while waiting between tests: " + e.getMessage());
-            }
         }
 
         return true;
+    }
+
+    private Throwable runTest(Object instance, Method method, Player player) {
+        Throwable failure = invoke(beforeEach, instance, player);
+        if (failure == null) {
+            failure = invoke(method, instance, player);
+        }
+
+        Throwable cleanupFailure = invoke(afterEach, instance, player);
+        if (failure == null) {
+            return cleanupFailure;
+        }
+        if (cleanupFailure != null && cleanupFailure != failure) {
+            failure.addSuppressed(cleanupFailure);
+        }
+        return failure;
+    }
+
+    private Throwable invoke(Method method, Object instance, Player player) {
+        if (method == null) {
+            return null;
+        }
+        try {
+            method.invoke(instance, player);
+            return null;
+        } catch (InvocationTargetException e) {
+            return e.getCause();
+        } catch (ReflectiveOperationException | IllegalArgumentException e) {
+            return e;
+        }
     }
 
     /**

@@ -104,6 +104,7 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
     private HologramTraitRegistryImpl traitRegistry;
 
     private BackupService backupService;
+    private Lamp<BukkitCommandActor> lamp;
 
     public FancyHologramsPlugin() {
         INSTANCE = this;
@@ -264,12 +265,12 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
 
         controller.initRefreshTask();
         controller.initUpdateTask();
-        startAutosave();
+        startAutosave(configuration, hologramThread, this::savePersistentHolograms);
 
         fancyLogger.info("Successfully enabled FancyHolograms version %s".formatted(getDescription().getVersion()));
     }
 
-    private void startAutosave() {
+    public void startAutosave(HologramConfiguration configuration, ScheduledExecutorService scheduler, Runnable save) {
         if (!configuration.isAutosaveEnabled()) {
             return;
         }
@@ -280,7 +281,7 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
             return;
         }
 
-        hologramThread.scheduleWithFixedDelay(this::savePersistentHolograms, interval, interval, TimeUnit.MINUTES);
+        scheduler.scheduleWithFixedDelay(save, interval, interval, TimeUnit.MINUTES);
     }
 
     @Override
@@ -327,7 +328,7 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
         // exception handler
         lampBuilder.exceptionHandler(new FancyHologramsExceptionHandler(getTranslator()));
 
-        Lamp<BukkitCommandActor> lamp = lampBuilder.build();
+        lamp = lampBuilder.build();
 
         // fancyholograms commands
         lamp.register(VersionCMD.INSTANCE);
@@ -335,6 +336,9 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
         lamp.register(StorageCMD.INSTANCE);
         lamp.register(BackupCMD.INSTANCE);
         lamp.register(ConvertCMD.INSTANCE);
+        if (configuration.isDebugModeEnabled()) {
+            lamp.register(RunTestsCMD.INSTANCE);
+        }
 
         // hologram commands
         lamp.register(CreateCMD.INSTANCE);
@@ -557,6 +561,10 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
 
     public BackupService getBackupService() {
         return backupService;
+    }
+
+    public @Nullable Lamp<BukkitCommandActor> getLamp() {
+        return lamp;
     }
 
     @Override

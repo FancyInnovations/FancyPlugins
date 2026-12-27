@@ -56,7 +56,9 @@ public class JsonAdapter {
                 data.getShadowStrength(),
                 brightness == null ? null : new JsonBrightness(brightness.getBlockLight(), brightness.getSkyLight()),
                 data.getBillboard(),
-                data.getGlowingColor()
+                data.getGlowingColor(),
+                data.getInterpolationDuration() == DisplayHologramData.DEFAULT_INTERPOLATION_DURATION
+                        ? null : data.getInterpolationDuration()
         );
     }
 
@@ -200,6 +202,9 @@ public class JsonAdapter {
         }
         if (display.glowing_color() != null) {
             hologram.setGlowingColor(display.glowing_color());
+        }
+        if (display.interpolation_duration() != null) {
+            hologram.setInterpolationDuration(display.interpolation_duration());
         }
     }
 

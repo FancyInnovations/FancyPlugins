@@ -3,6 +3,8 @@ package com.fancyinnovations.fancyholograms.commands.fancyholograms;
 import com.fancyinnovations.fancyholograms.backup.BackupService;
 import com.fancyinnovations.fancyholograms.commands.FancyContext;
 import com.fancyinnovations.fancyholograms.commands.suggestions.BackupFilesSuggestion;
+import com.fancyinnovations.fancyholograms.main.FancyHologramsPlugin;
+import org.jetbrains.annotations.Nullable;
 import revxrsal.commands.annotation.Command;
 import revxrsal.commands.annotation.Description;
 import revxrsal.commands.annotation.SuggestWith;
@@ -14,9 +16,12 @@ import java.util.List;
 
 public class BackupCMD extends FancyContext {
 
-    public static final BackupCMD INSTANCE = new BackupCMD();
+    public static final BackupCMD INSTANCE = new BackupCMD(FancyHologramsPlugin.get().getBackupService());
 
-    private BackupCMD() {
+    private final BackupService backupService;
+
+    public BackupCMD(BackupService backupService) {
+        this.backupService = backupService;
     }
 
     @Command("fancyholograms backup create")
@@ -25,7 +30,7 @@ public class BackupCMD extends FancyContext {
     public void create(
             final BukkitCommandActor actor
     ) {
-        BackupService.BackupResult result = plugin.getBackupService().createBackup();
+        BackupService.BackupResult result = backupService.createBackup();
 
         if (result == BackupService.BackupResult.CREATED) {
             translator.translate("commands.fancyholograms.backup.create.success")
@@ -48,7 +53,7 @@ public class BackupCMD extends FancyContext {
     public void list(
             final BukkitCommandActor actor
     ) {
-        List<File> backupFiles = plugin.getBackupService().listBackups();
+        List<File> backupFiles = backupService.listBackups();
 
         if (backupFiles.isEmpty()) {
             translator.translate("commands.fancyholograms.backup.list.empty")
@@ -77,9 +82,9 @@ public class BackupCMD extends FancyContext {
             final BukkitCommandActor actor,
             final @SuggestWith(BackupFilesSuggestion.class) String file
     ) {
-        File backupFile = new File(BackupService.BACKUP_FOLDER, file);
+        File backupFile = findBackup(file);
 
-        if (!backupFile.exists()) {
+        if (backupFile == null) {
             translator.translate("commands.fancyholograms.backup.restore.not_found")
                     .withPrefix()
                     .replace("file", file)
@@ -87,7 +92,7 @@ public class BackupCMD extends FancyContext {
             return;
         }
 
-        boolean success = plugin.getBackupService().restoreBackup(backupFile);
+        boolean success = backupService.restoreBackup(backupFile);
 
         if (success) {
             translator.translate("commands.fancyholograms.backup.restore.success")
@@ -109,9 +114,9 @@ public class BackupCMD extends FancyContext {
             final BukkitCommandActor actor,
             final @SuggestWith(BackupFilesSuggestion.class) String file
     ) {
-        File backupFile = new File(BackupService.BACKUP_FOLDER, file);
+        File backupFile = findBackup(file);
 
-        if (!backupFile.exists()) {
+        if (backupFile == null) {
             translator.translate("commands.fancyholograms.backup.delete.not_found")
                     .withPrefix()
                     .replace("file", file)
@@ -132,6 +137,15 @@ public class BackupCMD extends FancyContext {
                     .replace("file", file)
                     .send(actor.sender());
         }
+    }
+
+    private @Nullable File findBackup(String name) {
+        for (File backup : backupService.listBackups()) {
+            if (backup.getName().equals(name)) {
+                return backup;
+            }
+        }
+        return null;
     }
 
 }

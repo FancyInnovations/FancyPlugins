@@ -1,7 +1,9 @@
 package com.fancyinnovations.fancyholograms.commands.hologram;
 
+import com.fancyinnovations.fancyholograms.api.HologramRegistry;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.commands.FancyContext;
+import com.fancyinnovations.fancyholograms.main.FancyHologramsPlugin;
 import com.fancyinnovations.fancyholograms.util.Formats;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -16,9 +18,12 @@ import java.util.Map;
 
 public final class NearbyCMD extends FancyContext {
 
-    public static final NearbyCMD INSTANCE = new NearbyCMD();
+    public static final NearbyCMD INSTANCE = new NearbyCMD(FancyHologramsPlugin.get().getRegistry());
 
-    private NearbyCMD() {
+    private final HologramRegistry registry;
+
+    public NearbyCMD(HologramRegistry registry) {
+        this.registry = registry;
     }
 
     @Command("hologram nearby <range>")
@@ -31,8 +36,7 @@ public final class NearbyCMD extends FancyContext {
         Player player = actor.requirePlayer();
         Location playerLocation = player.getLocation().clone();
 
-        List<Map.Entry<Hologram, Double>> nearby = plugin.getRegistry()
-                .getAllPersistent()
+        List<Map.Entry<Hologram, Double>> nearby = registry.getAllPersistent()
                 .stream()
                 .filter(holo -> holo.getData().getWorldName() != null && holo.getData().getWorldName().equals(playerLocation.getWorld().getName()))
                 .map(holo -> Map.entry(holo, holo.getData().getLocation().distance(playerLocation)))

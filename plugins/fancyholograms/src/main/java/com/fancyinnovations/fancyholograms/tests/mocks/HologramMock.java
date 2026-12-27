@@ -12,6 +12,10 @@ public class HologramMock extends Hologram {
     private final Runnable despawnFromCallback;
     private final Runnable updateForCallback;
 
+    public HologramMock(@NotNull HologramData data) {
+        this(data, () -> {}, () -> {}, () -> {});
+    }
+
     public HologramMock(@NotNull HologramData data, Runnable spawnToCallback, Runnable despawnFromCallback, Runnable updateForCallback) {
         super(data);
         this.spawnToCallback = spawnToCallback;

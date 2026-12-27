@@ -4,7 +4,8 @@ import com.fancyinnovations.fancyholograms.api.data.HologramData;
 import com.fancyinnovations.fancyholograms.api.events.HologramCreateEvent;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.commands.FancyContext;
-import org.bukkit.Bukkit;
+import com.fancyinnovations.fancyholograms.main.FancyHologramsPlugin;
+import com.fancyinnovations.fancyholograms.registry.HologramRegistryImpl;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -15,9 +16,12 @@ import revxrsal.commands.bukkit.annotation.CommandPermission;
 
 public final class CopyCMD extends FancyContext {
 
-    public static final CopyCMD INSTANCE = new CopyCMD();
+    public static final CopyCMD INSTANCE = new CopyCMD(FancyHologramsPlugin.get().getRegistry());
 
-    private CopyCMD() {
+    private final HologramRegistryImpl registry;
+
+    public CopyCMD(HologramRegistryImpl registry) {
+        this.registry = registry;
     }
 
     @Command("hologram copy <hologram> <name>")
@@ -28,7 +32,7 @@ public final class CopyCMD extends FancyContext {
             final @NotNull Hologram hologram,
             final @NotNull String name
     ) {
-        if (plugin.getRegistry().get(name).isPresent()) {
+        if (registry.contains(name)) {
             translator.translate("commands.hologram.create.already_exists")
                     .withPrefix()
                     .replace("name", name)
@@ -53,7 +57,7 @@ public final class CopyCMD extends FancyContext {
         data.setLocation(location);
         data.setFilePath(name);
 
-        final Hologram copy = plugin.getHologramFactory().apply(data);
+        final Hologram copy = registry.create(data);
         copy.getData().setHasChanges(true);
 
         if (!new HologramCreateEvent(copy, player).callEvent()) {
@@ -63,12 +67,14 @@ public final class CopyCMD extends FancyContext {
             return;
         }
 
-        plugin.getController().refreshHologram(copy, Bukkit.getOnlinePlayers());
-        plugin.getRegistry().register(copy);
-
-        if (config.isSaveOnChangedEnabled()) {
-            plugin.getStorage().save(copy.getData());
+        if (!registry.register(copy)) {
+            translator.translate("commands.hologram.create.already_exists")
+                    .withPrefix()
+                    .replace("name", name)
+                    .send(actor.sender());
+            return;
         }
+        registry.saveOnChange(copy.getData());
 
         translator.translate("commands.hologram.copy.success")
                 .withPrefix()

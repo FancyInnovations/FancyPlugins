@@ -81,8 +81,8 @@ public class TextHologramBuilder extends HologramBuilder {
      * @param background the ARGB color code as a string (#AARRGGBB)
      */
     public TextHologramBuilder background(String background) {
-        int argb = Integer.parseInt(background.substring(1), 16);
-        return background(Color.fromARGB(argb));
+        ((TextHologramData) data).setBackground(background);
+        return this;
     }
 
     /**

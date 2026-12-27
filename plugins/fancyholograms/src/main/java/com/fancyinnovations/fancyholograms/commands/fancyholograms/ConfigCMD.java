@@ -3,6 +3,8 @@ package com.fancyinnovations.fancyholograms.commands.fancyholograms;
 import com.fancyinnovations.config.Config;
 import com.fancyinnovations.config.ConfigField;
 import com.fancyinnovations.fancyholograms.commands.FancyContext;
+import com.fancyinnovations.fancyholograms.config.FHConfiguration;
+import de.oliver.fancyanalytics.logger.ExtendedFancyLogger;
 import de.oliver.fancyanalytics.logger.LogLevel;
 import revxrsal.commands.annotation.Command;
 import revxrsal.commands.annotation.Description;
@@ -17,6 +19,10 @@ public final class ConfigCMD extends FancyContext {
     public static final ConfigCMD INSTANCE = new ConfigCMD();
 
     private ConfigCMD() {
+    }
+
+    public ConfigCMD(FHConfiguration config, ExtendedFancyLogger logger) {
+        super(config, logger);
     }
 
     @Command("fancyholograms config show")

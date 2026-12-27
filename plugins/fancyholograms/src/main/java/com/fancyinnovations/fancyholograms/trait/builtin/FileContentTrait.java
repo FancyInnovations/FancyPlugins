@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
@@ -24,6 +25,14 @@ public class FileContentTrait extends HologramTrait {
     private boolean registered;
     private boolean readFailed;
     private long generation;
+
+    public FileContentTrait() {
+    }
+
+    @ApiStatus.Internal
+    public FileContentTrait(ScheduledExecutorService scheduler) {
+        super(scheduler);
+    }
 
     @Override
     public void onAttach() {

@@ -33,13 +33,13 @@ public class HologramBuilderTest {
 
     @FPTest(name = "Test basic text hologram builder")
     public void testTextHologramBuilder(Player player) {
-        Hologram hologram = TextHologramBuilder.create("Test", player.getLocation())
-                .build();
+        Location location = player.getLocation();
+        Hologram hologram = TextHologramBuilder.create("Test", location).build();
 
         expect(hologram).toBeDefined();
         expect(hologram.getData()).toBeDefined();
-        expect(hologram.getData().getName()).toBe("Test");
-        expect(hologram.getData().getLocation()).toEqual(player.getLocation());
+        expect(hologram.getData().getName()).toEqual("Test");
+        expect(hologram.getData().getLocation()).toEqual(location);
         expect(hologram.getData().getType()).toEqual(HologramType.TEXT);
 
         if (!(hologram.getData() instanceof TextHologramData data)) {
@@ -63,7 +63,7 @@ public class HologramBuilderTest {
         expect(data.getText().getFirst()).toEqual("Custom line");
     }
 
-    @FPTest(name = "Test text hologram builder with multiple line")
+    @FPTest(name = "Text builder preserves the order of multiple lines")
     public void testTextHologramBuilderWithMultipleLines(Player player) {
         Hologram hologram = TextHologramBuilder.create("Test", player.getLocation())
                 .text("Custom line", "Another line", "Yet another line")
@@ -73,14 +73,11 @@ public class HologramBuilderTest {
             throw new AssertionError("Hologram is not a text hologram");
         }
 
-        expect(data.getText().size()).toEqual(3);
-        expect(data.getText().getFirst()).toEqual("Custom line");
-        expect(data.getText().get(1)).toEqual("Another line");
-        expect(data.getText().getLast()).toEqual("Yet another line");
+        expect(data.getText()).toEqual(List.of("Custom line", "Another line", "Yet another line"));
     }
 
-    @FPTest(name = "Test text hologram builder with multiple line 2")
-    public void testTextHologramBuilderWithMultipleLines2(Player player) {
+    @FPTest(name = "Text builder accepts a list of lines")
+    public void testTextHologramBuilderWithList(Player player) {
         Hologram hologram = TextHologramBuilder.create("Test", player.getLocation())
                 .text(List.of("Custom line", "Another line", "Yet another line"))
                 .build();
@@ -89,10 +86,7 @@ public class HologramBuilderTest {
             throw new AssertionError("Hologram is not a text hologram");
         }
 
-        expect(data.getText().size()).toEqual(3);
-        expect(data.getText().getFirst()).toEqual("Custom line");
-        expect(data.getText().get(1)).toEqual("Another line");
-        expect(data.getText().getLast()).toEqual("Yet another line");
+        expect(data.getText()).toEqual(List.of("Custom line", "Another line", "Yet another line"));
     }
 
     @FPTest(name = "Text from builders and immutable lists supports line edits before a reload")
@@ -222,9 +216,11 @@ public class HologramBuilderTest {
 
     @FPTest(name = "Test that copying manual visibility preserves distant viewers")
     public void testCopyManualVisibility(Player player) {
-        Hologram hologram = TextHologramBuilder.create("TestManualVisibility", player.getLocation()).build();
+        Hologram hologram = TextHologramBuilder.create(UUID.randomUUID().toString(), player.getLocation())
+                .visibility(Visibility.MANUAL)
+                .persistent(false)
+                .build();
         TextHologramData data = (TextHologramData) hologram.getData();
-        data.setVisibility(Visibility.MANUAL);
         Visibility.ManualVisibility.addDistantViewer(hologram, player.getUniqueId());
 
         try {
@@ -268,15 +264,16 @@ public class HologramBuilderTest {
     @FPTest(name = "Test item hologram builder")
     public void testItemHologramBuilder(Player player) {
         ItemStack item = new ItemStack(Material.DIAMOND_PICKAXE);
+        Location location = player.getLocation();
 
-        Hologram hologram = ItemHologramBuilder.create("Test", player.getLocation())
+        Hologram hologram = ItemHologramBuilder.create("Test", location)
                 .item(item)
                 .build();
 
         expect(hologram).toBeDefined();
         expect(hologram.getData()).toBeDefined();
-        expect(hologram.getData().getName()).toBe("Test");
-        expect(hologram.getData().getLocation()).toEqual(player.getLocation());
+        expect(hologram.getData().getName()).toEqual("Test");
+        expect(hologram.getData().getLocation()).toEqual(location);
         expect(hologram.getData().getType()).toEqual(HologramType.ITEM);
 
         if (!(hologram.getData() instanceof ItemHologramData data)) {
@@ -288,14 +285,15 @@ public class HologramBuilderTest {
 
     @FPTest(name = "Test block hologram builder")
     public void testBlockHologramBuilder(Player player) {
-        Hologram hologram = BlockHologramBuilder.create("Test", player.getLocation())
+        Location location = player.getLocation();
+        Hologram hologram = BlockHologramBuilder.create("Test", location)
                 .block(Material.DIRT)
                 .build();
 
         expect(hologram).toBeDefined();
         expect(hologram.getData()).toBeDefined();
-        expect(hologram.getData().getName()).toBe("Test");
-        expect(hologram.getData().getLocation()).toEqual(player.getLocation());
+        expect(hologram.getData().getName()).toEqual("Test");
+        expect(hologram.getData().getLocation()).toEqual(location);
         expect(hologram.getData().getType()).toEqual(HologramType.BLOCK);
 
         if (!(hologram.getData() instanceof BlockHologramData data)) {
@@ -345,22 +343,25 @@ public class HologramBuilderTest {
 
     @FPTest(name = "Test hologram builder registering")
     public void testHologramBuilderRegistering(Player player) {
+        HologramRegistry registry = FancyHologramsPlugin.get().getRegistry();
         String hologramName = UUID.randomUUID().toString();
-
-        Hologram hologram = TextHologramBuilder.create(hologramName, player.getLocation())
+        Location location = player.getLocation();
+        Hologram hologram = TextHologramBuilder.create(hologramName, location)
                 .text("Custom line")
+                .visibility(Visibility.MANUAL)
+                .persistent(false)
                 .buildAndRegister();
 
-        expect(hologram).toBeDefined();
-        expect(hologram.getData()).toBeDefined();
-        expect(hologram.getData().getName()).toBe(hologramName);
-        expect(hologram.getData().getLocation()).toEqual(player.getLocation());
-        expect(hologram.getData().getType()).toEqual(HologramType.TEXT);
-
-        HologramRegistry registry = FancyHologramsPlugin.get().getRegistry();
-        expect(registry.contains(hologramName)).toBe(true);
-
-        registry.unregister(hologram);
+        try {
+            expect(registry.get(hologramName).orElseThrow()).toBe(hologram);
+            expect(hologram.getData().getName()).toEqual(hologramName);
+            expect(hologram.getData().getLocation()).toEqual(location);
+            expect(hologram.getData().getType()).toEqual(HologramType.TEXT);
+            expect(hologram.getData().isPersistent()).toBe(false);
+        } finally {
+            registry.unregister(hologram);
+        }
+        expect(registry.contains(hologramName)).toBe(false);
     }
 
 }

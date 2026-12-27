@@ -60,3 +60,4 @@ include(":libraries:packets:implementations:26_3")
 include(":libraries:packets:implementations:26_4")
 
 include(":tools:quick-e2e")
+include(":tools:plugin-test-runner")

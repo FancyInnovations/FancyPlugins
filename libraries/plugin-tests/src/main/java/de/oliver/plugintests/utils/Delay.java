@@ -1,19 +1,16 @@
 package de.oliver.plugintests.utils;
 
-import java.util.concurrent.*;
-
 public class Delay {
 
-    private static final ScheduledExecutorService EXECUTOR = Executors.newScheduledThreadPool(10);
-
     public static void delay(Runnable runnable) {
-        ScheduledFuture<?> f = EXECUTOR.schedule(runnable, 10, TimeUnit.MILLISECONDS);
-
         try {
-            f.get(100, TimeUnit.MILLISECONDS);
-        } catch (InterruptedException | ExecutionException | TimeoutException e) {
-            System.out.println("Delay interrupted: " + e.getMessage());
+            Thread.sleep(10);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError("Interrupted while waiting to run the test", e);
         }
+
+        runnable.run();
     }
 
 }

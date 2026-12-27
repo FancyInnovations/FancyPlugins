@@ -10,6 +10,8 @@ import com.fancyinnovations.fancyholograms.commands.conditions.IsHologramType;
 import com.fancyinnovations.fancyholograms.commands.suggestions.CurrentLineSuggestion;
 import com.fancyinnovations.fancyholograms.commands.suggestions.SwapLinesSuggestion;
 import com.fancyinnovations.fancyholograms.commands.types.HologramTextCommandType;
+import com.fancyinnovations.fancyholograms.main.FancyHologramsPlugin;
+import com.fancyinnovations.fancyholograms.registry.HologramRegistryImpl;
 import org.jetbrains.annotations.NotNull;
 import revxrsal.commands.annotation.Command;
 import revxrsal.commands.annotation.Description;
@@ -20,9 +22,12 @@ import revxrsal.commands.bukkit.annotation.CommandPermission;
 
 public final class SetLineCMD extends FancyContext {
 
-    public static final SetLineCMD INSTANCE = new SetLineCMD();
+    public static final SetLineCMD INSTANCE = new SetLineCMD(FancyHologramsPlugin.get().getRegistry());
 
-    private SetLineCMD() {
+    private final HologramRegistryImpl registry;
+
+    public SetLineCMD(HologramRegistryImpl registry) {
+        this.registry = registry;
     }
 
     @IsHologramType(types = {HologramType.TEXT})
@@ -55,10 +60,7 @@ public final class SetLineCMD extends FancyContext {
         }
 
         textData.setLine(line - 1, text);
-
-        if (config.isSaveOnChangedEnabled()) {
-            plugin.getStorage().save(hologram.getData());
-        }
+        registry.saveOnChange(textData);
 
         translator.translate("commands.hologram.edit.lines.set")
                 .withPrefix()

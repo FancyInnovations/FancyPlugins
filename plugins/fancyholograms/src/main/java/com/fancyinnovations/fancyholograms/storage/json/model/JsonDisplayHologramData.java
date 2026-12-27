@@ -10,7 +10,8 @@ public record JsonDisplayHologramData(
         Float shadow_strength,
         JsonBrightness brightness,
         Display.Billboard billboard,
-        GlowingColor glowing_color
+        GlowingColor glowing_color,
+        Integer interpolation_duration
 ) {
 }
 

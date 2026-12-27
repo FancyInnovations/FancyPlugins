@@ -8,7 +8,8 @@ import com.fancyinnovations.fancyholograms.api.events.HologramCreateEvent;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.api.hologram.HologramType;
 import com.fancyinnovations.fancyholograms.commands.FancyContext;
-import org.bukkit.Bukkit;
+import com.fancyinnovations.fancyholograms.main.FancyHologramsPlugin;
+import com.fancyinnovations.fancyholograms.registry.HologramRegistryImpl;
 import org.bukkit.Location;
 import org.bukkit.entity.Display;
 import revxrsal.commands.annotation.Command;
@@ -20,9 +21,12 @@ import revxrsal.commands.bukkit.annotation.CommandPermission;
 
 public class CreateCMD extends FancyContext {
 
-    public static final CreateCMD INSTANCE = new CreateCMD();
+    public static final CreateCMD INSTANCE = new CreateCMD(FancyHologramsPlugin.get().getRegistry());
 
-    private CreateCMD() {
+    private final HologramRegistryImpl registry;
+
+    public CreateCMD(HologramRegistryImpl registry) {
+        this.registry = registry;
     }
 
     @Command("hologram create")
@@ -33,7 +37,7 @@ public class CreateCMD extends FancyContext {
             String name,
             @Flag @Optional HologramType type
     ) {
-        if (plugin.getRegistry().get(name).isPresent()) {
+        if (registry.contains(name)) {
             translator.translate("commands.hologram.create.already_exists")
                     .replace("name", name)
                     .withPrefix()
@@ -71,20 +75,22 @@ public class CreateCMD extends FancyContext {
         }
         displayData.setFilePath(name);
 
-        final Hologram holo = plugin.getHologramFactory().apply(displayData);
+        final Hologram holo = registry.create(displayData);
         if (!new HologramCreateEvent(holo, actor.requirePlayer()).callEvent()) {
-            translator.translate("commands.hologram.create.cancelled")
+            translator.translate("commands.hologram.create.canceled")
                     .withPrefix()
                     .send(actor.sender());
             return;
         }
 
-        plugin.getController().refreshHologram(holo, Bukkit.getOnlinePlayers());
-
-        plugin.getRegistry().register(holo);
-        if (config.isSaveOnChangedEnabled()) {
-            plugin.getStorage().save(holo.getData());
+        if (!registry.register(holo)) {
+            translator.translate("commands.hologram.create.already_exists")
+                    .withPrefix()
+                    .replace("name", name)
+                    .send(actor.sender());
+            return;
         }
+        registry.saveOnChange(holo.getData());
 
         if (actor.isPlayer()) {
             SelectCMD.selectHologram(actor.requirePlayer(), holo);

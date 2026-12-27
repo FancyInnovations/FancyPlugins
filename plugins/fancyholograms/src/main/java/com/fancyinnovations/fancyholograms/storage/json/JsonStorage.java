@@ -5,26 +5,31 @@ import com.fancyinnovations.fancyholograms.api.data.BlockHologramData;
 import com.fancyinnovations.fancyholograms.api.data.HologramData;
 import com.fancyinnovations.fancyholograms.api.data.ItemHologramData;
 import com.fancyinnovations.fancyholograms.api.data.TextHologramData;
-import com.fancyinnovations.fancyholograms.main.FancyHologramsPlugin;
+import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.storage.HologramStorage;
 import com.fancyinnovations.fancyholograms.storage.json.model.JsonDataUnion;
+import com.fancyinnovations.fancyholograms.storage.json.model.JsonHologramData;
+import com.fancyinnovations.fancyholograms.storage.json.model.JsonTextHologramData;
 import de.oliver.fancyanalytics.logger.properties.ThrowableProperty;
 import de.oliver.jdb.JDB;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.util.ArrayList;
+import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
 
 public class JsonStorage implements HologramStorage {
 
-    private static final String DATA_DIR_PATH = "plugins/FancyHolograms/data/holograms";
-    private static final File DATA_DIR = new File(DATA_DIR_PATH);
+    public static final File DATA_DIR = new File("plugins/FancyHolograms/data/holograms");
+
     private final File dataDirectory;
     private final JDB jdb;
     private final Set<HologramData> invalidatedHolograms = Collections.newSetFromMap(new WeakHashMap<>());
@@ -39,25 +44,56 @@ public class JsonStorage implements HologramStorage {
     }
 
     @Override
-    public synchronized void saveBatch(Collection<HologramData> holograms) {
+    public void saveBatch(Collection<HologramData> holograms) {
+        try {
+            saveBatchStrict(holograms);
+        } catch (IOException e) {
+            FancyHolograms.get().getFancyLogger().error(e.getMessage(), ThrowableProperty.of(e));
+        }
+    }
+
+    public synchronized void saveBatchStrict(Collection<HologramData> holograms) throws IOException {
+        IOException failure = null;
+
         for (HologramData hologram : holograms) {
-            save(hologram);
+            try {
+                saveStrict(hologram);
+            } catch (IOException | RuntimeException e) {
+                IOException error = new IOException("Could not save " + hologram.getName() + " to " + hologram.getFilePath() + ".json", e);
+                if (failure == null) {
+                    failure = error;
+                } else {
+                    failure.addSuppressed(error);
+                }
+            }
+        }
+
+        if (failure != null) {
+            throw failure;
         }
     }
 
     @Override
-    public synchronized void save(HologramData hologram) {
+    public void save(HologramData hologram) {
+        saveBatch(List.of(hologram));
+    }
+
+    private void saveStrict(HologramData hologram) throws IOException {
+        if (!hologram.isPersistent()) {
+            return;
+        }
+
         if (invalidatedHolograms.contains(hologram)) {
-            var registered = FancyHolograms.get().getRegistry().get(hologram.getName());
+            Optional<Hologram> registered = FancyHolograms.get().getRegistry().get(hologram.getName());
             if (registered.isEmpty() || registered.get().getData() != hologram) {
                 return;
             }
             invalidatedHolograms.remove(hologram);
         }
 
-        if (hologram.getFilePath() == null || hologram.getFilePath().isEmpty()) {
-            FancyHolograms.get().getFancyLogger().error("Hologram " + hologram.getName() + " has no file path set");
-            return;
+        String path = hologram.getFilePath();
+        if (path == null || path.isBlank()) {
+            throw new IOException("Hologram has no file path");
         }
 
         JsonDataUnion union = switch (hologram.getType()) {
@@ -66,68 +102,127 @@ public class JsonStorage implements HologramStorage {
             case BLOCK -> JsonAdapter.toUnion((BlockHologramData) hologram);
         };
 
-        try {
-            JsonDataUnion[] existing = jdb.get(hologram.getFilePath(), JsonDataUnion[].class);
-            if (existing == null) {
-                existing = new JsonDataUnion[0];
-            }
-            for (int i = 0; i < existing.length; i++) {
-                JsonDataUnion u = existing[i];
-                if (u.hologram_data().name().equals(hologram.getName())) {
-                    existing[i] = union;
-                    jdb.set(hologram.getFilePath(), existing);
-                    hologram.getTraitTrait().save();
-                    return;
-                }
-            }
-
-            JsonDataUnion[] newArray = new JsonDataUnion[existing.length + 1];
-            System.arraycopy(existing, 0, newArray, 0, existing.length);
-            newArray[existing.length] = union;
-
-            jdb.set(hologram.getFilePath(), newArray);
-        } catch (IOException e) {
-            FancyHolograms.get().getFancyLogger().error("Failed to save hologram " + hologram.getName(), ThrowableProperty.of(e));
+        Map<String, JsonDataUnion> entries = readEntries(path);
+        JsonDataUnion previous = entries.put(hologram.getName(), union);
+        if (!union.equals(previous)) {
+            jdb.set(path, entries.values());
         }
 
         hologram.getTraitTrait().save();
     }
 
     @Override
-    public synchronized void delete(HologramData hologram) {
-        invalidate(hologram);
+    public synchronized boolean delete(HologramData hologram) {
+        String path = hologram.getFilePath();
+        if (hologram.isPersistent() && path != null && !path.isBlank()) {
+            try {
+                deleteEntry(path, hologram.getName());
+            } catch (IOException | RuntimeException e) {
+                FancyHolograms.get().getFancyLogger().error(
+                        "Could not delete " + hologram.getName() + " from " + path + ".json",
+                        ThrowableProperty.of(e)
+                );
+                return false;
+            }
+        }
 
-        if (hologram.getFilePath() == null || hologram.getFilePath().isEmpty()) {
+        invalidate(hologram);
+        return true;
+    }
+
+    private void deleteEntry(String path, String name) throws IOException {
+        Map<String, JsonDataUnion> entries = readEntries(path);
+        if (entries.remove(name) == null) {
             return;
         }
 
-        try {
-            JsonDataUnion[] existing = jdb.get(hologram.getFilePath(), JsonDataUnion[].class);
-            if (existing == null) {
-                return;
-            }
+        if (entries.isEmpty()) {
+            jdb.deleteDocument(path);
+        } else {
+            jdb.set(path, entries.values());
+        }
+    }
 
-            ArrayList<JsonDataUnion> newArray = new ArrayList<>();
-            for (JsonDataUnion u : existing) {
-                if (u.hologram_data().name().equals(hologram.getName())) {
-                    continue;
+    private Map<String, JsonDataUnion> readEntries(String path) throws IOException {
+        Path file = new File(dataDirectory, path + ".json").toPath().normalize();
+        if (!file.startsWith(dataDirectory.toPath().normalize())) {
+            throw new IOException("Invalid hologram file path: " + path);
+        }
+
+        Map<String, JsonDataUnion> entries = new LinkedHashMap<>();
+        if (Files.notExists(file)) {
+            return entries;
+        }
+
+        JsonDataUnion[] records = jdb.get(path, JsonDataUnion[].class);
+        if (records == null) {
+            throw new IOException("Empty or unreadable file: " + file);
+        }
+
+        for (JsonDataUnion entry : records) {
+            validateEntry(entry);
+
+            String name = entry.hologram_data().name();
+            if (entries.containsKey(name)) {
+                throw new IOException("Duplicate hologram name: " + name);
+            }
+            entries.put(name, entry);
+        }
+
+        return entries;
+    }
+
+    private void validateEntry(JsonDataUnion entry) throws IOException {
+        if (entry == null || entry.hologram_data() == null) {
+            throw new IOException("Missing hologram_data");
+        }
+
+        JsonHologramData data = entry.hologram_data();
+        String name = data.name();
+        if (name == null || name.isBlank()) {
+            throw new IOException("Missing hologram name");
+        }
+
+        if (data.type() == null) {
+            throw new IOException("Missing or invalid hologram type for " + name);
+        }
+        if (data.location() == null || data.world_name() == null || data.world_name().isBlank()) {
+            throw new IOException("Missing location or world for " + name);
+        }
+        if (data.visibility() == null) {
+            throw new IOException("Missing or invalid visibility for " + name);
+        }
+        if (entry.display_data() == null || entry.display_data().billboard() == null) {
+            throw new IOException("Missing or invalid display data for " + name);
+        }
+
+        switch (data.type()) {
+            case TEXT -> validateTextData(name, entry.text_data());
+            case ITEM -> {
+                if (entry.item_data() == null || entry.item_data().item() == null) {
+                    throw new IOException("Missing item for " + name);
                 }
-                newArray.add(u);
             }
-
-            if (newArray.size() == existing.length) {
-                FancyHolograms.get().getFancyLogger().warn("Hologram " + hologram.getName() + " not found in file " + hologram.getFilePath());
-                return;
+            case BLOCK -> {
+                if (entry.block_data() == null || entry.block_data().block_material() == null) {
+                    throw new IOException("Missing block material for " + name);
+                }
             }
+        }
+    }
 
-            if (newArray.isEmpty()) {
-                jdb.delete(hologram.getFilePath());
-                return;
+    private void validateTextData(String name, JsonTextHologramData data) throws IOException {
+        if (data == null || data.text() == null) {
+            throw new IOException("Missing text for " + name);
+        }
+        if (data.text_alignment() == null) {
+            throw new IOException("Missing or invalid text alignment for " + name);
+        }
+
+        for (String line : data.text()) {
+            if (line == null) {
+                throw new IOException("Null text line for " + name);
             }
-
-            jdb.set(hologram.getFilePath(), newArray.toArray(new JsonDataUnion[0]));
-        } catch (IOException e) {
-            FancyHolograms.get().getFancyLogger().error("Failed to save hologram " + hologram.getName(), ThrowableProperty.of(e));
         }
     }
 
@@ -138,117 +233,73 @@ public class JsonStorage implements HologramStorage {
 
     @Override
     public synchronized Collection<HologramData> loadAll(String path) {
+        Map<String, HologramData> result = new LinkedHashMap<>();
         try {
-            return loadAll(path, false);
+            loadDirectory(path, result, false);
         } catch (IOException e) {
-            FancyHolograms.get().getFancyLogger().error("Failed to load all holograms from " + path, ThrowableProperty.of(e));
-            return List.of();
+            FancyHolograms.get().getFancyLogger().error(e.getMessage(), ThrowableProperty.of(e));
         }
+        return result.values();
     }
 
     public synchronized Collection<HologramData> loadAllStrict() throws IOException {
-        return loadAll("", true);
+        Map<String, HologramData> result = new LinkedHashMap<>();
+        loadDirectory("", result, true);
+        return result.values();
     }
 
-    private Collection<HologramData> loadAll(String path, boolean strict) throws IOException {
-        List<HologramData> holograms = new ArrayList<>();
-
+    private void loadDirectory(String path, Map<String, HologramData> result, boolean strict) throws IOException {
         File dir = new File(dataDirectory, path);
-        if (!dir.isDirectory()) {
-            if (strict && dir.exists()) {
-                throw new IOException("Hologram path is not a directory: " + dir);
-            }
-            return holograms;
+        if (Files.notExists(dir.toPath())) {
+            return;
         }
-
         File[] files = dir.listFiles();
         if (files == null) {
-            if (strict) {
-                throw new IOException("Could not list hologram directory: " + dir);
-            }
-            return holograms;
+            throw new IOException("Could not list hologram directory: " + dir);
         }
 
         for (File file : files) {
-            String fileName = file.getName();
-
-            if (file.isDirectory()) {
-                holograms.addAll(loadAll(path + "/" + fileName, strict));
+            String name = file.getName();
+            if (name.startsWith(".")) {
                 continue;
             }
 
-            // Skip hidden files
-            if (fileName.startsWith(".") || fileName.startsWith("_")) {
-                continue;
-            }
-
-            // Check if the file is a JSON file
-            if (fileName.endsWith(".json")) {
-                holograms.addAll(loadFile(path + "/" + fileName.substring(0, fileName.length() - 5), strict));
-            } else {
-                FancyHolograms.get().getFancyLogger().warn("File " + fileName + " is not a valid hologram file");
-            }
-        }
-
-        return holograms;
-    }
-
-    private Collection<HologramData> loadFile(String path, boolean strict) throws IOException {
-        migrate1(path);
-
-        List<HologramData> holograms = new ArrayList<>();
-
-        try {
-            JsonDataUnion[] allTextUnions = jdb.get(path, JsonDataUnion[].class);
-            if (allTextUnions == null) {
-                if (strict) {
-                    throw new IOException("Hologram file is empty: " + path);
+            String relative = path.isEmpty() ? name : path + "/" + name;
+            try {
+                if (file.isDirectory()) {
+                    loadDirectory(relative, result, strict);
+                } else if (name.endsWith(".json")) {
+                    loadFile(relative.substring(0, relative.length() - 5), result);
                 }
-                FancyHolograms.get().getFancyLogger().debug("File " + path + " is empty or does not exist");
-                return holograms;
+            } catch (IOException | RuntimeException e) {
+                String message = "Could not load " + file + ": " + e.getMessage();
+                if (strict) {
+                    throw new IOException(message, e);
+                }
+                FancyHolograms.get().getFancyLogger().error(message, ThrowableProperty.of(e));
             }
-            for (JsonDataUnion union : allTextUnions) {
-                HologramData data = JsonAdapter.fromJson(union);
-                data.setFilePath(path);
-                holograms.add(data);
-            }
-        } catch (IOException e) {
-            if (strict) {
-                throw e;
-            }
-            FancyHolograms.get().getFancyLogger().error("Failed to load all holograms from " + path, ThrowableProperty.of(e));
         }
-
-        return holograms;
     }
 
-    /**
-     * Fixes snakeCase format in hologram data fields.
-     *
-     * @param path the path to the hologram file
-     */
-    private void migrate1(String path) {
-        FancyHologramsPlugin.get().getFancyLogger().info("Running migration1 for '" + path + "'");
-
-        File file = new File(dataDirectory, path + ".json");
-        if (!file.exists()) {
+    private void loadFile(String path, Map<String, HologramData> result) throws IOException {
+        Map<String, JsonDataUnion> entries = readEntries(path);
+        String filename = new File(path).getName();
+        // Keep intentionally disabled files hidden, but recover files created for names like _sign.
+        if (filename.startsWith("_") && !entries.containsKey(filename) && !entries.containsKey(path)) {
             return;
         }
 
-        try {
-            String content = new String(Files.readAllBytes(file.toPath()));
-            String newContent = content.replace("\"worldName\":", "\"world_name\":");
-            newContent = newContent.replace("\"visibilityDistance\":", "\"visibility_distance\":");
-            newContent = newContent.replace("\"linkedNpcName\":", "\"linked_npc_name\":");
-
-            if (!content.equals(newContent)) {
-                Files.write(file.toPath(), newContent.getBytes());
-                System.out.println("WOHOHOHOHOOH");
+        Map<String, HologramData> loaded = new LinkedHashMap<>();
+        for (JsonDataUnion entry : entries.values()) {
+            String name = entry.hologram_data().name();
+            if (result.containsKey(name)) {
+                throw new IOException("Duplicate hologram name: " + name + " also in " + result.get(name).getFilePath() + ".json");
             }
-        } catch (IOException e) {
-            FancyHologramsPlugin.get().getFancyLogger().error("Failed to replace all in file " + path, ThrowableProperty.of(e));
+            HologramData data = JsonAdapter.fromJson(entry);
+            data.setFilePath(path);
+            loaded.put(name, data);
         }
-
-        FancyHologramsPlugin.get().getFancyLogger().info("Migration1 for '" + path + "' completed");
+        // A bad entry must not partially load the file or overwrite an earlier valid record.
+        result.putAll(loaded);
     }
 }

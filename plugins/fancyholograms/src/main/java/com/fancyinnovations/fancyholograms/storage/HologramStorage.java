@@ -25,7 +25,7 @@ public interface HologramStorage {
      *
      * @param hologram The hologram to delete.
      */
-    void delete(HologramData hologram);
+    boolean delete(HologramData hologram);
 
     /**
      * Rejects pending saves of unloaded data without deleting its stored files.

@@ -1,15 +1,14 @@
 package com.fancyinnovations.fancyholograms.backup;
 
-import com.fancyinnovations.fancyholograms.api.HologramRegistry;
 import com.fancyinnovations.fancyholograms.api.data.HologramData;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.main.FancyHologramsPlugin;
+import com.fancyinnovations.fancyholograms.registry.HologramRegistryImpl;
 import com.fancyinnovations.fancyholograms.storage.json.JsonStorage;
+import com.fancyinnovations.fancyholograms.util.FileUtils;
 import com.google.gson.JsonParser;
 import de.oliver.fancyanalytics.logger.properties.StringProperty;
 import de.oliver.fancyanalytics.logger.properties.ThrowableProperty;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -19,13 +18,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.Date;
-import java.util.HashSet;
+import java.util.Enumeration;
 import java.util.List;
-import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import java.util.zip.CRC32;
@@ -75,7 +71,7 @@ public class BackupService {
     private static void unzip(Path zipPath, Path targetDir) throws IOException {
         boolean hasData = false;
         try (ZipFile zip = new ZipFile(zipPath.toFile())) {
-            var entries = zip.entries();
+            Enumeration<? extends ZipEntry> entries = zip.entries();
             while (entries.hasMoreElements()) {
                 ZipEntry zipEntry = entries.nextElement();
                 Path newPath = targetDir.resolve(zipEntry.getName()).normalize();
@@ -195,105 +191,90 @@ public class BackupService {
             return false;
         }
 
-        synchronized (FancyHologramsPlugin.get().getStorage()) {
-            return restoreBackupLocked(backupFile);
-        }
-    }
-
-    private boolean restoreBackupLocked(File backupFile) {
-        HologramRegistry registry = FancyHologramsPlugin.get().getRegistry();
-        Collection<Hologram> previousHolograms = new ArrayList<>(registry.getAll());
-        Path dataPath = dataFolder.toPath().toAbsolutePath();
-        Path temporary = null;
-        Path previous = null;
-        boolean unloaded = false;
-        boolean moved = false;
-        boolean restored = false;
         try {
-            Files.createDirectories(dataPath.getParent());
-            temporary = Files.createTempDirectory(dataPath.getParent(), ".fh-restore-");
-            Path staged = temporary.resolve("data");
-            previous = temporary.resolve("previous");
-            Files.createDirectory(staged);
-            unzip(backupFile.toPath(), staged);
-
-            Collection<HologramData> data = new JsonStorage(staged.resolve("holograms").toFile()).loadAllStrict();
-            Set<String> names = new HashSet<>();
-            for (HologramData hologram : data) {
-                if (!names.add(hologram.getName())) {
-                    throw new IOException("Duplicate hologram name in backup: " + hologram.getName());
-                }
+            synchronized (FancyHologramsPlugin.get().getStorage()) {
+                restoreBackupLocked(backupFile);
             }
-
-            unloaded = true;
-            unloadHolograms(registry);
-            if (Files.exists(dataPath)) {
-                Files.move(dataPath, previous);
-                moved = true;
-            }
-            Files.move(staged, dataPath);
-
-            for (HologramData hologramData : data) {
-                Hologram hologram = FancyHologramsPlugin.get().getHologramFactory().apply(hologramData);
-                if (!registry.register(hologram)) {
-                    throw new IllegalStateException("Could not register restored hologram " + hologramData.getName());
-                }
-            }
-
-            restored = true;
             return true;
-        } catch (IOException | RuntimeException e) {
+        } catch (IOException | RuntimeException | LinkageError e) {
             FancyHologramsPlugin.get().getFancyLogger().error(
                     "Failed to restore backup",
                     StringProperty.of("file", backupFile.toString()),
                     ThrowableProperty.of(e)
             );
-            if (unloaded) {
-                try {
-                    unloadHolograms(registry);
-                    if (moved || (temporary != null && !Files.exists(temporary.resolve("data")))) {
-                        deleteDirectory(dataPath);
-                    }
-                    if (moved) {
-                        Files.move(previous, dataPath);
-                    }
-                    for (Hologram hologram : previousHolograms) {
-                        registry.register(hologram);
-                        hologram.getData().setHasChanges(true);
-                    }
-                } catch (IOException | RuntimeException rollbackError) {
-                    FancyHologramsPlugin.get().getFancyLogger().error("Failed to restore previous hologram data", ThrowableProperty.of(rollbackError));
-                }
-            }
             return false;
+        }
+    }
+
+    private void restoreBackupLocked(File backupFile) throws IOException {
+        Path dataPath = dataFolder.toPath().toAbsolutePath();
+        Files.createDirectories(dataPath.getParent());
+
+        Path temporary = Files.createTempDirectory(dataPath.getParent(), ".fh-restore-");
+        Path staged = temporary.resolve("data");
+        Path previous = temporary.resolve("previous");
+        boolean restored = false;
+
+        try {
+            Files.createDirectory(staged);
+            unzip(backupFile.toPath(), staged);
+
+            JsonStorage storage = new JsonStorage(staged.resolve("holograms").toFile());
+            Collection<HologramData> holograms = storage.loadAllStrict();
+            applyBackup(dataPath, staged, previous, holograms);
+            restored = true;
         } finally {
-            if (temporary != null && (restored || previous == null || !Files.exists(previous))) {
+            // Keep the original data for manual recovery if rollback failed.
+            if (restored || Files.notExists(previous)) {
                 try {
-                    deleteDirectory(temporary);
+                    FileUtils.deleteDirectory(temporary);
                 } catch (IOException e) {
-                    FancyHologramsPlugin.get().getFancyLogger().warn("Failed to remove restore staging directory", ThrowableProperty.of(e));
+                    FancyHologramsPlugin.get().getFancyLogger().warn(
+                            "Failed to remove restore staging directory " + temporary,
+                            ThrowableProperty.of(e)
+                    );
                 }
             }
         }
     }
 
-    private void unloadHolograms(HologramRegistry registry) {
-        for (Hologram hologram : registry.getAll()) {
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                hologram.despawnFrom(player);
-            }
-        }
-        registry.clear();
-    }
+    private void applyBackup(
+            Path dataPath,
+            Path staged,
+            Path previous,
+            Collection<HologramData> holograms
+    ) throws IOException {
+        HologramRegistryImpl registry = FancyHologramsPlugin.get().getRegistry();
+        List<Hologram> previousHolograms = List.copyOf(registry.getAll());
 
-    private void deleteDirectory(Path directory) throws IOException {
-        if (!Files.exists(directory)) {
-            return;
-        }
-        try (Stream<Path> paths = Files.walk(directory)) {
-            for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) {
-                Files.delete(path);
+        try {
+            registry.unloadAll();
+            if (Files.exists(dataPath)) {
+                Files.move(dataPath, previous);
             }
+            Files.move(staged, dataPath);
+
+            registry.registerAll(holograms);
+            registry.notifyUnloaded(previousHolograms);
+            registry.notifyLoaded();
+        } catch (IOException | RuntimeException | LinkageError e) {
+            try {
+                registry.unloadAll();
+                if (Files.notExists(staged)) {
+                    Files.move(dataPath, staged);
+                }
+                if (Files.exists(previous)) {
+                    Files.move(previous, dataPath);
+                }
+                registry.restorePrevious(previousHolograms);
+            } catch (IOException | RuntimeException | LinkageError rollbackError) {
+                e.addSuppressed(rollbackError);
+                FancyHologramsPlugin.get().getFancyLogger().error(
+                        "Failed to restore previous hologram data",
+                        ThrowableProperty.of(rollbackError)
+                );
+            }
+            throw e;
         }
     }
 

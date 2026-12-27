@@ -14,7 +14,9 @@ import com.fancyinnovations.fancyholograms.main.FancyHologramsPlugin;
 import com.fancyinnovations.fancyholograms.trait.builtin.DebugTrait;
 import de.oliver.plugintests.annotations.FPTest;
 import org.bukkit.Color;
+import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.configuration.MemoryConfiguration;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
@@ -202,6 +204,36 @@ public class HologramBuilderTest {
         } finally {
             Visibility.ManualVisibility.remove(hologram);
         }
+    }
+
+    @FPTest(name = "Missing v2 text receives an editable fallback")
+    public void testEditableFallbackText(Player player) {
+        TextHologramData data = new TextHologramData("Test", player.getLocation());
+        MemoryConfiguration section = new MemoryConfiguration();
+        section.set("location.world", player.getWorld().getName());
+        data.read(section, data.getName());
+        data.setLine(0, "edited");
+        expect(data.getText()).toEqual(List.of("edited"));
+    }
+
+    @FPTest(name = "Loading v2 preserves an empty text list and exact coordinates")
+    public void testV2EmptyTextAndLocation(Player player) {
+        TextHologramData data = new TextHologramData("Test", new Location(null, 0, 0, 0));
+        MemoryConfiguration section = new MemoryConfiguration();
+        section.set("location.world", player.getWorld().getName());
+        section.set("location.x", 12_345_678.125);
+        section.set("location.y", 64.123456789);
+        section.set("location.z", -9_876_543.25);
+        section.set("text", List.of());
+
+        data.read(section, data.getName());
+        expect(data.getWorldName()).toEqual(player.getWorld().getName());
+        expect(data.getLocation().getX()).toEqual(12_345_678.125);
+        expect(data.getLocation().getY()).toEqual(64.123456789);
+        expect(data.getLocation().getZ()).toEqual(-9_876_543.25);
+        expect(data.getText().isEmpty()).toBe(true);
+        data.addLine("first");
+        expect(data.getText()).toEqual(List.of("first"));
     }
 
     @FPTest(name = "Test item hologram builder")

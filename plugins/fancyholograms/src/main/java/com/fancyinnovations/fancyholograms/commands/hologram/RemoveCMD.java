@@ -32,8 +32,10 @@ public final class RemoveCMD extends FancyContext {
         }
 
         FancyHolograms.get().getHologramThread().submit(() -> {
-            plugin.getRegistry().unregister(hologram);
-            translator.translate("commands.hologram.remove.success")
+            String message = plugin.getRegistry().unregister(hologram)
+                    ? "commands.hologram.remove.success"
+                    : "commands.hologram.remove.failed";
+            translator.translate(message)
                     .withPrefix()
                     .replace("hologram", hologram.getData().getName())
                     .send(actor.sender());

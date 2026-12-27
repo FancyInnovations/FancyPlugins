@@ -7,9 +7,11 @@ import org.jetbrains.annotations.NotNull;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -93,17 +95,16 @@ public class JDB {
      * @throws IOException if an I/O error occurs during file reading
      */
     public <T> List<T> getAll(@NotNull String path, @NotNull Class<T> clazz) throws IOException {
-        File directory = new File(baseDirectory, path);
-        if (!directory.exists()) {
-            return new ArrayList<>();
-        }
-        File[] files = directory.listFiles();
+        File[] files = new File(baseDirectory, path).listFiles(JDB::isDocument);
         if (files == null) {
             return new ArrayList<>();
         }
+
         List<T> documents = new ArrayList<>(files.length);
         for (File file : files) {
-            documents.add(get(path + "/" + file.getName().replace(FILE_EXTENSION, ""), clazz));
+            String name = file.getName();
+            String document = name.substring(0, name.lastIndexOf(FILE_EXTENSION));
+            documents.add(get(path + "/" + document, clazz));
         }
         return documents;
     }
@@ -115,17 +116,12 @@ public class JDB {
      * @return the number of documents in the directory
      */
     public int countDocuments(@NotNull String path) {
-        File directory = new File(baseDirectory, path);
-        if (!directory.exists()) {
-            return 0;
-        }
+        File[] files = new File(baseDirectory, path).listFiles(JDB::isDocument);
+        return files == null ? 0 : files.length;
+    }
 
-        File[] files = directory.listFiles();
-        if (files == null) {
-            return 0;
-        }
-
-        return files.length;
+    private static boolean isDocument(File file) {
+        return file.getName().endsWith(FILE_EXTENSION) && file.isFile();
     }
 
     /**
@@ -137,13 +133,23 @@ public class JDB {
      * @throws IOException if an I/O error occurs during file writing
      */
     public <T> void set(@NotNull String path, @NotNull T value) throws IOException {
-        File documentFile = new File(baseDirectory, createFilePath(path));
-        if (!documentFile.exists()) {
-            documentFile.getParentFile().mkdirs();
-            documentFile.createNewFile();
+        Path document = new File(baseDirectory, createFilePath(path)).toPath();
+        writeJson(document, GSON.toJson(value));
+    }
+
+    static void writeJson(Path target, String json) throws IOException {
+        Path parent = Files.createDirectories(target.toAbsolutePath().getParent());
+        Path temporary = Files.createTempFile(parent, ".jdb-", ".tmp");
+        try {
+            Files.writeString(temporary, json);
+            try {
+                Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(temporary);
         }
-        String json = GSON.toJson(value);
-        Files.write(documentFile.toPath(), json.getBytes());
     }
 
     /**
@@ -167,18 +173,30 @@ public class JDB {
         index.save();
     }
 
+    public void deleteDocument(@NotNull String path) throws IOException {
+        Path document = new File(baseDirectory, createFilePath(path)).toPath();
+        if (Files.isDirectory(document)) {
+            throw new IOException("Expected a JSON document at " + document);
+        }
+        Files.deleteIfExists(document);
+        removeFromIndex(path);
+    }
+
+    private void removeFromIndex(String path) {
+        boolean removed = index.indexMap().entrySet().removeIf(entry ->
+                path.equals(entry.getKey()) || path.equals(entry.getValue()));
+        if (removed) {
+            index.save();
+        }
+    }
+
     /**
      * Deletes the document(s) at the specified path.
      *
      * @param path the relative path (excluding .json extension) of the document(s) to be deleted
      */
     public void delete(@NotNull String path) {
-        for (Map.Entry<String, String> entry : new HashSet<>(index.indexMap().entrySet())) {
-            if (entry.getKey().equals(path) || entry.getValue().equals(path)) {
-                index.indexMap().remove(entry.getKey());
-                index.save();
-            }
-        }
+        removeFromIndex(path);
 
         File file = new File(baseDirectory, path);
         if (file.isDirectory()) {

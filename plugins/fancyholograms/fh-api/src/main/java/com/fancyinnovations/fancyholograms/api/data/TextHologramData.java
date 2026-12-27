@@ -199,10 +199,9 @@ public class TextHologramData extends DisplayHologramData {
     @ApiStatus.Internal
     public boolean read(ConfigurationSection section, String name) {
         super.read(section, name);
-        text = section.getStringList("text");
-        if (text.isEmpty()) {
-            text = List.of("Could not load hologram text");
-            //TODO: maybe return false here?
+        text = new ArrayList<>(section.getStringList("text"));
+        if (!section.isList("text")) {
+            text.add("Could not load hologram text");
         }
 
         int savedLineWidth = section.getInt("line_width", DEFAULT_LINE_WIDTH);

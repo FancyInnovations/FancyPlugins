@@ -262,10 +262,10 @@ public class HologramData implements YamlData {
     @Override
     @ApiStatus.Internal
     public boolean read(ConfigurationSection section, String name) {
-        String worldName = section.getString("location.world", "world");
-        float x = (float) section.getDouble("location.x", 0);
-        float y = (float) section.getDouble("location.y", 0);
-        float z = (float) section.getDouble("location.z", 0);
+        worldName = section.getString("location.world", "world");
+        double x = section.getDouble("location.x", 0);
+        double y = section.getDouble("location.y", 0);
+        double z = section.getDouble("location.z", 0);
         float yaw = (float) section.getDouble("location.yaw", 0);
         float pitch = (float) section.getDouble("location.pitch", 0);
 
@@ -275,7 +275,7 @@ public class HologramData implements YamlData {
         visibility = Optional.ofNullable(section.getString("visibility"))
                 .flatMap(Visibility::byString)
                 .orElseGet(() -> {
-                    final var visibleByDefault = section.getBoolean("visible_by_default", DisplayHologramData.DEFAULT_IS_VISIBLE);
+                    final boolean visibleByDefault = section.getBoolean("visible_by_default", DisplayHologramData.DEFAULT_IS_VISIBLE);
                     return visibleByDefault ? Visibility.ALL : Visibility.PERMISSION_REQUIRED;
                 });
         linkedNpcName = section.getString("linkedNpc");

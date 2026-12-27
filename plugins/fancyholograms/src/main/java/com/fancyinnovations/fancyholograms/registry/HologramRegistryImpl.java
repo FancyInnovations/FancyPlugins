@@ -1,9 +1,13 @@
 package com.fancyinnovations.fancyholograms.registry;
 
 import com.fancyinnovations.fancyholograms.api.HologramRegistry;
+import com.fancyinnovations.fancyholograms.api.data.HologramData;
+import com.fancyinnovations.fancyholograms.api.events.HologramsLoadEvent;
+import com.fancyinnovations.fancyholograms.api.events.HologramsUnloadEvent;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.main.FancyHologramsPlugin;
 import com.fancyinnovations.fancyholograms.storage.HologramStorage;
+import com.google.common.collect.ImmutableList;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -24,38 +28,86 @@ public class HologramRegistryImpl implements HologramRegistry {
 
     @Override
     public boolean register(Hologram hologram) {
-        HologramStorage storage = FancyHologramsPlugin.get().getStorage();
+        FancyHologramsPlugin plugin = FancyHologramsPlugin.get();
+        HologramStorage storage = plugin.getStorage();
+        HologramData data = hologram.getData();
+
         synchronized (storage) {
-            if (holograms.putIfAbsent(hologram.getData().getName(), hologram) != null) {
+            if (holograms.putIfAbsent(data.getName(), hologram) != null) {
                 return false;
             }
 
-            hologram.getData().getTraitTrait().load();
-            hologram.getData().getTraitTrait().onRegister();
-
-            FancyHologramsPlugin.get().getController().refreshHologram(hologram, Bukkit.getOnlinePlayers());
-
-            return true;
+            try {
+                data.getTraitTrait().load();
+                data.getTraitTrait().onRegister();
+                plugin.getController().refreshHologram(hologram, Bukkit.getOnlinePlayers());
+                return true;
+            } catch (RuntimeException | LinkageError e) {
+                holograms.remove(data.getName(), hologram);
+                storage.invalidate(data);
+                data.getTraitTrait().onUnregister();
+                throw e;
+            }
         }
     }
 
     @Override
     public boolean unregister(Hologram hologram) {
         HologramStorage storage = FancyHologramsPlugin.get().getStorage();
+        HologramData data = hologram.getData();
+
         synchronized (storage) {
-            if (!holograms.remove(hologram.getData().getName(), hologram)) {
+            if (holograms.get(data.getName()) != hologram) {
                 return false;
             }
 
-            for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-                hologram.despawnFrom(onlinePlayer);
+            if (!storage.delete(data)) {
+                return false;
             }
 
-            storage.delete(hologram.getData());
-            hologram.getData().getTraitTrait().onUnregister();
+            holograms.remove(data.getName());
+            despawn(hologram);
+            data.getTraitTrait().onUnregister();
 
             return true;
         }
+    }
+
+    private void despawn(Hologram hologram) {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            hologram.despawnFrom(player);
+        }
+        hologram.getViewers().forEach(hologram::removeViewer);
+    }
+
+    public void unloadAll() {
+        getAll().forEach(this::despawn);
+        clear();
+    }
+
+    public void registerAll(Collection<HologramData> holograms) {
+        FancyHologramsPlugin plugin = FancyHologramsPlugin.get();
+        for (HologramData data : holograms) {
+            Hologram hologram = plugin.getHologramFactory().apply(data);
+            if (!register(hologram)) {
+                throw new IllegalStateException("Could not register hologram " + data.getName());
+            }
+        }
+    }
+
+    public void restorePrevious(Collection<Hologram> previous) {
+        for (Hologram hologram : previous) {
+            register(hologram);
+            hologram.getData().setHasChanges(true);
+        }
+    }
+
+    public void notifyLoaded() {
+        new HologramsLoadEvent(ImmutableList.copyOf(getAll())).callEvent();
+    }
+
+    public void notifyUnloaded(Collection<Hologram> previous) {
+        new HologramsUnloadEvent(ImmutableList.copyOf(previous)).callEvent();
     }
 
     @Override

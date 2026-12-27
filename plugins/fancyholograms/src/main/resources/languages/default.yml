@@ -37,8 +37,10 @@ messages:
       storage:
         save:
           success: "Successfully saved all holograms to storage."
+          failed: "{errorColor}Some holograms could not be saved. Check the console for details."
         load:
           success: "Successfully loaded all holograms from storage."
+          failed: "{errorColor}Could not reload holograms. Check the console for details."
       backup:
         create:
           success: "Successfully created a backup of all holograms (see 'plugins/FancyHolograms/backups')."
@@ -115,6 +117,7 @@ messages:
         entry: "{secondaryColor} - {primaryColor}{name} {secondaryColor}({world} {x}/{y}/{z}, {distance} blocks away)"
       remove:
         cancelled: "{errorColor}Hologram removal canceled."
+        failed: "{errorColor}Could not remove hologram {primaryColor}{hologram}{errorColor}. Check the console for details."
         success: "Successfully removed hologram {primaryColor}{hologram}{secondaryColor}."
       teleport:
         world_not_loaded: "{errorColor}Cannot teleport to hologram because its world is not loaded."

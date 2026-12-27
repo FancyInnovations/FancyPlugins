@@ -3,7 +3,6 @@ package com.fancyinnovations.fancyholograms.main;
 import com.fancyinnovations.fancyholograms.api.FancyHolograms;
 import com.fancyinnovations.fancyholograms.api.HologramConfiguration;
 import com.fancyinnovations.fancyholograms.api.HologramController;
-import com.fancyinnovations.fancyholograms.api.HologramRegistry;
 import com.fancyinnovations.fancyholograms.api.data.HologramData;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.api.trait.HologramTraitRegistry;
@@ -63,6 +62,7 @@ import revxrsal.commands.bukkit.BukkitLamp;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 
 import java.io.File;
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Collection;
 import java.util.Date;
@@ -97,7 +97,7 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
 
     private Function<HologramData, Hologram> hologramFactory;
 
-    private HologramStorage storage;
+    private JsonStorage storage;
     private HologramRegistryImpl registry;
     private HologramControllerImpl controller;
     private HologramTraitRegistryImpl traitRegistry;
@@ -258,12 +258,7 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
         traitRegistry.register(InteractionTrait.class);
 
         new StorageMigrator().migrate();
-
-        Collection<HologramData> data = storage.loadAll();
-        for (HologramData d : data) {
-            Hologram hologram = hologramFactory.apply(d);
-            registry.register(hologram);
-        }
+        loadHolograms();
 
         controller.initRefreshTask();
         controller.initUpdateTask();
@@ -281,14 +276,15 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
 
     @Override
     public void onDisable() {
-        savePersistentHolograms();
-
-        hologramThread.shutdown();
-        storageThread.shutdown();
+        try {
+            saveAndUnloadHolograms();
+        } finally {
+            hologramThread.shutdown();
+            storageThread.shutdown();
+            INSTANCE = null;
+        }
 
         fancyLogger.info("Successfully disabled FancyHolograms version %s".formatted(getDescription().getVersion()));
-
-        INSTANCE = null;
     }
 
     private void registerCommands() {
@@ -404,13 +400,82 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
         });
     }
 
-    public void savePersistentHolograms() {
-        List<HologramData> toSave = registry.getAllPersistent()
-                .stream()
-                .map(Hologram::getData)
-                .toList();
+    private void loadHolograms() {
+        for (HologramData data : storage.loadAll()) {
+            try {
+                Hologram hologram = hologramFactory.apply(data);
+                registry.register(hologram);
+            } catch (RuntimeException | LinkageError e) {
+                fancyLogger.error(
+                        "Could not register " + data.getName() + " from " + data.getFilePath() + ".json",
+                        ThrowableProperty.of(e)
+                );
+            }
+        }
 
-        storage.saveBatch(toSave);
+        registry.notifyLoaded();
+    }
+
+    private void saveAndUnloadHolograms() {
+        if (registry == null) {
+            return;
+        }
+
+        synchronized (storage) {
+            savePersistentHolograms();
+            List<Hologram> holograms = List.copyOf(registry.getAll());
+            registry.unloadAll();
+            registry.notifyUnloaded(holograms);
+        }
+    }
+
+    public boolean savePersistentHolograms() {
+        synchronized (storage) {
+            List<HologramData> holograms = registry.getAllPersistent().stream()
+                    .map(Hologram::getData)
+                    .toList();
+
+            try {
+                storage.saveBatchStrict(holograms);
+                return true;
+            } catch (IOException e) {
+                fancyLogger.error(e.getMessage(), ThrowableProperty.of(e));
+                return false;
+            }
+        }
+    }
+
+    public boolean reloadHolograms() {
+        synchronized (storage) {
+            if (!JsonStorage.DATA_DIR.isDirectory() && !registry.getAllPersistent().isEmpty()) {
+                fancyLogger.error("Storage reload cancelled. Missing hologram directory: " + JsonStorage.DATA_DIR);
+                return false;
+            }
+
+            // Validate every file before removing any live holograms.
+            Collection<HologramData> data;
+            try {
+                data = storage.loadAllStrict();
+            } catch (IOException e) {
+                fancyLogger.error("Storage reload cancelled. " + e.getMessage(), ThrowableProperty.of(e));
+                return false;
+            }
+
+            List<Hologram> previousHolograms = List.copyOf(registry.getAll());
+            try {
+                registry.unloadAll();
+                registry.registerAll(data);
+            } catch (RuntimeException | LinkageError e) {
+                fancyLogger.error("Could not reload holograms, restoring previous state", ThrowableProperty.of(e));
+                registry.unloadAll();
+                registry.restorePrevious(previousHolograms);
+                return false;
+            }
+
+            registry.notifyUnloaded(previousHolograms);
+            registry.notifyLoaded();
+            return true;
+        }
     }
 
     @Override
@@ -444,9 +509,8 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
         return controller;
     }
 
-
     @Override
-    public HologramRegistry getRegistry() {
+    public HologramRegistryImpl getRegistry() {
         return registry;
     }
 

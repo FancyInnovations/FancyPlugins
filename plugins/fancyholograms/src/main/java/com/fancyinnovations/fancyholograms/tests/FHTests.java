@@ -1,8 +1,7 @@
 package com.fancyinnovations.fancyholograms.tests;
 
-import com.fancyinnovations.fancyholograms.tests.api.HologramBuilderTest;
-import com.fancyinnovations.fancyholograms.tests.api.HologramControllerTest;
-import com.fancyinnovations.fancyholograms.tests.api.HologramRegistryTest;
+import com.fancyinnovations.fancyholograms.storage.StorageMigratorTest;
+import com.fancyinnovations.fancyholograms.tests.api.*;
 import de.oliver.plugintests.FPTestClass;
 import org.bukkit.entity.Player;
 
@@ -17,6 +16,8 @@ public class FHTests {
         addTest(HologramRegistryTest.class);
         addTest(HologramControllerTest.class);
         addTest(HologramBuilderTest.class);
+        addTest(HologramStorageTest.class);
+        addTest(StorageMigratorTest.class);
     }
 
     /**

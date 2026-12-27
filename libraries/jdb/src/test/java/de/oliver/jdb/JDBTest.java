@@ -161,6 +161,53 @@ public class JDBTest {
     }
 
     @Test
+    public void testSetReplacesFile() throws IOException {
+        JDB jdb = new JDB(basePath);
+        jdb.set("folder/object", "old");
+        Path folder = Path.of(basePath, "folder");
+        Files.createLink(folder.resolve("previous.json"), folder.resolve("object.json"));
+
+        jdb.set("folder/object", "new");
+
+        assertEquals("new", jdb.get("folder/object", String.class));
+        assertEquals("old", jdb.get("folder/previous", String.class));
+    }
+
+    @Test
+    public void testSetWhenSerializationFails() throws IOException {
+        JDB jdb = new JDB(basePath);
+        jdb.set("existing", "old");
+
+        assertThrows(IllegalArgumentException.class, () -> jdb.set("existing", Double.NaN));
+        assertThrows(IllegalArgumentException.class, () -> jdb.set("new", Double.NaN));
+
+        assertEquals("old", jdb.get("existing", String.class));
+        assertFalse(Files.exists(Path.of(basePath, "new.json")));
+    }
+
+    @Test
+    public void testSetCleansUpTemporaryFileOnFailure() throws IOException {
+        JDB jdb = new JDB(basePath);
+        jdb.set("folder.json/child", "keep");
+
+        assertThrows(IOException.class, () -> jdb.set("folder", "invalid"));
+
+        assertEquals("keep", jdb.get("folder.json/child", String.class));
+        assertArrayEquals(new String[]{"folder.json"}, new File(basePath).list());
+    }
+
+    @Test
+    public void testGetAllIgnoresTemporaryFilesAndDirectories() throws IOException {
+        JDB jdb = new JDB(basePath);
+        jdb.set("folder/one.json.two", "value");
+        jdb.set("folder/nested/data", "nested");
+        Files.createTempFile(Path.of(basePath, "folder"), ".jdb-", ".tmp");
+
+        assertEquals(1, jdb.countDocuments("folder"));
+        assertEquals(List.of("value"), jdb.getAll("folder", String.class));
+    }
+
+    @Test
     public void testSetObjectNull() throws IOException {
         // Prepare
         String basePath = "./test_files/";
@@ -208,6 +255,57 @@ public class JDBTest {
         // Assert
         File file = new File(basePath + path + ".json");
         assertFalse(file.exists());
+    }
+
+    @Test
+    public void testDeleteDocumentWithSameNamedDirectory() throws IOException {
+        JDB jdb = new JDB(basePath);
+        jdb.set("group", "remove", "first", "second");
+        jdb.set("group/child", "keep", "child");
+
+        jdb.deleteDocument("group");
+        jdb.deleteDocument("group");
+
+        JDB reloaded = new JDB(basePath);
+        assertNull(reloaded.get("group", String.class));
+        assertEquals("keep", reloaded.get("group/child", String.class));
+        assertEquals("keep", reloaded.get("child", String.class));
+        reloaded.set("group", "new");
+        assertNull(reloaded.get("first", String.class));
+        assertNull(reloaded.get("second", String.class));
+    }
+
+    @Test
+    public void testDeleteDocumentByAlias() throws IOException {
+        JDB jdb = new JDB(basePath);
+        jdb.set("object", "keep", "alias");
+
+        jdb.deleteDocument("alias");
+
+        JDB reloaded = new JDB(basePath);
+        assertNull(reloaded.get("alias", String.class));
+        assertEquals("keep", reloaded.get("object", String.class));
+    }
+
+    @Test
+    public void testDeleteDocumentRejectsDirectory() throws IOException {
+        JDB jdb = new JDB(basePath);
+        Path directory = Files.createDirectories(Path.of(basePath, "group.json"));
+
+        assertThrows(IOException.class, () -> jdb.deleteDocument("group"));
+        assertTrue(Files.isDirectory(directory));
+    }
+
+    @Test
+    public void testDeleteDirectory() throws IOException {
+        JDB jdb = new JDB(basePath);
+        jdb.set("group/child", "remove");
+        jdb.set("group", "keep");
+
+        jdb.delete("group");
+
+        assertFalse(Files.exists(Path.of(basePath, "group")));
+        assertEquals("keep", jdb.get("group", String.class));
     }
 
     // The getDocument method in the JDB class is supposed to retrieve and deserialize a JSON document(but encapsulated in a JDocument) from a given path in the file system.

@@ -3,6 +3,7 @@ package com.fancyinnovations.fancyholograms.commands.traits;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.commands.FancyContext;
 import com.fancyinnovations.fancyholograms.commands.conditions.HasHologramTrait;
+import com.fancyinnovations.fancyholograms.commands.types.DurationCommandType;
 import com.fancyinnovations.fancyholograms.trait.builtin.FileContentTrait;
 import de.oliver.fancylib.duration.FancyDuration;
 import org.jetbrains.annotations.NotNull;
@@ -10,6 +11,11 @@ import revxrsal.commands.annotation.Command;
 import revxrsal.commands.annotation.Description;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 import revxrsal.commands.bukkit.annotation.CommandPermission;
+import revxrsal.commands.exception.CommandErrorException;
+
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
 
 public class FileContentTraitCMD extends FancyContext {
 
@@ -30,6 +36,9 @@ public class FileContentTraitCMD extends FancyContext {
         final FileContentTrait trait = hologram.getData().getTraitTrait().getTrait(FileContentTrait.class);
         assert trait != null;
 
+        FileContentTrait.Configuration configuration = trait.getConfig();
+        FancyDuration refreshInterval = new FancyDuration(configuration.refreshInterval());
+
         translator.translate("commands.hologramtrait.file_content.info.header")
                 .withPrefix()
                 .replace("hologram", hologram.getData().getName())
@@ -38,13 +47,13 @@ public class FileContentTraitCMD extends FancyContext {
         translator.translate("commands.hologramtrait.file_content.info.file_path")
                 .withPrefix()
                 .replace("hologram", hologram.getData().getName())
-                .replace("file_path", trait.getConfig().filePath())
+                .replace("file_path", configuration.filePath().isBlank() ? "-" : configuration.filePath())
                 .send(actor.sender());
 
         translator.translate("commands.hologramtrait.file_content.info.refresh_interval")
                 .withPrefix()
                 .replace("hologram", hologram.getData().getName())
-                .replace("refresh_interval", new FancyDuration(trait.getConfig().refreshInterval()).toString())
+                .replace("refresh_interval", formatInterval(refreshInterval))
                 .send(actor.sender());
     }
 
@@ -60,6 +69,7 @@ public class FileContentTraitCMD extends FancyContext {
         final FileContentTrait trait = hologram.getData().getTraitTrait().getTrait(FileContentTrait.class);
         assert trait != null;
 
+        requireReadableFile(file_path);
         trait.setFilePath(file_path);
 
         translator.translate("commands.hologramtrait.file_content.file_path.success")
@@ -81,12 +91,17 @@ public class FileContentTraitCMD extends FancyContext {
         final FileContentTrait trait = hologram.getData().getTraitTrait().getTrait(FileContentTrait.class);
         assert trait != null;
 
-        trait.setRefreshInterval(refresh_interval.millis());
+        long millis = refresh_interval.millis();
+        if (millis < -1) {
+            throw new DurationCommandType.InvalidTimeException(millis + "ms");
+        }
+
+        trait.setRefreshInterval(millis);
 
         translator.translate("commands.hologramtrait.file_content.refresh_interval.success")
                 .withPrefix()
                 .replace("hologram", hologram.getData().getName())
-                .replace("refresh_interval", refresh_interval.toString())
+                .replace("refresh_interval", formatInterval(refresh_interval))
                 .send(actor.sender());
     }
 
@@ -101,6 +116,7 @@ public class FileContentTraitCMD extends FancyContext {
         final FileContentTrait trait = hologram.getData().getTraitTrait().getTrait(FileContentTrait.class);
         assert trait != null;
 
+        requireReadableFile(trait.getConfig().filePath());
         trait.updateHologram();
 
         translator.translate("commands.hologramtrait.file_content.update.success")
@@ -109,4 +125,18 @@ public class FileContentTraitCMD extends FancyContext {
                 .send(actor.sender());
     }
 
+    private static String formatInterval(FancyDuration interval) {
+        return interval.isNever() ? "off" : interval.toString();
+    }
+
+    private static void requireReadableFile(String filePath) {
+        try {
+            Path path = Path.of(filePath);
+            if (!Files.isRegularFile(path) || !Files.isReadable(path)) {
+                throw new CommandErrorException("Choose a readable text file for this hologram.");
+            }
+        } catch (InvalidPathException e) {
+            throw new CommandErrorException("Invalid file path.");
+        }
+    }
 }

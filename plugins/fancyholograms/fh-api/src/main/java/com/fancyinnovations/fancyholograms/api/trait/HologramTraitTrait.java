@@ -3,39 +3,36 @@ package com.fancyinnovations.fancyholograms.api.trait;
 import com.fancyinnovations.fancyholograms.api.events.HologramTraitAttachedEvent;
 import de.oliver.fancyanalytics.logger.properties.ThrowableProperty;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.ApiStatus;
 
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CopyOnWriteArraySet;
+import java.util.stream.Stream;
 
 @HologramTraitClass(traitName = "trait_trait")
 public class HologramTraitTrait extends HologramTrait {
 
-    private final List<HologramTrait> traits;
-
-    public HologramTraitTrait() {
-        this.traits = new ArrayList<>();
-    }
+    private final List<HologramTrait> traits = new CopyOnWriteArrayList<>();
+    private final Set<String> unavailableTraitNames = new CopyOnWriteArraySet<>();
+    private State state = State.ATTACHED;
 
     public void addTrait(HologramTrait trait) {
         Objects.requireNonNull(trait, "trait");
+        String name = trait.getName();
+        if (hologram != null && !new HologramTraitAttachedEvent(hologram, trait, false).callEvent()) {
+            return;
+        }
 
-        // Attach the trait to the hologram if hologram already exists
-        if (hologram != null) {
-            if (!new HologramTraitAttachedEvent(hologram, trait, false).callEvent()) {
-                return;
+        // Only expose a new trait to updates and saves after initialization succeeds
+        synchronized (this) {
+            if (hologram != null) {
+                trait.attachHologram(hologram, state);
             }
-
-            this.traits.add(trait);
-            try {
-                trait.attachHologram(hologram);
-            } catch (RuntimeException | Error e) {
-                this.traits.remove(trait);
-                throw e;
-            }
-        } else {
-            this.traits.add(trait);
+            traits.add(trait);
+            unavailableTraitNames.remove(name);
         }
     }
 
@@ -43,20 +40,20 @@ public class HologramTraitTrait extends HologramTrait {
         try {
             HologramTrait newTrait = trait.getConstructor().newInstance();
             addTrait(newTrait);
-        } catch (Exception e) {
+        } catch (ReflectiveOperationException e) {
             logger.error("Failed to instantiate trait " + trait.getSimpleName(), ThrowableProperty.of(e));
         }
     }
 
-    public void removeTrait(HologramTrait trait) {
-        if (this.traits.remove(trait)) {
-            // Detach the trait from the hologram if it was successfully removed
-            if (hologram != null) {
-                trait.onUnregister();
-                logger.debug("Detached trait " + trait.getClass().getSimpleName() + " from hologram " + hologram.getData().getName());
-            }
-        } else {
+    public synchronized void removeTrait(HologramTrait trait) {
+        if (!traits.remove(trait)) {
             logger.warn("Trait " + trait.getClass().getSimpleName() + " not found in hologram " + hologram.getData().getName());
+            return;
+        }
+
+        if (state == State.REGISTERED) {
+            trait.onUnregister();
+            logger.debug("Detached trait " + trait.getClass().getSimpleName() + " from hologram " + hologram.getData().getName());
         }
     }
 
@@ -71,37 +68,33 @@ public class HologramTraitTrait extends HologramTrait {
     }
 
     @Override
-    public void onAttach() {
+    public synchronized void onAttach() {
         // Attach all default traits to the hologram
-        List<HologramTraitRegistry.TraitInfo> registeredTraits = api.getTraitRegistry().getTraits();
-        for (HologramTraitRegistry.TraitInfo ti : registeredTraits) {
-            if (!ti.isDefault()) {
+        for (HologramTraitRegistry.TraitInfo info : api.getTraitRegistry().getTraits()) {
+            if (!info.isDefault() || isTraitAttached(info.clazz())) {
                 continue;
             }
 
             try {
-                HologramTrait trait = ti.clazz().getConstructor().newInstance();
-                this.traits.add(trait);
-            } catch (Exception e) {
-                logger.error("Failed to instantiate default trait " + ti.name(), ThrowableProperty.of(e));
+                traits.add(info.clazz().getConstructor().newInstance());
+                logger.debug("Attached default trait " + info.name() + " to hologram " + hologram.getData().getName());
+            } catch (ReflectiveOperationException | LinkageError e) {
+                logger.error("Failed to instantiate default trait " + info.name(), ThrowableProperty.of(e));
             }
-
-            logger.debug("Attached default trait " + ti.name() + " to hologram " + hologram.getData().getName());
         }
 
         // Attach all traits that were added to the hologram
-        Iterator<HologramTrait> iterator = traits.iterator();
-        while (iterator.hasNext()) {
-            HologramTrait trait = iterator.next();
+        for (HologramTrait trait : traits) {
             try {
                 if (!new HologramTraitAttachedEvent(hologram, trait, false).callEvent()) {
-                    iterator.remove();
+                    traits.remove(trait);
                     continue;
                 }
 
                 trait.attachHologram(hologram);
             } catch (RuntimeException | LinkageError e) {
-                iterator.remove();
+                preserveUnavailableTrait(trait.getName());
+                traits.remove(trait);
                 logger.error("Failed to attach trait " + trait.getName() + " to hologram " + hologram.getData().getName(), ThrowableProperty.of(e));
             }
         }
@@ -136,24 +129,64 @@ public class HologramTraitTrait extends HologramTrait {
     }
 
     @Override
-    public void onRegister() {
+    public synchronized void onRegister() {
+        if (state == State.REGISTERED) {
+            return;
+        }
+
+        state = State.REGISTERED;
         for (HologramTrait trait : this.traits) {
-            trait.onRegister();
+            try {
+                trait.onRegister();
+            } catch (RuntimeException | LinkageError e) {
+                disableTrait(trait, "register", e);
+            }
         }
     }
 
     @Override
-    public void onUnregister() {
+    public synchronized void onUnregister() {
+        if (state == State.ATTACHED) {
+            return;
+        }
+
+        state = State.ATTACHED;
         for (HologramTrait trait : this.traits) {
-            trait.onUnregister();
+            try {
+                trait.onUnregister();
+            } catch (RuntimeException | LinkageError e) {
+                logger.error(
+                        "Failed to unregister trait " + trait.getName() + " from hologram " + hologram.getData().getName(),
+                        ThrowableProperty.of(e)
+                );
+            }
         }
     }
 
     @Override
-    public void load() {
-        for (HologramTrait trait : this.traits) {
-            trait.load();
+    public synchronized void load() {
+        if (state == State.ATTACHED) {
+            state = State.LOADED;
         }
+
+        for (HologramTrait trait : this.traits) {
+            try {
+                trait.load();
+            } catch (RuntimeException | LinkageError e) {
+                disableTrait(trait, "load", e);
+            }
+        }
+    }
+
+    private void disableTrait(HologramTrait trait, String operation, Throwable error) {
+        preserveUnavailableTrait(trait.getName());
+        traits.remove(trait);
+        trait.rollbackAttachment(error);
+
+        logger.error(
+                "Failed to " + operation + " trait " + trait.getName() + " for hologram " + hologram.getData().getName(),
+                ThrowableProperty.of(error)
+        );
     }
 
     @Override
@@ -165,6 +198,18 @@ public class HologramTraitTrait extends HologramTrait {
 
     public List<HologramTrait> getTraits() {
         return traits;
+    }
+
+    @ApiStatus.Internal
+    public void preserveUnavailableTrait(String name) {
+        unavailableTraitNames.add(name);
+    }
+
+    @ApiStatus.Internal
+    public List<String> getStoredTraitNames() {
+        return Stream.concat(traits.stream().map(HologramTrait::getName), unavailableTraitNames.stream())
+                .distinct()
+                .toList();
     }
 
 }

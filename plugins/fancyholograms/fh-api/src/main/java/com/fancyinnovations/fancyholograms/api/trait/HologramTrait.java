@@ -22,6 +22,12 @@ import java.util.concurrent.ScheduledExecutorService;
 @ApiStatus.Experimental
 public abstract class HologramTrait {
 
+    enum State {
+        ATTACHED,
+        LOADED,
+        REGISTERED
+    }
+
     protected final FancyHolograms api = FancyHolograms.get();
     protected final ExtendedFancyLogger logger = api.getFancyLogger();
     protected final HologramController controller = api.getController();
@@ -32,25 +38,39 @@ public abstract class HologramTrait {
 
     @ApiStatus.Internal
     public final void attachHologram(Hologram hologram) {
+        attachHologram(hologram, State.ATTACHED);
+    }
+
+    final void attachHologram(Hologram hologram, State state) {
         if (this.hologram != null) {
             throw new IllegalStateException("Trait is already attached to a hologram");
         }
 
         this.hologram = hologram;
-        this.storage = new JDB("plugins/FancyHolograms/data/traits/" + getName());
-
         try {
+            this.storage = new JDB("plugins/FancyHolograms/data/traits/" + getName());
             onAttach();
-        } catch (RuntimeException | Error e) {
-            try {
-                onUnregister();
-            } catch (RuntimeException | Error cleanupError) {
-                e.addSuppressed(cleanupError);
+
+            if (state != State.ATTACHED) {
+                load();
             }
-            this.hologram = null;
-            this.storage = null;
+            if (state == State.REGISTERED) {
+                onRegister();
+            }
+        } catch (RuntimeException | Error e) {
+            rollbackAttachment(e);
             throw e;
         }
+    }
+
+    final void rollbackAttachment(Throwable failure) {
+        try {
+            onUnregister();
+        } catch (RuntimeException | Error cleanupError) {
+            failure.addSuppressed(cleanupError);
+        }
+        this.hologram = null;
+        this.storage = null;
     }
 
     /**

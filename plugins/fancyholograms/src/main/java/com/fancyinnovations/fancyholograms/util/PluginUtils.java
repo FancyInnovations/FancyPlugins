@@ -5,14 +5,14 @@ import org.bukkit.Bukkit;
 public class PluginUtils {
 
     public static boolean isFancyNpcsEnabled() {
-        return Bukkit.getPluginManager().getPlugin("FancyNpcs") != null;
+        return Bukkit.getPluginManager().isPluginEnabled("FancyNpcs");
     }
 
     public static boolean isFloodgateEnabled() {
-        return Bukkit.getPluginManager().getPlugin("floodgate") != null;
+        return Bukkit.getPluginManager().isPluginEnabled("floodgate");
     }
 
     public static boolean isViaVersionEnabled() {
-        return Bukkit.getPluginManager().getPlugin("ViaVersion") != null;
+        return Bukkit.getPluginManager().isPluginEnabled("ViaVersion");
     }
 }

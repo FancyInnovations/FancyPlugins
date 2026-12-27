@@ -71,6 +71,7 @@ import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
@@ -89,7 +90,7 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
     private final VersionFetcher versionFetcher;
     private final VersionConfig versionConfig;
 
-    private final ScheduledExecutorService hologramThread;
+    private final ScheduledThreadPoolExecutor hologramThread;
     private final ExecutorService storageThread;
 
     private final FHConfiguration configuration;
@@ -131,13 +132,16 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
 
         metrics = new FHMetrics();
 
-        hologramThread = Executors.newSingleThreadScheduledExecutor(
+        hologramThread = new ScheduledThreadPoolExecutor(
+                1,
                 new ThreadFactoryBuilder()
                         .setNameFormat("FancyHolograms-Hologram")
                         .setUncaughtExceptionHandler((t, e) -> getFancyLogger()
                                 .error("Thread " + t.getName() + " crashed", ThrowableProperty.of(e)))
                         .build()
         );
+        hologramThread.setRemoveOnCancelPolicy(true);
+        hologramThread.setExecuteExistingDelayedTasksAfterShutdownPolicy(false);
 
         storageThread = Executors.newSingleThreadExecutor(
                 new ThreadFactoryBuilder()
@@ -252,11 +256,7 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
         metrics.registerLegacy();
         metrics.checkIfPluginVersionUpdated();
 
-        traitRegistry.register(DebugTrait.class);
-        traitRegistry.register(MultiplePagesTrait.class);
-        traitRegistry.register(FileContentTrait.class);
-        traitRegistry.register(InteractionTrait.class);
-
+        registerTraits();
         new StorageMigrator().migrate();
         loadHolograms();
 
@@ -285,6 +285,16 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
         }
 
         fancyLogger.info("Successfully disabled FancyHolograms version %s".formatted(getDescription().getVersion()));
+    }
+
+    private void registerTraits() {
+        traitRegistry.register(DebugTrait.class);
+        traitRegistry.register(MultiplePagesTrait.class);
+        traitRegistry.register(FileContentTrait.class);
+
+        if (PluginUtils.isFancyNpcsEnabled()) {
+            traitRegistry.register(InteractionTrait.class);
+        }
     }
 
     private void registerCommands() {
@@ -363,8 +373,11 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
 
         // hologram trait commands
         lamp.register(MultiplePagesTraitCMD.INSTANCE);
-        lamp.register(InteractionTraitCMD.INSTANCE);
         lamp.register(FileContentTraitCMD.INSTANCE);
+
+        if (PluginUtils.isFancyNpcsEnabled()) {
+            lamp.register(InteractionTraitCMD.INSTANCE);
+        }
     }
 
     private void registerListeners() {

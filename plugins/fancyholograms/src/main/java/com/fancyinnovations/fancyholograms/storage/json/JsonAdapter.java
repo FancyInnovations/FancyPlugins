@@ -40,9 +40,7 @@ public class JsonAdapter {
                 data.getVisibilityDistance(),
                 data.getVisibility(),
                 data.getLinkedNpcName(),
-                data.getTraitTrait().getTraits().stream()
-                        .map(HologramTrait::getName)
-                        .toList()
+                data.getTraitTrait().getStoredTraitNames()
         );
     }
 
@@ -206,18 +204,25 @@ public class JsonAdapter {
     }
 
     private static void loadTraits(HologramData hologram, List<String> traitNames) {
-        for (String traitName : traitNames) {
-            HologramTraitRegistry.TraitInfo traitInfo = FancyHolograms.get().getTraitRegistry().getTrait(traitName);
+        FancyHolograms api = FancyHolograms.get();
+        for (String name : traitNames) {
+            HologramTraitRegistry.TraitInfo traitInfo = api.getTraitRegistry().getTrait(name);
             if (traitInfo == null) {
-                FancyHolograms.get().getFancyLogger().warn("Trait " + traitName + " is not registered");
+                hologram.getTraitTrait().preserveUnavailableTrait(name);
+                api.getFancyLogger().warn("Trait " + name + " on hologram " + hologram.getName()
+                        + " is unavailable. Its configuration will be preserved.");
                 continue;
             }
 
             try {
                 HologramTrait trait = traitInfo.clazz().getConstructor().newInstance();
-                hologram.getTraitTrait().addTrait(trait);
-            } catch (Exception e) {
-                FancyHolograms.get().getFancyLogger().error("Failed to instantiate trait " + traitName, ThrowableProperty.of(e));
+                hologram.addTrait(trait);
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+                hologram.getTraitTrait().preserveUnavailableTrait(name);
+                api.getFancyLogger().error(
+                        "Failed to instantiate trait " + name + " on hologram " + hologram.getName(),
+                        ThrowableProperty.of(e)
+                );
             }
         }
     }

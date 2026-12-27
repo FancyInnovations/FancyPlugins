@@ -15,6 +15,7 @@ public class FHTests {
     public FHTests() {
         addTest(HologramRegistryTest.class);
         addTest(HologramControllerTest.class);
+        addTest(HologramTraitTest.class);
         addTest(HologramBuilderTest.class);
         addTest(HologramStorageTest.class);
         addTest(StorageMigratorTest.class);

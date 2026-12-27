@@ -3,6 +3,7 @@ package com.fancyinnovations.fancyholograms.commands.traits;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.commands.FancyContext;
 import com.fancyinnovations.fancyholograms.commands.conditions.HasHologramTrait;
+import com.fancyinnovations.fancyholograms.commands.types.DurationCommandType;
 import com.fancyinnovations.fancyholograms.commands.types.HologramTextCommandType;
 import com.fancyinnovations.fancyholograms.trait.builtin.MultiplePagesTrait;
 import de.oliver.fancylib.duration.FancyDuration;
@@ -12,6 +13,7 @@ import revxrsal.commands.annotation.Command;
 import revxrsal.commands.annotation.Description;
 import revxrsal.commands.annotation.ParseWith;
 import revxrsal.commands.annotation.Range;
+import revxrsal.commands.annotation.Suggest;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 import revxrsal.commands.bukkit.annotation.CommandPermission;
 
@@ -53,15 +55,19 @@ public final class MultiplePagesTraitCMD extends FancyContext {
                 .replace("index", String.valueOf(trait.getCurrentPageIndex() + 1))
                 .send(actor.sender());
 
-        String pages = "";
-        for (int i = 0; i < trait.getPages().size(); i++) {
-            String lines = String.join("\n", trait.getPages().get(i).lines());
-
-            pages += "<hover:show_text:'" + lines + "'>[" + (i + 1) + "]</hover> ";
+        List<MultiplePagesTrait.Page> pages = trait.getPages();
+        StringBuilder preview = new StringBuilder();
+        for (int i = 0; i < pages.size(); i++) {
+            String lines = String.join("\n", pages.get(i).lines());
+            preview.append("<hover:show_text:'")
+                    .append(lines)
+                    .append("'>[")
+                    .append(i + 1)
+                    .append("]</hover> ");
         }
 
         translator.translate("commands.hologramtrait.multiple_pages.info.pages")
-                .replace("pages", pages)
+                .replace("pages", preview.toString())
                 .send(actor.sender());
     }
 
@@ -93,12 +99,17 @@ public final class MultiplePagesTraitCMD extends FancyContext {
     public void delay(
             final @NotNull BukkitCommandActor actor,
             final @NotNull Hologram hologram,
-            final FancyDuration delay
+            final @Suggest({"100ms", "500ms", "1s", "5s", "10s", "30s", "1m"}) FancyDuration delay
     ) {
         final MultiplePagesTrait trait = hologram.getData().getTraitTrait().getTrait(MultiplePagesTrait.class);
         assert trait != null;
 
-        trait.setCycleDelay(delay.millis());
+        long millis = delay.millis();
+        if (delay.isNever()) {
+            throw new DurationCommandType.InvalidTimeException(millis == -1 ? "off" : millis + "ms");
+        }
+
+        trait.setCycleDelay(millis);
 
         translator.translate("commands.hologramtrait.multiple_pages.delay.updated")
                 .withPrefix()

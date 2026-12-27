@@ -1,5 +1,6 @@
 package com.fancyinnovations.fancyholograms.commands.hologram.edit;
 
+import com.fancyinnovations.fancyholograms.api.data.HologramData;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.api.trait.HologramTrait;
 import com.fancyinnovations.fancyholograms.api.trait.HologramTraitRegistry;
@@ -30,59 +31,64 @@ public final class TraitCMD extends FancyContext {
             final @NotNull Hologram hologram,
             final @NotNull @SuggestWith(AttachedTraitsSuggestion.class) HologramTraitRegistry.TraitInfo trait
     ) {
-        if (hologram.getData().getTraitTrait().isTraitAttached(trait.clazz())) {
+        HologramData data = hologram.getData();
+        if (data.getTraitTrait().isTraitAttached(trait.clazz())) {
             translator.translate("commands.hologram.edit.trait.attach.already_attached")
                     .withPrefix()
-                    .replace("hologram", hologram.getData().getName())
+                    .replace("hologram", data.getName())
                     .replace("name", trait.name())
                     .send(actor.sender());
             return;
         }
 
         try {
-            hologram.getData().addTrait(trait.clazz());
-        } catch (RuntimeException e) {
+            data.addTrait(trait.clazz());
+        } catch (RuntimeException | LinkageError e) {
             logger.error("Failed to attach trait " + trait.name(), ThrowableProperty.of(e));
         }
 
-        if (!hologram.getData().getTraitTrait().isTraitAttached(trait.clazz())) {
+        if (!data.getTraitTrait().isTraitAttached(trait.clazz())) {
             translator.translate("commands.hologram.edit.trait.attach.failed")
                     .withPrefix()
-                    .replace("hologram", hologram.getData().getName())
+                    .replace("hologram", data.getName())
                     .replace("name", trait.name())
                     .send(actor.sender());
             return;
         }
 
+        saveIfEnabled(data);
+
         translator.translate("commands.hologram.edit.trait.attach.success")
                 .withPrefix()
-                .replace("hologram", hologram.getData().getName())
+                .replace("hologram", data.getName())
                 .replace("name", trait.name())
                 .send(actor.sender());
     }
 
     @Command("hologram edit <hologram> trait detach <trait>")
-    @Description("Detaches a trait to a hologram")
+    @Description("Detaches a trait from a hologram")
     @CommandPermission("fancyholograms.commands.hologram.trait.detach")
     public void detach(
             final @NotNull BukkitCommandActor actor,
             final @NotNull Hologram hologram,
             final @SuggestWith(DetachedTraitsSuggestion.class) @NotNull HologramTraitRegistry.TraitInfo trait
     ) {
-        if (!hologram.getData().getTraitTrait().isTraitAttached(trait.clazz())) {
+        HologramData data = hologram.getData();
+        if (!data.getTraitTrait().isTraitAttached(trait.clazz())) {
             translator.translate("commands.hologram.edit.trait.detach.not_attached")
                     .withPrefix()
-                    .replace("hologram", hologram.getData().getName())
+                    .replace("hologram", data.getName())
                     .replace("name", trait.name())
                     .send(actor.sender());
             return;
         }
 
-        hologram.getData().getTraitTrait().removeTrait(trait.clazz());
+        data.getTraitTrait().removeTrait(trait.clazz());
+        saveIfEnabled(data);
 
         translator.translate("commands.hologram.edit.trait.detach.success")
                 .withPrefix()
-                .replace("hologram", hologram.getData().getName())
+                .replace("hologram", data.getName())
                 .replace("name", trait.name())
                 .send(actor.sender());
     }
@@ -112,6 +118,12 @@ public final class TraitCMD extends FancyContext {
             translator.translate("commands.hologram.edit.trait.list.entry")
                     .replace("name", trait.getName())
                     .send(actor.sender());
+        }
+    }
+
+    private void saveIfEnabled(HologramData data) {
+        if (config.isSaveOnChangedEnabled() && data.isPersistent()) {
+            plugin.getStorage().save(data);
         }
     }
 }

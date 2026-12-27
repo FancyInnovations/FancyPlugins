@@ -50,7 +50,7 @@ public class TextHologramData extends DisplayHologramData {
 
     public TextHologramData setText(List<String> text) {
         if (!Objects.equals(this.text, text)) {
-            this.text = text;
+            this.text = new ArrayList<>(text);
             setHasChanges(true);
         }
 

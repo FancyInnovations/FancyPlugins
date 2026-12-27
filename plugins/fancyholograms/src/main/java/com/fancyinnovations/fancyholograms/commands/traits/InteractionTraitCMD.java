@@ -12,6 +12,7 @@ import revxrsal.commands.annotation.SuggestWith;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 import revxrsal.commands.bukkit.annotation.CommandPermission;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class InteractionTraitCMD extends FancyContext {
@@ -94,7 +95,7 @@ public class InteractionTraitCMD extends FancyContext {
         final InteractionTrait trait = hologram.getData().getTraitTrait().getTrait(InteractionTrait.class);
         assert trait != null;
 
-        List<InteractionTrait.ActionConfig> actions = trait.getConfig().actions();
+        List<InteractionTrait.ActionConfig> actions = new ArrayList<>(trait.getConfig().actions());
         actions.add(new InteractionTrait.ActionConfig(action, value));
         trait.setConfig(new InteractionTrait.Configuration(actions));
 
@@ -118,7 +119,7 @@ public class InteractionTraitCMD extends FancyContext {
         final InteractionTrait trait = hologram.getData().getTraitTrait().getTrait(InteractionTrait.class);
         assert trait != null;
 
-        List<InteractionTrait.ActionConfig> actions = trait.getConfig().actions();
+        List<InteractionTrait.ActionConfig> actions = new ArrayList<>(trait.getConfig().actions());
         if (index < 1 || index > actions.size()) {
             translator.translate("commands.hologramtrait.interaction.remove_action.invalid_index")
                     .withPrefix()
@@ -174,7 +175,7 @@ public class InteractionTraitCMD extends FancyContext {
         final InteractionTrait trait = hologram.getData().getTraitTrait().getTrait(InteractionTrait.class);
         assert trait != null;
 
-        List<InteractionTrait.ActionConfig> actions = trait.getConfig().actions();
+        List<InteractionTrait.ActionConfig> actions = new ArrayList<>(trait.getConfig().actions());
         if (index < 1 || index > actions.size()) {
             translator.translate("commands.hologramtrait.interaction.set_action.invalid_index")
                     .withPrefix()

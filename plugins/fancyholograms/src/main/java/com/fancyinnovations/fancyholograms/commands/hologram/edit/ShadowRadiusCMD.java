@@ -41,7 +41,7 @@ public final class ShadowRadiusCMD extends FancyContext {
             return;
         }
 
-        final var copied = displayData.copy(displayData.getName());
+        final DisplayHologramData copied = displayData.copy(displayData.getName());
         copied.setShadowRadius(radius);
 
         if (!HologramModification.callModificationEvent(hologram, actor.sender(), copied, HologramUpdateEvent.HologramModification.SHADOW_RADIUS)) {

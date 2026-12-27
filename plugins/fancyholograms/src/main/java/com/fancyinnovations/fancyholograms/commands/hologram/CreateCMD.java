@@ -5,6 +5,7 @@ import com.fancyinnovations.fancyholograms.api.data.DisplayHologramData;
 import com.fancyinnovations.fancyholograms.api.data.ItemHologramData;
 import com.fancyinnovations.fancyholograms.api.data.TextHologramData;
 import com.fancyinnovations.fancyholograms.api.events.HologramCreateEvent;
+import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.api.hologram.HologramType;
 import com.fancyinnovations.fancyholograms.commands.FancyContext;
 import org.bukkit.Bukkit;
@@ -70,7 +71,7 @@ public class CreateCMD extends FancyContext {
         }
         displayData.setFilePath(name);
 
-        final var holo = plugin.getHologramFactory().apply(displayData);
+        final Hologram holo = plugin.getHologramFactory().apply(displayData);
         if (!new HologramCreateEvent(holo, actor.requirePlayer()).callEvent()) {
             translator.translate("commands.hologram.create.cancelled")
                     .withPrefix()
@@ -81,6 +82,9 @@ public class CreateCMD extends FancyContext {
         plugin.getController().refreshHologram(holo, Bukkit.getOnlinePlayers());
 
         plugin.getRegistry().register(holo);
+        if (config.isSaveOnChangedEnabled()) {
+            plugin.getStorage().save(holo.getData());
+        }
 
         if (actor.isPlayer()) {
             SelectCMD.selectHologram(actor.requirePlayer(), holo);

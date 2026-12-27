@@ -8,6 +8,7 @@ import revxrsal.commands.autocomplete.SuggestionProvider;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 import revxrsal.commands.exception.InputParseException;
 import revxrsal.commands.node.ExecutionContext;
+import revxrsal.commands.stream.MutableStringStream;
 import revxrsal.commands.stream.StringStream;
 
 import java.util.Collection;
@@ -17,7 +18,7 @@ public final class HologramCoordinatesSuggestion implements SuggestionProvider<B
 
     @Override
     public @NotNull Collection<String> getSuggestions(@NotNull ExecutionContext<BukkitCommandActor> context) {
-        var input = StringStream.createMutable(context.input().source());
+        MutableStringStream input = StringStream.createMutable(context.input().source());
         for (int i = 1; i < context.command().size(); i++) {
             input.readString();
             input.skipWhitespace();

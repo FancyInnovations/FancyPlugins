@@ -42,7 +42,7 @@ public final class GlowingCMD extends FancyContext {
                     : GlowingColor.DISABLED;
         }
 
-        final var copied = displayData.copy(displayData.getName());
+        final DisplayHologramData copied = displayData.copy(displayData.getName());
         copied.setGlowingColor(newColor);
         if (!HologramModification.callModificationEvent(hologram, actor.sender(), copied, HologramUpdateEvent.HologramModification.GLOWING)) {
             return;

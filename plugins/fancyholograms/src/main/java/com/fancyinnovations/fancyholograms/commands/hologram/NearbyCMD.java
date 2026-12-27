@@ -57,7 +57,7 @@ public final class NearbyCMD extends FancyContext {
             Hologram holo = entry.getKey();
             double distance = entry.getValue();
 
-            final var location = holo.getData().getLocation();
+            final Location location = holo.getData().getLocation();
             if (location == null || location.getWorld() == null) {
                 return;
             }

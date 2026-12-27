@@ -59,7 +59,7 @@ public final class TranslateCMD extends FancyContext {
             return;
         }
 
-        final var copied = displayData.copy(displayData.getName());
+        final DisplayHologramData copied = displayData.copy(displayData.getName());
         copied.setTranslation(new Vector3f(x, y, z));
 
         if (!HologramModification.callModificationEvent(hologram, actor.sender(), copied, HologramUpdateEvent.HologramModification.TRANSLATION)) {

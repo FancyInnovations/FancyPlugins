@@ -1,5 +1,6 @@
 package com.fancyinnovations.fancyholograms.commands.hologram;
 
+import com.fancyinnovations.fancyholograms.api.data.HologramData;
 import com.fancyinnovations.fancyholograms.api.events.HologramCreateEvent;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.commands.FancyContext;
@@ -44,7 +45,7 @@ public final class CopyCMD extends FancyContext {
 
         Player player = actor.requirePlayer();
 
-        final var data = hologram.getData().copy(name);
+        final HologramData data = hologram.getData().copy(name);
         Location originalLocation = data.getLocation();
         Location location = player.getLocation();
         location.setPitch(originalLocation.getPitch());
@@ -52,7 +53,7 @@ public final class CopyCMD extends FancyContext {
         data.setLocation(location);
         data.setFilePath(name);
 
-        final var copy = plugin.getHologramFactory().apply(data);
+        final Hologram copy = plugin.getHologramFactory().apply(data);
         copy.getData().setHasChanges(true);
 
         if (!new HologramCreateEvent(copy, player).callEvent()) {

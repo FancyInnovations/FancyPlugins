@@ -232,7 +232,9 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
     public void onEnable() {
         new FancyLib(INSTANCE);
 
-        registerCommands();
+        if (configuration.isRegisterCommands()) {
+            registerCommands();
+        }
 
         registerListeners();
 
@@ -262,16 +264,23 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
 
         controller.initRefreshTask();
         controller.initUpdateTask();
-
-        if (configuration.isAutosaveEnabled()) {
-            getHologramThread().scheduleWithFixedDelay(
-                    this::savePersistentHolograms,
-                    configuration.getAutosaveInterval(),
-                    120L, TimeUnit.SECONDS
-            );
-        }
+        startAutosave();
 
         fancyLogger.info("Successfully enabled FancyHolograms version %s".formatted(getDescription().getVersion()));
+    }
+
+    private void startAutosave() {
+        if (!configuration.isAutosaveEnabled()) {
+            return;
+        }
+
+        int interval = configuration.getAutosaveInterval();
+        if (interval <= 0) {
+            fancyLogger.warn("Autosave disabled because the interval must be greater than zero minutes");
+            return;
+        }
+
+        hologramThread.scheduleWithFixedDelay(this::savePersistentHolograms, interval, interval, TimeUnit.MINUTES);
     }
 
     @Override
@@ -395,7 +404,7 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
     }
 
     private void checkForNewerVersion() {
-        final var current = new ComparableVersion(versionConfig.getVersion());
+        final ComparableVersion current = new ComparableVersion(versionConfig.getVersion());
 
         supplyAsync(getVersionFetcher()::fetchNewestVersion).thenApply(Objects::requireNonNull).whenComplete((newest, error) -> {
             if (error != null || newest.compareTo(current) <= 0) {

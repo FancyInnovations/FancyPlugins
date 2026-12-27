@@ -54,7 +54,7 @@ public final class RemoveLineCMD extends FancyContext {
             return;
         }
 
-        final var copied = textData.copy(textData.getName());
+        final TextHologramData copied = textData.copy(textData.getName());
         copied.removeLine(targetLine - 1);
 
         if (!HologramModification.callModificationEvent(hologram, actor.sender(), copied, HologramUpdateEvent.HologramModification.TEXT)) {

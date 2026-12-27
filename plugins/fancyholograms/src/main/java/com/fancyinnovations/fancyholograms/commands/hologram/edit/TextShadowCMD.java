@@ -40,7 +40,7 @@ public final class TextShadowCMD extends FancyContext {
             return;
         }
 
-        final var copied = textData.copy(textData.getName());
+        final TextHologramData copied = textData.copy(textData.getName());
         copied.setTextShadow(enabled);
 
         if (!HologramModification.callModificationEvent(hologram, actor.sender(), copied, HologramUpdateEvent.HologramModification.TEXT_SHADOW)) {

@@ -4,6 +4,7 @@ import com.fancyinnovations.fancyholograms.api.data.*;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.commands.FancyContext;
 import com.fancyinnovations.fancyholograms.util.Formats;
+import de.oliver.fancylib.duration.FancyDuration;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 import revxrsal.commands.annotation.Command;
@@ -128,7 +129,7 @@ public final class InfoCMD extends FancyContext {
                         .send(actor.sender());
             } else {
                 translator.translate("commands.hologram.info.update_text_interval")
-                        .replace("interval", String.valueOf(textData.getTextUpdateInterval()))
+                        .replace("interval", new FancyDuration(textData.getTextUpdateInterval()).toString())
                         .send(actor.sender());
             }
         } else if (data instanceof BlockHologramData blockData) {

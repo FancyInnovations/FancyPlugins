@@ -15,6 +15,7 @@ import de.oliver.fancylib.colors.GlowingColor;
 import de.oliver.fancysitula.api.entities.*;
 import de.oliver.fancysitula.factories.FancySitula;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -32,7 +33,7 @@ public final class HologramImpl extends Hologram {
     }
 
     private void createFsDisplay() {
-        final var location = data.getLocation();
+        final Location location = data.getLocation();
         if (!location.isWorldLoaded()) {
             return;
         }
@@ -60,7 +61,9 @@ public final class HologramImpl extends Hologram {
         }
 
         if (FancyHologramsPlugin.get().getFHConfiguration().isHologramsForOldClientsEnabled()) {
-            final var protocolVersion = PluginUtils.isViaVersionEnabled() ? Via.getAPI().getPlayerVersion(player.getUniqueId()) : MINIMUM_PROTOCOL_VERSION;
+            final int protocolVersion = PluginUtils.isViaVersionEnabled()
+                    ? Via.getAPI().getPlayerVersion(player.getUniqueId())
+                    : MINIMUM_PROTOCOL_VERSION;
             if (protocolVersion < MINIMUM_PROTOCOL_VERSION) {
                 FancyHolograms.get().getFancyLogger().debug("Player " + player.getName() + " is using an outdated protocol version (" + protocolVersion + "). Hologram will not be shown.");
                 return;
@@ -195,7 +198,7 @@ public final class HologramImpl extends Hologram {
             textDisplay.setTextOpacity(textData.getTextOpacity());
 
             // background
-            final var background = textData.getBackground();
+            final Color background = textData.getBackground();
             if (background == null) {
                 textDisplay.setBackground(1073741824); // default background
             } else if (background == Hologram.TRANSPARENT) {

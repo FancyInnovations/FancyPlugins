@@ -42,16 +42,7 @@ public final class PlayerListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(@NotNull final PlayerJoinEvent event) {
-        FancyHologramsPlugin.get().getHologramThread().schedule(() -> {
-                    for (final var hologram : this.plugin.getRegistry().getAll()) {
-                        hologram.despawnFrom(event.getPlayer());
-                        hologram.removeViewer(event.getPlayer().getUniqueId());
-                        FancyHologramsPlugin.get().getController().refreshHologram(hologram, event.getPlayer());
-                    }
-                },
-                FancyHologramsPlugin.get().getHologramConfiguration().getSpawnDelayOnJoin(),
-                TimeUnit.MILLISECONDS
-        );
+        scheduleHologramRefresh(event.getPlayer());
 
         if (!this.plugin.getHologramConfiguration().areVersionNotificationsMuted() && event.getPlayer().hasPermission("fancyholograms.admin")) {
             FancyHologramsPlugin.get().getHologramThread().submit(() -> FancyHologramsPlugin.get().getVersionConfig().checkVersionAndDisplay(event.getPlayer(), true));
@@ -61,7 +52,7 @@ public final class PlayerListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onQuit(@NotNull final PlayerQuitEvent event) {
         FancyHologramsPlugin.get().getHologramThread().submit(() -> {
-            for (final var hologram : this.plugin.getRegistry().getAll()) {
+            for (final Hologram hologram : this.plugin.getRegistry().getAll()) {
                 hologram.removeViewer(event.getPlayer().getUniqueId());
                 FancyHologramsPlugin.get().getController().refreshHologram(hologram, event.getPlayer());
             }
@@ -70,16 +61,17 @@ public final class PlayerListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onRespawn(@NotNull final PlayerRespawnEvent event) {
-        FancyHologramsPlugin.get().getHologramThread().schedule(() -> {
-                    for (final var hologram : this.plugin.getRegistry().getAll()) {
-                        hologram.despawnFrom(event.getPlayer());
-                        hologram.removeViewer(event.getPlayer().getUniqueId());
-                        FancyHologramsPlugin.get().getController().refreshHologram(hologram, event.getPlayer());
-                    }
-                },
-                FancyHologramsPlugin.get().getHologramConfiguration().getSpawnDelayOnJoin(),
-                TimeUnit.MILLISECONDS
-        );
+        scheduleHologramRefresh(event.getPlayer());
+    }
+
+    private void scheduleHologramRefresh(@NotNull final Player player) {
+        this.plugin.getHologramThread().schedule(() -> {
+            for (final Hologram hologram : this.plugin.getRegistry().getAll()) {
+                hologram.despawnFrom(player);
+                hologram.removeViewer(player.getUniqueId());
+                this.plugin.getController().refreshHologram(hologram, player);
+            }
+        }, this.plugin.getHologramConfiguration().getSpawnDelayOnJoin(), TimeUnit.MILLISECONDS);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

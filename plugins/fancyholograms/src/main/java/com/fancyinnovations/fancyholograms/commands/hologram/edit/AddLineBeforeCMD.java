@@ -48,10 +48,10 @@ public final class AddLineBeforeCMD extends FancyContext {
             return;
         }
 
-        final var lines = new ArrayList<>(textData.getText());
+        final ArrayList<String> lines = new ArrayList<>(textData.getText());
         lines.add(line - 1, text);
 
-        final var copied = textData.copy(textData.getName());
+        final TextHologramData copied = textData.copy(textData.getName());
         copied.setText(lines);
 
         if (!HologramModification.callModificationEvent(hologram, actor.sender(), copied, HologramUpdateEvent.HologramModification.TEXT)) {

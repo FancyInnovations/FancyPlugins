@@ -47,7 +47,7 @@ public final class SetLineCMD extends FancyContext {
             return;
         }
 
-        final var copied = textData.copy(textData.getName());
+        final TextHologramData copied = textData.copy(textData.getName());
         copied.setLine(line - 1, text);
 
         if (!HologramModification.callModificationEvent(hologram, actor.sender(), copied, HologramUpdateEvent.HologramModification.TEXT)) {

@@ -1,5 +1,6 @@
 package com.fancyinnovations.fancyholograms.commands.hologram.edit;
 
+import com.fancyinnovations.fancyholograms.api.data.HologramData;
 import com.fancyinnovations.fancyholograms.api.events.HologramUpdateEvent;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.commands.FancyContext;
@@ -47,23 +48,25 @@ public final class MoveToCMD extends FancyContext {
 
         Location originLocation = hologram.getData().getLocation();
         Location playerLocation = player.getLocation();
-        final var parsedX = CoordinateUtils.calculateCoordinate(coordinates[0], originLocation, playerLocation, Location::x);
-        final var parsedY = CoordinateUtils.calculateCoordinate(coordinates[1], originLocation, playerLocation, Location::y);
-        final var parsedZ = CoordinateUtils.calculateCoordinate(coordinates[2], originLocation, playerLocation, Location::z);
+        final Double parsedX = CoordinateUtils.calculateCoordinate(coordinates[0], originLocation, playerLocation, Location::x);
+        final Double parsedY = CoordinateUtils.calculateCoordinate(coordinates[1], originLocation, playerLocation, Location::y);
+        final Double parsedZ = CoordinateUtils.calculateCoordinate(coordinates[2], originLocation, playerLocation, Location::z);
 
         if (parsedX == null || parsedY == null || parsedZ == null) {
             sendInvalidPosition(actor);
             return;
         }
 
-        final var location = new Location(
+        final Location location = new Location(
                 originLocation != null && originLocation.getWorld() != null ? originLocation.getWorld() : player.getWorld(),
                 parsedX, parsedY, parsedZ,
                 originLocation != null ? originLocation.getYaw() : 0,
                 originLocation != null ? originLocation.getPitch() : 0);
 
         if (coordinates.length >= 4) {
-            final var parsedYaw = CoordinateUtils.calculateCoordinate(coordinates[3], originLocation, playerLocation, loc -> loc.getYaw() + 180f);
+            final Double parsedYaw = CoordinateUtils.calculateCoordinate(
+                    coordinates[3], originLocation, playerLocation, loc -> loc.getYaw() + 180f
+            );
             if (parsedYaw == null || !Float.isFinite(parsedYaw.floatValue())) {
                 translator.translate("commands.hologram.edit.move_to.invalid_yaw")
                         .withPrefix()
@@ -74,7 +77,9 @@ public final class MoveToCMD extends FancyContext {
         }
 
         if (coordinates.length == 5) {
-            final var parsedPitch = CoordinateUtils.calculateCoordinate(coordinates[4], originLocation, playerLocation, Location::getPitch);
+            final Double parsedPitch = CoordinateUtils.calculateCoordinate(
+                    coordinates[4], originLocation, playerLocation, Location::getPitch
+            );
             if (parsedPitch == null || !Float.isFinite(parsedPitch.floatValue())) {
                 translator.translate("commands.hologram.edit.move_to.invalid_pitch")
                         .withPrefix()
@@ -84,7 +89,7 @@ public final class MoveToCMD extends FancyContext {
             location.setPitch(parsedPitch.floatValue());
         }
 
-        final var copied = hologram.getData().copy(hologram.getData().getName());
+        final HologramData copied = hologram.getData().copy(hologram.getData().getName());
         copied.setLocation(location);
 
         if (!HologramModification.callModificationEvent(hologram, player, copied, HologramUpdateEvent.HologramModification.POSITION)) {

@@ -83,7 +83,7 @@ public final class ScaleCMD extends FancyContext {
             return;
         }
 
-        final var copied = displayData.copy(displayData.getName());
+        final DisplayHologramData copied = displayData.copy(displayData.getName());
         copied.setScale(new Vector3f(x, y, z));
 
         if (!HologramModification.callModificationEvent(hologram, actor.sender(), copied, HologramUpdateEvent.HologramModification.SCALE)) {

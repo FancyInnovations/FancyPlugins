@@ -37,7 +37,7 @@ public final class VisibilityDistanceCMD extends FancyContext {
             return;
         }
 
-        final var copied = data.copy(data.getName());
+        final HologramData copied = data.copy(data.getName());
         copied.setVisibilityDistance(distance);
 
         if (!HologramModification.callModificationEvent(hologram, actor.sender(), copied, HologramUpdateEvent.HologramModification.UPDATE_VISIBILITY_DISTANCE)) {

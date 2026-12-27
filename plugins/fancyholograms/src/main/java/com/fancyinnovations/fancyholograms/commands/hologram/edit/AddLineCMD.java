@@ -33,7 +33,7 @@ public final class AddLineCMD extends FancyContext {
     ) {
         TextHologramData textData = (TextHologramData) hologram.getData();
 
-        final var copied = textData.copy(textData.getName());
+        final TextHologramData copied = textData.copy(textData.getName());
         copied.addLine(text);
 
         if (!HologramModification.callModificationEvent(hologram, actor.sender(), copied, HologramUpdateEvent.HologramModification.TEXT)) {

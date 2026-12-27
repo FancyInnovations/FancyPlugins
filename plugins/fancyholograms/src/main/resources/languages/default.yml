@@ -97,7 +97,7 @@ messages:
         text_shadow: "{secondaryColor} - Text shadow: {primaryColor}{enabled}"
         text_opacity: "{secondaryColor} - Text opacity: {primaryColor}{opacity}%"
         update_text_interval_disabled: "{secondaryColor} - Update text interval: {primaryColor}disabled"
-        update_text_interval: "{secondaryColor} - Update text interval: {primaryColor}{interval}s"
+        update_text_interval: "{secondaryColor} - Update text interval: {primaryColor}{interval}"
         block: "{secondaryColor} - Block: {primaryColor}{block}"
         blockstate: "{secondaryColor} - Block state: {primaryColor}{properties}"
         item: "{secondaryColor} - Item: {primaryColor}{item}"

@@ -1,5 +1,6 @@
 package com.fancyinnovations.fancyholograms.commands.hologram.edit;
 
+import com.fancyinnovations.fancyholograms.api.data.HologramData;
 import com.fancyinnovations.fancyholograms.api.events.HologramUpdateEvent;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.commands.FancyContext;
@@ -36,7 +37,7 @@ public final class MoveHereCMD extends FancyContext {
             return;
         }
 
-        final var copied = hologram.getData().copy(hologram.getData().getName());
+        final HologramData copied = hologram.getData().copy(hologram.getData().getName());
         final Location originalLocation = copied.getLocation();
         final Location playerLocation = player.getLocation();
         final Location newLocation = new Location(

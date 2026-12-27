@@ -41,7 +41,7 @@ public final class LineWidthCMD extends FancyContext {
             return;
         }
 
-        final var copied = textData.copy(textData.getName());
+        final TextHologramData copied = textData.copy(textData.getName());
         copied.setLineWidth(width);
 
         if (!HologramModification.callModificationEvent(hologram, actor.sender(), copied, HologramUpdateEvent.HologramModification.LINE_WIDTH)) {

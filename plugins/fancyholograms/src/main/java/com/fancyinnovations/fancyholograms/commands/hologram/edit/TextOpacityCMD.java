@@ -63,7 +63,7 @@ public final class TextOpacityCMD extends FancyContext {
             return;
         }
 
-        final var copied = textData.copy(textData.getName());
+        final TextHologramData copied = textData.copy(textData.getName());
         copied.setTextOpacity(newOpacity);
 
         if (!HologramModification.callModificationEvent(hologram, actor.sender(), copied, HologramUpdateEvent.HologramModification.TEXT_OPACITY)) {

@@ -48,7 +48,7 @@ public final class MoveUpCMD extends FancyContext {
             return;
         }
 
-        final var copied = textData.copy(textData.getName());
+        final TextHologramData copied = textData.copy(textData.getName());
         List<String> newText = new ArrayList<>(text);
 
         String temp = newText.get(line - 1);

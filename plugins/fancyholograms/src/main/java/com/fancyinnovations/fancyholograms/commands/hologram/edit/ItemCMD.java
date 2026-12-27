@@ -55,7 +55,7 @@ public final class ItemCMD extends FancyContext {
             return;
         }
 
-        final var copied = itemData.copy(itemData.getName());
+        final ItemHologramData copied = itemData.copy(itemData.getName());
         copied.setItemStack(item);
 
         if (!HologramModification.callModificationEvent(hologram, player, copied, HologramUpdateEvent.HologramModification.ITEM)) {

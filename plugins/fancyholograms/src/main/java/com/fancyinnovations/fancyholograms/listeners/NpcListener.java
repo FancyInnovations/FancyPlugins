@@ -12,6 +12,9 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Collection;
+import java.util.List;
+
 public final class NpcListener implements Listener {
 
     private final @NotNull FancyHologramsPlugin plugin;
@@ -31,18 +34,19 @@ public final class NpcListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onModify(@NotNull final NpcModifyEvent event) {
-        final var holograms = this.plugin.getRegistry().getAll();
+        final Collection<Hologram> holograms = this.plugin.getRegistry().getAll();
 
         switch (event.getModification()) {
             case TYPE, LOCATION, SCALE, ATTRIBUTE -> {
-                final var needsToBeUpdated = holograms.stream()
+                final List<Hologram> linkedHolograms = holograms.stream()
                         .filter(hologram -> event.getNpc().getData().getName().equals(hologram.getData().getLinkedNpcName()))
                         .toList();
 
-                FancyLib.getInstance().getScheduler().runTaskLater(null, 1L, () -> needsToBeUpdated.forEach(this.plugin.getControllerImpl()::syncHologramWithNpc));
+                FancyLib.getInstance().getScheduler().runTaskLater(null, 1L, () ->
+                        linkedHolograms.forEach(this.plugin.getControllerImpl()::syncHologramWithNpc));
             }
             case DISPLAY_NAME, SHOW_IN_TAB -> {
-                final var isLinked = holograms.stream()
+                final boolean isLinked = holograms.stream()
                         .map(Hologram::getData)
                         .map(HologramData::getLinkedNpcName)
                         .anyMatch(event.getNpc().getData().getName()::equals);

@@ -7,6 +7,7 @@ import com.fancyinnovations.fancyholograms.api.data.TextHologramData;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.main.FancyHologramsPlugin;
 import com.fancyinnovations.fancyholograms.util.FoliaSchedulerHelper;
+import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import de.oliver.fancylib.serverSoftware.ServerSoftware;
 import de.oliver.fancynpcs.api.FancyNpcsPlugin;
@@ -16,6 +17,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 
@@ -79,10 +81,13 @@ public class HologramControllerImpl implements HologramController {
 
     @Override
     public void refreshHologram(@NotNull final Hologram hologram, @NotNull final Player player) {
-        FoliaSchedulerHelper.playerScheduler(player, () -> {
-            hideHologramFrom(hologram, player);
-            showHologramTo(hologram, player);
-        });
+        FoliaSchedulerHelper.playerScheduler(player, () -> refreshHologramNow(hologram, player));
+    }
+
+    @ApiStatus.Internal
+    public void refreshHologramNow(@NotNull final Hologram hologram, @NotNull final Player player) {
+        hideHologramFrom(hologram, player);
+        showHologramTo(hologram, player);
     }
 
     private boolean meetsVisibilityConditions(@NotNull final Hologram hologram, @NotNull final Player player) {
@@ -114,33 +119,24 @@ public class HologramControllerImpl implements HologramController {
     }
 
     public void initUpdateTask() {
-        final var updateTimes = CacheBuilder.newBuilder()
+        final Cache<String, Long> updateTimes = CacheBuilder.newBuilder()
                 .expireAfterAccess(Duration.ofMinutes(5))
-                .<String, Long>build();
+                .build();
 
         // regular update scheduler
         FancyHologramsPlugin.get().getHologramThread().scheduleWithFixedDelay(() -> {
-            final var time = System.currentTimeMillis();
+            final long time = System.currentTimeMillis();
 
-            for (final var hologram : FancyHologramsPlugin.get().getRegistry().getAll()) {
+            for (final Hologram hologram : FancyHologramsPlugin.get().getRegistry().getAll()) {
                 HologramData data = hologram.getData();
 
                 if (!data.consumeChanges()) {
                     continue;
                 }
 
-                for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-                    FoliaSchedulerHelper.playerScheduler(onlinePlayer, () -> {
-                        if (!shouldSeeHologram(hologram, onlinePlayer)) {
-                            return;
-                        }
-
-                        hologram.updateFor(onlinePlayer);
-                    });
-                }
-
+                updateForOnlinePlayers(hologram);
                 if (data instanceof TextHologramData) {
-                    updateTimes.put(hologram.getData().getName(), time);
+                    updateTimes.put(data.getName(), time);
                 }
             }
         }, 50, 1000, TimeUnit.MILLISECONDS);
@@ -149,36 +145,37 @@ public class HologramControllerImpl implements HologramController {
 
         // scheduler for updateTextInterval
         FancyHologramsPlugin.get().getHologramThread().scheduleWithFixedDelay(() -> {
-            final var time = System.currentTimeMillis();
+            final long time = System.currentTimeMillis();
 
-            for (final var hologram : FancyHologramsPlugin.get().getRegistry().getAll()) {
-                if (hologram.getData() instanceof TextHologramData textData) {
-                    final var interval = textData.getTextUpdateInterval();
-                    if (interval < 1) {
-                        continue; // doesn't update
-                    }
-
-                    final var lastUpdate = updateTimes.asMap().get(textData.getName());
-                    if (lastUpdate != null && time < (lastUpdate + interval)) {
-                        continue;
-                    }
-
-                    if (lastUpdate == null || time > (lastUpdate + interval)) {
-                        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-                            FoliaSchedulerHelper.playerScheduler(onlinePlayer, () -> {
-                                if (!shouldSeeHologram(hologram, onlinePlayer)) {
-                                    return;
-                                }
-
-                                hologram.updateFor(onlinePlayer);
-                            });
-                        }
-
-                        updateTimes.put(textData.getName(), time);
-                    }
+            for (final Hologram hologram : FancyHologramsPlugin.get().getRegistry().getAll()) {
+                if (!(hologram.getData() instanceof TextHologramData textData)) {
+                    continue;
                 }
+
+                final int interval = textData.getTextUpdateInterval();
+                if (interval < 1) {
+                    continue;
+                }
+
+                final Long lastUpdate = updateTimes.getIfPresent(textData.getName());
+                if (lastUpdate != null && time <= lastUpdate + interval) {
+                    continue;
+                }
+
+                updateForOnlinePlayers(hologram);
+                updateTimes.put(textData.getName(), time);
             }
         }, 50, hologramUpdateIntervalMs, TimeUnit.MILLISECONDS);
+    }
+
+    private void updateForOnlinePlayers(@NotNull final Hologram hologram) {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            FoliaSchedulerHelper.playerScheduler(player, () -> {
+                if (shouldSeeHologram(hologram, player)) {
+                    hologram.updateFor(player);
+                }
+            });
+        }
     }
 
     /**
@@ -216,9 +213,10 @@ public class HologramControllerImpl implements HologramController {
             String value = entry.getValue();
 
             if (npc.getData().getType() == EntityType.PLAYER) {
-                final var poseAttr = FancyNpcsPlugin.get().getAttributeManager().getAttributeByName(npc.getData().getType(), "pose");
+                final NpcAttribute poseAttr = FancyNpcsPlugin.get().getAttributeManager()
+                        .getAttributeByName(npc.getData().getType(), "pose");
                 if (poseAttr != null) {
-                    final var pose = npc.getData().getAttributes().get(poseAttr);
+                    final String pose = npc.getData().getAttributes().get(poseAttr);
                     if (pose != null) {
                         switch (pose.toLowerCase(Locale.ROOT)) {
                             case "sitting" -> location.subtract(0, 0.7 * npcScale, 0);

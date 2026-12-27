@@ -266,7 +266,7 @@ public class TextHologramData extends DisplayHologramData {
     public TextHologramData copy(String name) {
         TextHologramData textHologramData = new TextHologramData(name, getLocation());
         textHologramData
-                .setText(new ArrayList<>(this.getText()))
+                .setText(this.getText())
                 .setLineWidth(this.getLineWidth())
                 .setBackground(this.getBackground())
                 .setTextAlignment(this.getTextAlignment())
@@ -280,6 +280,7 @@ public class TextHologramData extends DisplayHologramData {
                 .setBillboard(this.getBillboard())
                 .setTranslation(this.getTranslation())
                 .setBrightness(this.getBrightness())
+                .setGlowingColor(this.getGlowingColor())
                 .setVisibilityDistance(this.getVisibilityDistance())
                 .setVisibility(this.getVisibility())
                 .setPersistent(this.isPersistent())

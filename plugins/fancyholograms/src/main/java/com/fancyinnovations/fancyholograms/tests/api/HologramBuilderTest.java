@@ -23,6 +23,7 @@ import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.ItemStack;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -92,6 +93,34 @@ public class HologramBuilderTest {
         expect(data.getText().getFirst()).toEqual("Custom line");
         expect(data.getText().get(1)).toEqual("Another line");
         expect(data.getText().getLast()).toEqual("Yet another line");
+    }
+
+    @FPTest(name = "Text from builders and immutable lists supports line edits before a reload")
+    public void testEditableText(Player player) {
+        TextHologramData data = TextHologramBuilder.create("Test", player.getLocation())
+                .text("hello", "world")
+                .build().getData(TextHologramData.class);
+
+        data.consumeChanges();
+        data.setLine(0, "edited").addLine("new").removeLine(1);
+        expect(data.getText()).toEqual(List.of("edited", "new"));
+        expect(data.hasChanges()).toBe(true);
+
+        data.setText(List.of("replacement")).clearText();
+        expect(data.getText().isEmpty()).toBe(true);
+    }
+
+    @FPTest(name = "Text edits are independent of the caller's list and hologram copies")
+    public void testTextOwnership(Player player) {
+        List<String> lines = new ArrayList<>(List.of("original"));
+        TextHologramData data = new TextHologramData("Test", player.getLocation()).setText(lines);
+        TextHologramData copy = data.copy("TestCopy");
+
+        lines.add("external");
+        data.setLine(0, "edited");
+        expect(lines).toEqual(List.of("original", "external"));
+        expect(data.getText()).toEqual(List.of("edited"));
+        expect(copy.getText()).toEqual(List.of("original"));
     }
 
     @FPTest(name = "Test text hologram builder with properties")

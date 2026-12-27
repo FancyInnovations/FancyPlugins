@@ -1,11 +1,9 @@
 package com.fancyinnovations.fancyholograms.commands.types;
 
-import com.fancyinnovations.fancyholograms.main.FancyHologramsPlugin;
 import de.oliver.fancylib.duration.FancyDuration;
 import org.jetbrains.annotations.NotNull;
 import revxrsal.commands.autocomplete.SuggestionProvider;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
-import revxrsal.commands.bukkit.exception.BukkitExceptionHandler;
 import revxrsal.commands.exception.InvalidValueException;
 import revxrsal.commands.node.ExecutionContext;
 import revxrsal.commands.parameter.ParameterType;
@@ -13,7 +11,7 @@ import revxrsal.commands.stream.MutableStringStream;
 
 import java.util.List;
 
-public class DurationCommandType extends BukkitExceptionHandler implements ParameterType<BukkitCommandActor, FancyDuration> {
+public class DurationCommandType implements ParameterType<BukkitCommandActor, FancyDuration> {
 
     public static final DurationCommandType INSTANCE = new DurationCommandType();
 
@@ -28,15 +26,6 @@ public class DurationCommandType extends BukkitExceptionHandler implements Param
         } catch (IllegalArgumentException e) {
             throw new InvalidTimeException(duration);
         }
-    }
-
-    @HandleException
-    public void onInvalidTime(InvalidTimeException e, BukkitCommandActor actor) {
-        FancyHologramsPlugin.get().getTranslator()
-                .translate("common.invalid_duration")
-                .withPrefix()
-                .replace("duration", e.input())
-                .send(actor.sender());
     }
 
     @Override

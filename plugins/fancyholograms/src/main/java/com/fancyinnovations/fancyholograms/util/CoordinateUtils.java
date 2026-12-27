@@ -51,7 +51,8 @@ public final class CoordinateUtils {
                 return null;
             }
 
-            return extractor.apply(target).doubleValue() + number;
+            double result = extractor.apply(target).doubleValue() + number;
+            return Double.isFinite(result) ? result : null;
         } else {
             if (offsetStr.startsWith("+")) {
                 offsetStr = offsetStr.substring(1);

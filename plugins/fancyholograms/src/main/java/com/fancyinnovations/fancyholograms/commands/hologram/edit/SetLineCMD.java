@@ -9,9 +9,11 @@ import com.fancyinnovations.fancyholograms.commands.HologramModification;
 import com.fancyinnovations.fancyholograms.commands.conditions.IsHologramType;
 import com.fancyinnovations.fancyholograms.commands.suggestions.CurrentLineSuggestion;
 import com.fancyinnovations.fancyholograms.commands.suggestions.SwapLinesSuggestion;
+import com.fancyinnovations.fancyholograms.commands.types.HologramTextCommandType;
 import org.jetbrains.annotations.NotNull;
 import revxrsal.commands.annotation.Command;
 import revxrsal.commands.annotation.Description;
+import revxrsal.commands.annotation.ParseWith;
 import revxrsal.commands.annotation.SuggestWith;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 import revxrsal.commands.bukkit.annotation.CommandPermission;
@@ -31,7 +33,7 @@ public final class SetLineCMD extends FancyContext {
             final @NotNull BukkitCommandActor actor,
             final @NotNull Hologram hologram,
             final @SuggestWith(SwapLinesSuggestion.class) int line,
-            final @NotNull @SuggestWith(CurrentLineSuggestion.class) String text
+            final @NotNull @SuggestWith(CurrentLineSuggestion.class) @ParseWith(HologramTextCommandType.class) String text
     ) {
         TextHologramData textData = (TextHologramData) hologram.getData();
 

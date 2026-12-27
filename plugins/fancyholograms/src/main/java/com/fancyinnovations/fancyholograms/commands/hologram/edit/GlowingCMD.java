@@ -12,8 +12,11 @@ import de.oliver.fancylib.translations.message.SimpleMessage;
 import org.jetbrains.annotations.NotNull;
 import revxrsal.commands.annotation.Command;
 import revxrsal.commands.annotation.Description;
+import revxrsal.commands.annotation.Optional;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 import revxrsal.commands.bukkit.annotation.CommandPermission;
+
+import java.util.Objects;
 
 public final class GlowingCMD extends FancyContext {
 
@@ -24,108 +27,47 @@ public final class GlowingCMD extends FancyContext {
 
     @IsHologramType(types = {HologramType.ITEM, HologramType.BLOCK})
     @Command("hologram edit <hologram> glowing")
-    @Description("Toggle glowing on/off for item and block holograms")
+    @Description("Toggle glowing or set a glowing color for item and block holograms")
     @CommandPermission("fancyholograms.commands.hologram.glowing")
-    public void toggle(
+    public void glowing(
             final @NotNull BukkitCommandActor actor,
-            final @NotNull Hologram hologram
+            final @NotNull Hologram hologram,
+            final @Optional GlowingColor color
     ) {
         DisplayHologramData displayData = (DisplayHologramData) hologram.getData();
+        GlowingColor newColor = color;
+        if (color == null) {
+            newColor = displayData.getGlowingColor() == GlowingColor.DISABLED
+                    ? GlowingColor.WHITE
+                    : GlowingColor.DISABLED;
+        }
 
-        // Toggle: if currently disabled, enable with white; if enabled, disable
-        final GlowingColor newColor = displayData.getGlowingColor() == GlowingColor.DISABLED
-                ? GlowingColor.WHITE
-                : GlowingColor.DISABLED;
-
-        // Create copy for event
         final var copied = displayData.copy(displayData.getName());
         copied.setGlowingColor(newColor);
-
-        // Call modification event
         if (!HologramModification.callModificationEvent(hologram, actor.sender(), copied, HologramUpdateEvent.HologramModification.GLOWING)) {
             return;
         }
 
-        // Apply change
-        displayData.setGlowingColor(newColor);
-
-        // Auto-save if enabled
+        GlowingColor appliedColor = Objects.requireNonNullElse(copied.getGlowingColor(), GlowingColor.DISABLED);
+        displayData.setGlowingColor(appliedColor);
         if (config.isSaveOnChangedEnabled()) {
             plugin.getStorage().save(hologram.getData());
         }
 
-        // Send success message
-        if (newColor == GlowingColor.DISABLED) {
+        if (appliedColor == GlowingColor.DISABLED) {
             translator.translate("commands.hologram.edit.glowing.disabled")
                     .withPrefix()
-                    .replace("hologram", hologram.getData().getName())
+                    .replace("hologram", displayData.getName())
                     .send(actor.sender());
-        } else {
-            translator.translate("commands.hologram.edit.glowing.enabled")
-                    .withPrefix()
-                    .replace("hologram", hologram.getData().getName())
-                    .replace("color", ((SimpleMessage) translator.translate("common.colors." + newColor.getTranslationKey().replace("color_", ""))).getMessage())
-                    .send(actor.sender());
+            return;
         }
-    }
 
-    @IsHologramType(types = {HologramType.ITEM, HologramType.BLOCK})
-    @Command("hologram edit <hologram> glowing <color>")
-    @Description("Set glowing color for item and block holograms")
-    @CommandPermission("fancyholograms.commands.hologram.glowing")
-    public void setColor(
-            final @NotNull BukkitCommandActor actor,
-            final @NotNull Hologram hologram,
-            final @NotNull GlowingColor color
-    ) {
-        DisplayHologramData displayData = (DisplayHologramData) hologram.getData();
-
-        // Handle disabled state
-        if (color == GlowingColor.DISABLED) {
-            // Create copy for event
-            final var copied = displayData.copy(displayData.getName());
-            copied.setGlowingColor(GlowingColor.DISABLED);
-
-            // Call modification event
-            if (!HologramModification.callModificationEvent(hologram, actor.sender(), copied, HologramUpdateEvent.HologramModification.GLOWING)) {
-                return;
-            }
-
-            // Apply change
-            displayData.setGlowingColor(GlowingColor.DISABLED);
-
-            // Auto-save if enabled
-            if (config.isSaveOnChangedEnabled()) {
-                plugin.getStorage().save(hologram.getData());
-            }
-
-            translator.translate("commands.hologram.edit.glowing.disabled")
-                    .withPrefix()
-                    .replace("hologram", hologram.getData().getName())
-                    .send(actor.sender());
-        } else {
-            // Create copy for event
-            final var copied = displayData.copy(displayData.getName());
-            copied.setGlowingColor(color);
-
-            // Call modification event
-            if (!HologramModification.callModificationEvent(hologram, actor.sender(), copied, HologramUpdateEvent.HologramModification.GLOWING)) {
-                return;
-            }
-
-            // Apply change
-            displayData.setGlowingColor(color);
-
-            // Auto-save if enabled
-            if (config.isSaveOnChangedEnabled()) {
-                plugin.getStorage().save(hologram.getData());
-            }
-
-            translator.translate("commands.hologram.edit.glowing.color_set")
-                    .withPrefix()
-                    .replace("hologram", hologram.getData().getName())
-                    .replace("color", ((SimpleMessage) translator.translate("common.colors." + color.getTranslationKey().replace("color_", ""))).getMessage())
-                    .send(actor.sender());
-        }
+        String message = color == null ? "commands.hologram.edit.glowing.enabled" : "commands.hologram.edit.glowing.color_set";
+        String colorKey = appliedColor.getTranslationKey().replace("color_", "");
+        translator.translate(message)
+                .withPrefix()
+                .replace("hologram", displayData.getName())
+                .replace("color", ((SimpleMessage) translator.translate("common.colors." + colorKey)).getMessage())
+                .send(actor.sender());
     }
 }

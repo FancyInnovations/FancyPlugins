@@ -1,11 +1,9 @@
 package com.fancyinnovations.fancyholograms.commands.types;
 
-import com.fancyinnovations.fancyholograms.main.FancyHologramsPlugin;
 import de.oliver.fancylib.colors.GlowingColor;
 import org.jetbrains.annotations.NotNull;
 import revxrsal.commands.autocomplete.SuggestionProvider;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
-import revxrsal.commands.bukkit.exception.BukkitExceptionHandler;
 import revxrsal.commands.exception.InvalidValueException;
 import revxrsal.commands.node.ExecutionContext;
 import revxrsal.commands.parameter.ParameterType;
@@ -14,7 +12,7 @@ import revxrsal.commands.stream.MutableStringStream;
 import java.util.Arrays;
 import java.util.Locale;
 
-public class GlowingColorCommandType extends BukkitExceptionHandler implements ParameterType<BukkitCommandActor, GlowingColor> {
+public class GlowingColorCommandType implements ParameterType<BukkitCommandActor, GlowingColor> {
 
     public static final GlowingColorCommandType INSTANCE = new GlowingColorCommandType();
 
@@ -29,15 +27,6 @@ public class GlowingColorCommandType extends BukkitExceptionHandler implements P
         } catch (IllegalArgumentException e) {
             throw new InvalidGlowingColorException(colorName);
         }
-    }
-
-    @HandleException
-    public void onInvalidColor(InvalidGlowingColorException e, BukkitCommandActor actor) {
-        FancyHologramsPlugin.get().getTranslator()
-                .translate("commands.hologram.edit.glowing.invalid_color")
-                .withPrefix()
-                .replace("color", e.input())
-                .send(actor.sender());
     }
 
     @Override

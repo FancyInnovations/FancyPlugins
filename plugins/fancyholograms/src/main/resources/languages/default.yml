@@ -134,7 +134,7 @@ messages:
           removed: "Successfully removed line {primaryColor}{line}{secondaryColor} from hologram {primaryColor}{hologram}{secondaryColor}."
           inserted: "Successfully inserted line at position {primaryColor}{line}{secondaryColor} into hologram {primaryColor}{hologram}{secondaryColor}."
         move_to:
-          invalid_position: "{errorColor}Invalid position coordinates provided."
+          invalid_position: "{errorColor}Enter x y z followed by optional yaw and pitch. Use ~ for offsets from the hologram or ~~ for offsets from you."
           invalid_yaw: "{errorColor}Invalid yaw angle provided."
           invalid_pitch: "{errorColor}Invalid pitch angle provided."
         item:
@@ -152,7 +152,7 @@ messages:
         scale:
           not_display: "{errorColor}This command can only be executed on display holograms."
           already_set: "{errorColor}Hologram {primaryColor}{hologram}{errorColor} already has this scale set."
-          invalid: "{errorColor}Invalid scale value. Scale must be a positive number between 0.01 and 50."
+          invalid: "{errorColor}Invalid scale. Enter one value or three values (x y z). Each must be between 0.01 and 50."
           updated: "Updated the scale to {primaryColor}({x}, {y}, {z}){secondaryColor} for hologram {primaryColor}{hologram}{secondaryColor}."
         see_through:
           already_set: "{errorColor}Hologram {primaryColor}{hologram}{errorColor} already has see-through set to {primaryColor}{enabled}{errorColor}."
@@ -204,7 +204,7 @@ messages:
             header: "Hologram {primaryColor}{hologram}{secondaryColor} has the following traits attached:"
             entry: "{secondaryColor} - {primaryColor}{name} {secondaryColor}<click:suggest_command:/hologram edit test trait detach {name}><hover:show_text:'{secondaryColor}Suggests you the command to detach the trait from the hologram'>[ᴅᴇᴛᴀᴄʜ]</hover></click>"
         glowing:
-          invalid_color: "{errorColor}Invalid glowing color {primaryColor}{color}{{errorColor}}."
+          invalid_color: "{errorColor}Invalid glowing color {primaryColor}{color}{errorColor}."
           disabled: "Disabled glowing for hologram {primaryColor}{hologram}{secondaryColor}."
           enabled: "Enabled glowing with color {primaryColor}{color}{secondaryColor} for hologram {primaryColor}{hologram}{secondaryColor}."
           color_set: "Set glowing color to {primaryColor}{color}{secondaryColor} for hologram {primaryColor}{hologram}{secondaryColor}."
@@ -214,6 +214,7 @@ messages:
           short_interval_warning: "{warningColor}Warning: Setting a very short text update interval (less than 1s) may cause high CPU usage and cause client lag due to frequent hologram updates."
           disabled: "Disabled the text update interval for hologram {primaryColor}{hologram}{secondaryColor}."
         background:
+          invalid_color: "{errorColor}Invalid background color. Use a color name, #RRGGBB, #AARRGGBB, transparent or default."
           already_set: "{errorColor}Hologram {primaryColor}{hologram}{errorColor} already has this background ({color}) set."
           updated: "Updated the background to {primaryColor}{color}{secondaryColor} for hologram {primaryColor}{hologram}{secondaryColor}."
         billboard:

@@ -10,11 +10,7 @@ import com.fancyinnovations.fancyholograms.api.trait.HologramTraitRegistry;
 import com.fancyinnovations.fancyholograms.backup.BackupService;
 import com.fancyinnovations.fancyholograms.commands.conditions.HologramTraitCondition;
 import com.fancyinnovations.fancyholograms.commands.conditions.HologramTypeCondition;
-import com.fancyinnovations.fancyholograms.commands.fancyholograms.BackupCMD;
-import com.fancyinnovations.fancyholograms.commands.fancyholograms.ConfigCMD;
-import com.fancyinnovations.fancyholograms.commands.fancyholograms.ConvertCMD;
-import com.fancyinnovations.fancyholograms.commands.fancyholograms.StorageCMD;
-import com.fancyinnovations.fancyholograms.commands.fancyholograms.VersionCMD;
+import com.fancyinnovations.fancyholograms.commands.fancyholograms.*;
 import com.fancyinnovations.fancyholograms.commands.hologram.*;
 import com.fancyinnovations.fancyholograms.commands.hologram.edit.*;
 import com.fancyinnovations.fancyholograms.commands.traits.FileContentTraitCMD;
@@ -313,14 +309,8 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
             builder.addParameterType(Color.class, ColorCommandType.INSTANCE);
         });
 
-        // exception handlers
-        lampBuilder
-                .exceptionHandler(HologramCommandType.INSTANCE)
-                .exceptionHandler(TraitCommandType.INSTANCE)
-                .exceptionHandler(GlowingColorCommandType.INSTANCE)
-                .exceptionHandler(HologramTypeCondition.INSTANCE)
-                .exceptionHandler(DurationCommandType.INSTANCE)
-                .exceptionHandler(ColorCommandType.INSTANCE);
+        // exception handler
+        lampBuilder.exceptionHandler(new FancyHologramsExceptionHandler(getTranslator()));
 
         Lamp<BukkitCommandActor> lamp = lampBuilder.build();
 

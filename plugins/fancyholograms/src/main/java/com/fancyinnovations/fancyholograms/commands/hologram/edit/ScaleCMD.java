@@ -29,46 +29,34 @@ public final class ScaleCMD extends FancyContext {
         return val != null && !Float.isNaN(val) && !Float.isInfinite(val) && val >= 0.01f && val <= 50.0f;
     }
 
-    @Command("hologram edit <hologram> scale <factor>")
-    @Description("Changes the scale of the hologram")
-    @CommandPermission("fancyholograms.commands.hologram.edit.scale")
-    public void scaleUniform(
-            final @NotNull BukkitCommandActor actor,
-            final @NotNull Hologram hologram,
-            final @NotNull String factor
-    ) {
-        Float f = parseScale(factor);
-        if (!isValidScale(f)) {
-            translator.translate("commands.hologram.edit.scale.invalid")
-                    .withPrefix()
-                    .send(actor.sender());
-            return;
-        }
-
-        scale(actor, hologram, f, f, f);
-    }
-
-    @Command("hologram edit <hologram> scale <x> <y> <z>")
-    @Description("Changes the scale of the hologram")
+    @Command("hologram edit <hologram> scale <values>")
+    @Description("Sets one scale for all axes or separate scales for x, y and z")
     @CommandPermission("fancyholograms.commands.hologram.edit.scale")
     public void scale(
             final @NotNull BukkitCommandActor actor,
             final @NotNull Hologram hologram,
-            final @NotNull String x,
-            final @NotNull String y,
-            final @NotNull String z
+            final @NotNull String[] values
     ) {
-        Float xf = parseScale(x);
-        Float yf = parseScale(y);
-        Float zf = parseScale(z);
-        if (!isValidScale(xf) || !isValidScale(yf) || !isValidScale(zf)) {
-            translator.translate("commands.hologram.edit.scale.invalid")
-                    .withPrefix()
-                    .send(actor.sender());
+        if (values.length != 1 && values.length != 3) {
+            sendInvalidScale(actor);
             return;
         }
 
-        scale(actor, hologram, xf, yf, zf);
+        Float x = parseScale(values[0]);
+        Float y = values.length == 1 ? x : parseScale(values[1]);
+        Float z = values.length == 1 ? x : parseScale(values[2]);
+        if (!isValidScale(x) || !isValidScale(y) || !isValidScale(z)) {
+            sendInvalidScale(actor);
+            return;
+        }
+
+        scale(actor, hologram, x, y, z);
+    }
+
+    private void sendInvalidScale(@NotNull BukkitCommandActor actor) {
+        translator.translate("commands.hologram.edit.scale.invalid")
+                .withPrefix()
+                .send(actor.sender());
     }
 
     private void scale(

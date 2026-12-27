@@ -4,7 +4,7 @@ import com.fancyinnovations.fancyholograms.api.events.HologramUpdateEvent;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.commands.FancyContext;
 import com.fancyinnovations.fancyholograms.commands.HologramModification;
-import com.fancyinnovations.fancyholograms.commands.suggestions.*;
+import com.fancyinnovations.fancyholograms.commands.suggestions.HologramCoordinatesSuggestion;
 import com.fancyinnovations.fancyholograms.util.CoordinateUtils;
 import com.fancyinnovations.fancyholograms.util.Formats;
 import org.bukkit.Location;
@@ -12,7 +12,6 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import revxrsal.commands.annotation.Command;
 import revxrsal.commands.annotation.Description;
-import revxrsal.commands.annotation.Optional;
 import revxrsal.commands.annotation.SuggestWith;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 import revxrsal.commands.bukkit.annotation.CommandPermission;
@@ -24,17 +23,13 @@ public final class MoveToCMD extends FancyContext {
     private MoveToCMD() {
     }
 
-    @Command("hologram edit <hologram> move_to <x> <y> <z>")
-    @Description("Teleports the hologram to coordinates")
+    @Command("hologram edit <hologram> move_to <coordinates>")
+    @Description("Teleports the hologram to x y z with optional yaw and pitch")
     @CommandPermission("fancyholograms.commands.hologram.edit.move_to")
     public void moveTo(
             final @NotNull BukkitCommandActor actor,
             final @NotNull Hologram hologram,
-            final @NotNull @SuggestWith(HologramCoordinateXSuggestion.class) String x,
-            final @NotNull @SuggestWith(HologramCoordinateYSuggestion.class) String y,
-            final @NotNull @SuggestWith(HologramCoordinateZSuggestion.class) String z,
-            final @Optional @SuggestWith(HologramYawSuggestion.class) String yaw,
-            final @Optional @SuggestWith(HologramPitchSuggestion.class) String pitch
+            final @NotNull @SuggestWith(HologramCoordinatesSuggestion.class) String[] coordinates
     ) {
         Player player = actor.requirePlayer();
 
@@ -45,27 +40,31 @@ public final class MoveToCMD extends FancyContext {
             return;
         }
 
-        final var parsedX = CoordinateUtils.calculateCoordinate(x, hologram.getData().getLocation(), player.getLocation(), Location::x);
-        final var parsedY = CoordinateUtils.calculateCoordinate(y, hologram.getData().getLocation(), player.getLocation(), Location::y);
-        final var parsedZ = CoordinateUtils.calculateCoordinate(z, hologram.getData().getLocation(), player.getLocation(), Location::z);
-
-        if (parsedX == null || parsedY == null || parsedZ == null) {
-            translator.translate("commands.hologram.edit.move_to.invalid_position")
-                    .withPrefix()
-                    .send(actor.sender());
+        if (coordinates.length < 3 || coordinates.length > 5) {
+            sendInvalidPosition(actor);
             return;
         }
 
         Location originLocation = hologram.getData().getLocation();
+        Location playerLocation = player.getLocation();
+        final var parsedX = CoordinateUtils.calculateCoordinate(coordinates[0], originLocation, playerLocation, Location::x);
+        final var parsedY = CoordinateUtils.calculateCoordinate(coordinates[1], originLocation, playerLocation, Location::y);
+        final var parsedZ = CoordinateUtils.calculateCoordinate(coordinates[2], originLocation, playerLocation, Location::z);
+
+        if (parsedX == null || parsedY == null || parsedZ == null) {
+            sendInvalidPosition(actor);
+            return;
+        }
+
         final var location = new Location(
                 originLocation != null && originLocation.getWorld() != null ? originLocation.getWorld() : player.getWorld(),
                 parsedX, parsedY, parsedZ,
                 originLocation != null ? originLocation.getYaw() : 0,
                 originLocation != null ? originLocation.getPitch() : 0);
 
-        if (yaw != null) {
-            final var parsedYaw = CoordinateUtils.calculateCoordinate(yaw, hologram.getData().getLocation(), player.getLocation(), loc -> loc.getYaw() + 180f);
-            if (parsedYaw == null) {
+        if (coordinates.length >= 4) {
+            final var parsedYaw = CoordinateUtils.calculateCoordinate(coordinates[3], originLocation, playerLocation, loc -> loc.getYaw() + 180f);
+            if (parsedYaw == null || !Float.isFinite(parsedYaw.floatValue())) {
                 translator.translate("commands.hologram.edit.move_to.invalid_yaw")
                         .withPrefix()
                         .send(actor.sender());
@@ -74,9 +73,9 @@ public final class MoveToCMD extends FancyContext {
             location.setYaw(parsedYaw.floatValue() - 180f);
         }
 
-        if (pitch != null) {
-            final var parsedPitch = CoordinateUtils.calculateCoordinate(pitch, hologram.getData().getLocation(), player.getLocation(), Location::getPitch);
-            if (parsedPitch == null) {
+        if (coordinates.length == 5) {
+            final var parsedPitch = CoordinateUtils.calculateCoordinate(coordinates[4], originLocation, playerLocation, Location::getPitch);
+            if (parsedPitch == null || !Float.isFinite(parsedPitch.floatValue())) {
                 translator.translate("commands.hologram.edit.move_to.invalid_pitch")
                         .withPrefix()
                         .send(actor.sender());
@@ -105,6 +104,12 @@ public final class MoveToCMD extends FancyContext {
                 .replace("x", Formats.COORDINATES_DECIMAL.format(location.x()))
                 .replace("y", Formats.COORDINATES_DECIMAL.format(location.y()))
                 .replace("z", Formats.COORDINATES_DECIMAL.format(location.z()))
+                .send(actor.sender());
+    }
+
+    private void sendInvalidPosition(BukkitCommandActor actor) {
+        translator.translate("commands.hologram.edit.move_to.invalid_position")
+                .withPrefix()
                 .send(actor.sender());
     }
 }

@@ -3,11 +3,14 @@ package com.fancyinnovations.fancyholograms.commands.traits;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.commands.FancyContext;
 import com.fancyinnovations.fancyholograms.commands.conditions.HasHologramTrait;
+import com.fancyinnovations.fancyholograms.commands.types.HologramTextCommandType;
 import com.fancyinnovations.fancyholograms.trait.builtin.MultiplePagesTrait;
 import de.oliver.fancylib.duration.FancyDuration;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import revxrsal.commands.annotation.Command;
 import revxrsal.commands.annotation.Description;
+import revxrsal.commands.annotation.ParseWith;
 import revxrsal.commands.annotation.Range;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 import revxrsal.commands.bukkit.annotation.CommandPermission;
@@ -144,22 +147,16 @@ public final class MultiplePagesTraitCMD extends FancyContext {
             final @NotNull BukkitCommandActor actor,
             final @NotNull Hologram hologram,
             final @Range(min = 1) int page,
-            final @NotNull String text
+            final @NotNull @ParseWith(HologramTextCommandType.class) String text
     ) {
         final MultiplePagesTrait trait = hologram.getData().getTraitTrait().getTrait(MultiplePagesTrait.class);
         assert trait != null;
 
-        MultiplePagesTrait.Page p = trait.getPages().get(page - 1);
-        if (p == null) {
-            translator.translate("commands.hologramtrait.multiple_pages.page_not_found")
-                    .withPrefix()
-                    .replace("hologram", hologram.getData().getName())
-                    .replace("page", String.valueOf(page))
-                    .send(actor.sender());
+        List<String> newLines = copyPageLines(actor, hologram, trait, page);
+        if (newLines == null) {
             return;
         }
 
-        List<String> newLines = new ArrayList<>(p.lines());
         newLines.add(text);
 
         trait.setLines(page - 1, newLines);
@@ -184,22 +181,17 @@ public final class MultiplePagesTraitCMD extends FancyContext {
         final MultiplePagesTrait trait = hologram.getData().getTraitTrait().getTrait(MultiplePagesTrait.class);
         assert trait != null;
 
-        MultiplePagesTrait.Page p = trait.getPages().get(page - 1);
-        if (p == null) {
-            translator.translate("commands.hologramtrait.multiple_pages.page_not_found")
-                    .withPrefix()
-                    .replace("hologram", hologram.getData().getName())
-                    .replace("page", String.valueOf(page))
-                    .send(actor.sender());
+        List<String> newLines = copyPageLines(actor, hologram, trait, page);
+        if (newLines == null) {
             return;
         }
 
-        List<String> newLines = new ArrayList<>(p.lines());
         if (index < 1 || index > newLines.size()) {
             translator.translate("commands.hologramtrait.multiple_pages.line_not_found")
                     .withPrefix()
                     .replace("hologram", hologram.getData().getName())
                     .replace("page", String.valueOf(page))
+                    .replace("line", String.valueOf(index))
                     .replace("index", String.valueOf(index))
                     .send(actor.sender());
             return;
@@ -225,27 +217,22 @@ public final class MultiplePagesTraitCMD extends FancyContext {
             final @NotNull Hologram hologram,
             final @Range(min = 1) int page,
             final @Range(min = 1) int index,
-            final @NotNull String text
+            final @NotNull @ParseWith(HologramTextCommandType.class) String text
     ) {
         final MultiplePagesTrait trait = hologram.getData().getTraitTrait().getTrait(MultiplePagesTrait.class);
         assert trait != null;
 
-        MultiplePagesTrait.Page p = trait.getPages().get(page - 1);
-        if (p == null) {
-            translator.translate("commands.hologramtrait.multiple_pages.page_not_found")
-                    .withPrefix()
-                    .replace("hologram", hologram.getData().getName())
-                    .replace("page", String.valueOf(page))
-                    .send(actor.sender());
+        List<String> newLines = copyPageLines(actor, hologram, trait, page);
+        if (newLines == null) {
             return;
         }
 
-        List<String> newLines = new ArrayList<>(p.lines());
         if (index < 1 || index > newLines.size()) {
             translator.translate("commands.hologramtrait.multiple_pages.line_not_found")
                     .withPrefix()
                     .replace("hologram", hologram.getData().getName())
                     .replace("page", String.valueOf(page))
+                    .replace("line", String.valueOf(index))
                     .replace("index", String.valueOf(index))
                     .send(actor.sender());
             return;
@@ -258,7 +245,22 @@ public final class MultiplePagesTraitCMD extends FancyContext {
                 .withPrefix()
                 .replace("hologram", hologram.getData().getName())
                 .replace("page", String.valueOf(page))
+                .replace("line", String.valueOf(index))
                 .replace("index", String.valueOf(index))
                 .send(actor.sender());
+    }
+
+    private @Nullable List<String> copyPageLines(BukkitCommandActor actor, Hologram hologram, MultiplePagesTrait trait, int page) {
+        List<MultiplePagesTrait.Page> pages = trait.getPages();
+        if (page < 1 || page > pages.size() || pages.get(page - 1) == null) {
+            translator.translate("commands.hologramtrait.multiple_pages.page_not_found")
+                    .withPrefix()
+                    .replace("hologram", hologram.getData().getName())
+                    .replace("page", String.valueOf(page))
+                    .replace("index", String.valueOf(page))
+                    .send(actor.sender());
+            return null;
+        }
+        return new ArrayList<>(pages.get(page - 1).lines());
     }
 }

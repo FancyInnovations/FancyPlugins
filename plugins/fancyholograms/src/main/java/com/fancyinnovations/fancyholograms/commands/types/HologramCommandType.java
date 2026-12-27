@@ -4,12 +4,10 @@ import com.fancyinnovations.fancyholograms.api.FancyHolograms;
 import com.fancyinnovations.fancyholograms.api.HologramRegistry;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.commands.hologram.SelectCMD;
-import com.fancyinnovations.fancyholograms.main.FancyHologramsPlugin;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import revxrsal.commands.autocomplete.SuggestionProvider;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
-import revxrsal.commands.bukkit.exception.BukkitExceptionHandler;
 import revxrsal.commands.exception.InvalidValueException;
 import revxrsal.commands.node.ExecutionContext;
 import revxrsal.commands.parameter.ParameterType;
@@ -20,7 +18,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-public class HologramCommandType extends BukkitExceptionHandler implements ParameterType<BukkitCommandActor, Hologram> {
+public class HologramCommandType implements ParameterType<BukkitCommandActor, Hologram> {
 
     public static final HologramCommandType INSTANCE = new HologramCommandType();
     private static final HologramRegistry REGISTRY = FancyHolograms.get().getRegistry();
@@ -73,15 +71,6 @@ public class HologramCommandType extends BukkitExceptionHandler implements Param
         }
 
         throw new InvalidHologramException(id);
-    }
-
-    @HandleException
-    public void onInvalidHologram(InvalidHologramException e, BukkitCommandActor actor) {
-        FancyHologramsPlugin.get().getTranslator()
-                .translate("common.hologram.not_found")
-                .withPrefix()
-                .replace("name", e.input())
-                .send(actor.sender());
     }
 
     @Override

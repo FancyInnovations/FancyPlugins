@@ -44,7 +44,7 @@ public final class TextOpacityCMD extends FancyContext {
             return;
         }
 
-        if (percent < 0 || percent > 100) {
+        if (!Float.isFinite(percent) || percent < 0 || percent > 100) {
             translator.translate("commands.hologram.edit.text_opacity.invalid_range")
                     .withPrefix()
                     .send(actor.sender());

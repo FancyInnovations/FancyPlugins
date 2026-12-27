@@ -7,9 +7,11 @@ import com.fancyinnovations.fancyholograms.api.hologram.HologramType;
 import com.fancyinnovations.fancyholograms.commands.FancyContext;
 import com.fancyinnovations.fancyholograms.commands.HologramModification;
 import com.fancyinnovations.fancyholograms.commands.conditions.IsHologramType;
+import com.fancyinnovations.fancyholograms.commands.types.HologramTextCommandType;
 import org.jetbrains.annotations.NotNull;
 import revxrsal.commands.annotation.Command;
 import revxrsal.commands.annotation.Description;
+import revxrsal.commands.annotation.ParseWith;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 import revxrsal.commands.bukkit.annotation.CommandPermission;
 
@@ -27,7 +29,7 @@ public final class AddLineCMD extends FancyContext {
     public void addLine(
             final @NotNull BukkitCommandActor actor,
             final @NotNull Hologram hologram,
-            final @NotNull String text
+            final @NotNull @ParseWith(HologramTextCommandType.class) String text
     ) {
         TextHologramData textData = (TextHologramData) hologram.getData();
 

@@ -2,6 +2,7 @@ package com.fancyinnovations.fancyholograms.api.hologram;
 
 import com.fancyinnovations.fancyholograms.api.data.HologramData;
 import com.fancyinnovations.fancyholograms.api.data.TextHologramData;
+import com.fancyinnovations.fancyholograms.api.hologram.animation.AnimatedText;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.collect.Sets;
@@ -15,6 +16,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.lushplugins.chatcolorhandler.paper.PaperColor;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -37,7 +40,12 @@ public abstract class Hologram {
             .expireAfterWrite(1, TimeUnit.SECONDS)
             .maximumSize(512)
             .build();
-    private String lastRawText = "";
+    private final Cache<UUID, CachedAnimatedText> cachedAnimatedTextPerPlayer = CacheBuilder.newBuilder()
+            .expireAfterAccess(1, TimeUnit.MINUTES)
+            .maximumSize(512)
+            .build();
+    private final long animationStart = System.nanoTime();
+    private volatile RawText rawText = new RawText(List.of(), "", false);
 
     protected Hologram(@NotNull final HologramData data) {
         this.data = data;
@@ -92,11 +100,13 @@ public abstract class Hologram {
     public void setViewers(@NotNull final Set<UUID> viewers) {
         this.viewers.clear();
         this.viewers.addAll(viewers);
+        this.cachedAnimatedTextPerPlayer.invalidateAll();
     }
 
     @ApiStatus.Internal
     public void removeViewer(@NotNull final UUID viewer) {
         this.viewers.remove(viewer);
+        this.cachedAnimatedTextPerPlayer.invalidate(viewer);
     }
 
     /**
@@ -169,7 +179,7 @@ public abstract class Hologram {
      * Caching rules:
      * - Cache key: player UUID (or NULL_PLAYER_KEY for non-player specific text)
      * - Cache is invalidated whenever the underlying text changes via the onModify callback.
-     * - Uses Guava Cache with 1 second TTL and a maximum size of 512 entries.
+     * - Static text uses a 1 second TTL. Animated text is translated at the configured text update interval.
      *
      * @param player the player to get the placeholders for, or null if no placeholders should be replaced
      * @return the text shown in the hologram
@@ -179,14 +189,22 @@ public abstract class Hologram {
             return null;
         }
 
-        final String rawText = String.join("\n", textData.getText());
-
-        if (!rawText.equals(lastRawText)) {
-            cachedTextPerPlayer.invalidateAll();
-            lastRawText = rawText;
-        }
-
+        RawText raw = getRawText(textData);
+        String rawText = raw.text();
         final UUID cacheKey = (player != null) ? player.getUniqueId() : NULL_PLAYER_KEY;
+
+        if (raw.animated()) {
+            long elapsed = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - animationStart);
+            int interval = textData.getTextUpdateInterval();
+            CachedAnimatedText cached = cachedAnimatedTextPerPlayer.getIfPresent(cacheKey);
+
+            if (cached == null || !cached.rawText().equals(rawText) || (interval > 0 && elapsed - cached.lastUpdate() >= interval)) {
+                cached = new CachedAnimatedText(rawText, new AnimatedText(rawText, player), elapsed);
+                cachedAnimatedTextPerPlayer.put(cacheKey, cached);
+            }
+
+            return cached.text().render(elapsed);
+        }
 
         final Component cached = cachedTextPerPlayer.getIfPresent(cacheKey);
         if (cached != null) {
@@ -209,7 +227,8 @@ public abstract class Hologram {
     @ApiStatus.Internal
     public void clearTextCache() {
         cachedTextPerPlayer.invalidateAll();
-        lastRawText = "";
+        cachedAnimatedTextPerPlayer.invalidateAll();
+        rawText = new RawText(List.of(), "", false);
     }
 
     /**
@@ -220,4 +239,34 @@ public abstract class Hologram {
      */
     @ApiStatus.Internal
     public abstract Object toJson();
+
+    protected boolean hasAnimations(TextHologramData textData) {
+        return getRawText(textData).animated();
+    }
+
+    private RawText getRawText(TextHologramData textData) {
+        RawText cached = rawText;
+        List<String> lines = textData.getText();
+        if (!cached.lines().equals(lines)) {
+            synchronized (this) {
+                cached = rawText;
+                if (!cached.lines().equals(lines)) {
+                    List<String> snapshot = Arrays.asList(lines.toArray(String[]::new));
+                    String text = String.join("\n", snapshot);
+                    cached = new RawText(snapshot, text, AnimatedText.containsAnimation(text));
+                    cachedTextPerPlayer.invalidateAll();
+                    cachedAnimatedTextPerPlayer.invalidateAll();
+                    rawText = cached;
+                }
+            }
+        }
+
+        return cached;
+    }
+
+    private record RawText(List<String> lines, String text, boolean animated) {
+    }
+
+    private record CachedAnimatedText(String rawText, AnimatedText text, long lastUpdate) {
+    }
 }

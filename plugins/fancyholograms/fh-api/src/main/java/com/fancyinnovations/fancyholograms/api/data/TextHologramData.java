@@ -9,10 +9,10 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.TextDisplay;
 import org.jetbrains.annotations.ApiStatus;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class TextHologramData extends DisplayHologramData {
 
@@ -26,7 +26,7 @@ public class TextHologramData extends DisplayHologramData {
     public static final int DEFAULT_TEXT_UPDATE_INTERVAL = -1;
     public static final byte DEFAULT_TEXT_OPACITY = (byte) -1;
 
-    private List<String> text = new ArrayList<>(DEFAULT_TEXT);
+    private volatile List<String> text = new CopyOnWriteArrayList<>(DEFAULT_TEXT);
     private int lineWidth = DEFAULT_LINE_WIDTH;
     private Color background = null;
     private TextDisplay.TextAlignment textAlignment = DEFAULT_TEXT_ALIGNMENT;
@@ -50,7 +50,7 @@ public class TextHologramData extends DisplayHologramData {
 
     public TextHologramData setText(List<String> text) {
         if (!Objects.equals(this.text, text)) {
-            this.text = new ArrayList<>(text);
+            this.text = new CopyOnWriteArrayList<>(text);
             setHasChanges(true);
         }
 
@@ -199,7 +199,7 @@ public class TextHologramData extends DisplayHologramData {
     @ApiStatus.Internal
     public boolean read(ConfigurationSection section, String name) {
         super.read(section, name);
-        text = new ArrayList<>(section.getStringList("text"));
+        text = new CopyOnWriteArrayList<>(section.getStringList("text"));
         if (!section.isList("text")) {
             text.add("Could not load hologram text");
         }

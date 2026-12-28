@@ -9,11 +9,7 @@ import com.fancyinnovations.fancyholograms.trait.builtin.MultiplePagesTrait;
 import de.oliver.fancylib.duration.FancyDuration;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import revxrsal.commands.annotation.Command;
-import revxrsal.commands.annotation.Description;
-import revxrsal.commands.annotation.ParseWith;
-import revxrsal.commands.annotation.Range;
-import revxrsal.commands.annotation.Suggest;
+import revxrsal.commands.annotation.*;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 import revxrsal.commands.bukkit.annotation.CommandPermission;
 

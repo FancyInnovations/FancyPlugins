@@ -5,10 +5,12 @@ import com.fancyinnovations.fancyholograms.api.data.DisplayHologramData;
 import com.fancyinnovations.fancyholograms.api.data.HologramData;
 import com.fancyinnovations.fancyholograms.api.data.TextHologramData;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
+import com.fancyinnovations.fancyholograms.hologram.HologramImpl;
 import com.fancyinnovations.fancyholograms.main.FancyHologramsPlugin;
 import com.fancyinnovations.fancyholograms.util.FoliaSchedulerHelper;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
+import de.oliver.fancyanalytics.logger.properties.ThrowableProperty;
 import de.oliver.fancylib.serverSoftware.ServerSoftware;
 import de.oliver.fancynpcs.api.FancyNpcsPlugin;
 import de.oliver.fancynpcs.api.Npc;
@@ -24,6 +26,7 @@ import org.joml.Vector3f;
 import java.time.Duration;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 public class HologramControllerImpl implements HologramController {
@@ -156,24 +159,64 @@ public class HologramControllerImpl implements HologramController {
             final long time = System.currentTimeMillis();
 
             for (final Hologram hologram : FancyHologramsPlugin.get().getRegistry().getAll()) {
-                if (!(hologram.getData() instanceof TextHologramData textData)) {
-                    continue;
-                }
+                try {
+                    if (!(hologram.getData() instanceof TextHologramData textData)) {
+                        continue;
+                    }
 
-                final int interval = textData.getTextUpdateInterval();
-                if (interval < 1) {
-                    continue;
-                }
+                    final int interval = textData.getTextUpdateInterval();
+                    if (interval < 1) {
+                        continue;
+                    }
 
-                final Long lastUpdate = updateTimes.getIfPresent(textData.getName());
-                if (lastUpdate != null && time <= lastUpdate + interval) {
-                    continue;
-                }
+                    final Long lastUpdate = updateTimes.getIfPresent(textData.getName());
+                    if (lastUpdate != null && time <= lastUpdate + interval) {
+                        continue;
+                    }
 
-                updateForOnlinePlayers(hologram);
-                updateTimes.put(textData.getName(), time);
+                    if (hologram instanceof HologramImpl impl && impl.hasTextAnimations()) {
+                        continue;
+                    }
+
+                    updateForOnlinePlayers(hologram);
+                    updateTimes.put(textData.getName(), time);
+                } catch (RuntimeException | LinkageError e) {
+                    FancyHologramsPlugin.get().getFancyLogger().error("Failed to update text for hologram " + hologram.getData().getName(), ThrowableProperty.of(e));
+                }
             }
         }, 50, hologramUpdateIntervalMs, TimeUnit.MILLISECONDS);
+
+        int textAnimationIntervalMs = FancyHologramsPlugin.get().getFHConfiguration().getTextAnimationInterval();
+
+        // scheduler for text animations
+        FancyHologramsPlugin.get().getHologramThread().scheduleWithFixedDelay(() -> {
+            for (Hologram hologram : FancyHologramsPlugin.get().getRegistry().getAll()) {
+                try {
+                    if (!(hologram instanceof HologramImpl impl) || !impl.hasTextAnimations()) {
+                        continue;
+                    }
+
+                    for (UUID viewer : hologram.getViewers()) {
+                        Player player = Bukkit.getPlayer(viewer);
+                        if (player == null) {
+                            continue;
+                        }
+
+                        runForPlayer(player, () -> {
+                            try {
+                                if (player.isOnline() && shouldSeeHologram(hologram, player)) {
+                                    impl.updateAnimatedTextFor(player);
+                                }
+                            } catch (RuntimeException | LinkageError e) {
+                                FancyHologramsPlugin.get().getFancyLogger().error("Failed to animate hologram " + hologram.getData().getName() + " for " + player.getName(), ThrowableProperty.of(e));
+                            }
+                        });
+                    }
+                } catch (RuntimeException | LinkageError e) {
+                    FancyHologramsPlugin.get().getFancyLogger().error("Failed to animate hologram " + hologram.getData().getName(), ThrowableProperty.of(e));
+                }
+            }
+        }, 50, textAnimationIntervalMs, TimeUnit.MILLISECONDS);
     }
 
     private void updateForOnlinePlayers(@NotNull final Hologram hologram) {

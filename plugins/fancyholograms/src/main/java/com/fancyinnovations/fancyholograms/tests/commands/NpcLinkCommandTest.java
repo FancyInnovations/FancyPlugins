@@ -24,15 +24,10 @@ import static de.oliver.plugintests.Expectable.expect;
 public class NpcLinkCommandTest {
 
     private final Translator translator = FancyHologramsPlugin.get().getTranslator();
-    private TestPlayer viewer;
-    private BukkitCommandActor actor;
-    private Hologram hologram;
-    private boolean enabled = true;
     private final Map<String, String> names = Map.of("guide", "Guide", "trader", "Trader");
     private final List<String> lookups = new ArrayList<>();
     private final List<Hologram> synced = new ArrayList<>();
     private final List<String> restored = new ArrayList<>();
-
     private final LinkWithNpcCMD linkCommand = new LinkWithNpcCMD() {
         @Override
         protected boolean isFancyNpcsEnabled() {
@@ -50,7 +45,6 @@ public class NpcLinkCommandTest {
             synced.add(hologram);
         }
     };
-
     private final UnlinkWithNpcCMD unlinkCommand = new UnlinkWithNpcCMD() {
         @Override
         protected boolean isFancyNpcsEnabled() {
@@ -62,6 +56,10 @@ public class NpcLinkCommandTest {
             restored.add(name);
         }
     };
+    private TestPlayer viewer;
+    private BukkitCommandActor actor;
+    private Hologram hologram;
+    private boolean enabled = true;
 
     @FPBeforeEach
     public void setUp(Player player) {

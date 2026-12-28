@@ -21,6 +21,7 @@ With this plugin you can create holograms with customizable properties like:
 - **Display file content** (any file path)
 - **Interact with holograms** (send messages, run commands ...)
 - **[MiniMessage](https://docs.papermc.io/adventure/minimessage/)** formatting (but also legacy formatting)
+- **Text animations** (rainbow, wave, typewriter, blink and frames)
 - **[PlaceholderAPI](https://github.com/PlaceholderAPI/PlaceholderAPI)** and **[MiniPlaceholders](https://github.com/MiniPlaceholders/MiniPlaceholders)** support
 - **[FancyNpcs](https://modrinth.com/plugin/fancynpcs)** integration (link npcs with holograms)
 - ...and much more!

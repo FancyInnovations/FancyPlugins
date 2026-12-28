@@ -67,6 +67,32 @@ public class ConfigurationTest {
         }
     }
 
+    @FPTest(name = "Text animations have their own interval and fall back to 100 ms below the minimum")
+    public void testTextAnimationInterval(Player player) throws IOException {
+        Path file = Files.createTempFile("fh-text-animation-", ".yml");
+        try {
+            FHConfiguration config = new FHConfiguration();
+            config.init(file.toString());
+            expect(config.getTextAnimationInterval()).toEqual(100);
+
+            Files.writeString(file, """
+                    settings:
+                      performance:
+                        hologram_update_interval_ms: 500
+                        text_animation_interval_ms: 10
+                    """);
+            config.reload();
+            expect(config.getTextAnimationInterval()).toEqual(10);
+            expect(config.getHologramUpdateInterval()).toEqual(500);
+
+            Files.writeString(file, "settings:\n  performance:\n    text_animation_interval_ms: 9\n");
+            config.reload();
+            expect(config.getTextAnimationInterval()).toEqual(100);
+        } finally {
+            Files.deleteIfExists(file);
+        }
+    }
+
     @FPTest(name = "Debug mode is disabled by default and can be enabled in the config")
     public void testDebugMode(Player player) throws IOException {
         Path file = Files.createTempFile("fh-debug-", ".yml");

@@ -1,11 +1,7 @@
 package com.fancyinnovations.fancyholograms.storage.json;
 
 import com.fancyinnovations.fancyholograms.api.FancyHolograms;
-import com.fancyinnovations.fancyholograms.api.data.BlockHologramData;
-import com.fancyinnovations.fancyholograms.api.data.DisplayHologramData;
-import com.fancyinnovations.fancyholograms.api.data.HologramData;
-import com.fancyinnovations.fancyholograms.api.data.ItemHologramData;
-import com.fancyinnovations.fancyholograms.api.data.TextHologramData;
+import com.fancyinnovations.fancyholograms.api.data.*;
 import com.fancyinnovations.fancyholograms.api.trait.HologramTrait;
 import com.fancyinnovations.fancyholograms.api.trait.HologramTraitRegistry;
 import com.fancyinnovations.fancyholograms.storage.json.model.*;

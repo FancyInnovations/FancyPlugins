@@ -1,10 +1,6 @@
 package com.fancyinnovations.fancyholograms.storage;
 
-import com.fancyinnovations.fancyholograms.api.data.BlockHologramData;
-import com.fancyinnovations.fancyholograms.api.data.DisplayHologramData;
-import com.fancyinnovations.fancyholograms.api.data.HologramData;
-import com.fancyinnovations.fancyholograms.api.data.ItemHologramData;
-import com.fancyinnovations.fancyholograms.api.data.TextHologramData;
+import com.fancyinnovations.fancyholograms.api.data.*;
 import com.fancyinnovations.fancyholograms.api.hologram.HologramType;
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;

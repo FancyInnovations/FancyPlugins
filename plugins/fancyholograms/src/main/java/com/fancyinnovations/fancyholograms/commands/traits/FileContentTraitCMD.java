@@ -25,6 +25,21 @@ public class FileContentTraitCMD extends FancyContext {
 
     }
 
+    private static String formatInterval(FancyDuration interval) {
+        return interval.isNever() ? "off" : interval.toString();
+    }
+
+    private static void requireReadableFile(String filePath) {
+        try {
+            Path path = Path.of(filePath);
+            if (!Files.isRegularFile(path) || !Files.isReadable(path)) {
+                throw new CommandErrorException("Choose a readable text file for this hologram.");
+            }
+        } catch (InvalidPathException e) {
+            throw new CommandErrorException("Invalid file path.");
+        }
+    }
+
     @Command("hologramtrait file_content <hologram> info")
     @Description("Displays information about the file content trait for the hologram")
     @CommandPermission("fancyholograms.commands.hologramtrait.file_content.info")
@@ -123,20 +138,5 @@ public class FileContentTraitCMD extends FancyContext {
                 .withPrefix()
                 .replace("hologram", hologram.getData().getName())
                 .send(actor.sender());
-    }
-
-    private static String formatInterval(FancyDuration interval) {
-        return interval.isNever() ? "off" : interval.toString();
-    }
-
-    private static void requireReadableFile(String filePath) {
-        try {
-            Path path = Path.of(filePath);
-            if (!Files.isRegularFile(path) || !Files.isReadable(path)) {
-                throw new CommandErrorException("Choose a readable text file for this hologram.");
-            }
-        } catch (InvalidPathException e) {
-            throw new CommandErrorException("Invalid file path.");
-        }
     }
 }

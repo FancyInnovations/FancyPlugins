@@ -10,9 +10,13 @@ import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.main.FancyHologramsPlugin;
 import com.fancyinnovations.fancyholograms.storage.json.JsonAdapter;
 import com.fancyinnovations.fancyholograms.util.PluginUtils;
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import com.viaversion.viaversion.api.Via;
 import de.oliver.fancylib.colors.GlowingColor;
 import de.oliver.fancysitula.api.entities.*;
+import de.oliver.fancysitula.api.packets.FS_ClientboundSetEntityDataPacket;
+import de.oliver.fancysitula.api.utils.entityData.FS_TextDisplayData;
 import de.oliver.fancysitula.factories.FancySitula;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Color;
@@ -21,9 +25,17 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+
 public final class HologramImpl extends Hologram {
 
     private final Object displayLock = new Object();
+    private final Cache<UUID, Component> lastSentText = CacheBuilder.newBuilder()
+            .expireAfterAccess(1, TimeUnit.MINUTES)
+            .maximumSize(512)
+            .build();
     private volatile FS_Display fsDisplay;
 
     public HologramImpl(@NotNull final HologramData data) {
@@ -56,7 +68,7 @@ public final class HologramImpl extends Hologram {
         }
 
         if (!data.getWorldName().equals(player.getWorld().getName())) {
-            this.viewers.remove(player.getUniqueId());
+            removeViewer(player.getUniqueId());
             return;
         }
 
@@ -87,6 +99,10 @@ public final class HologramImpl extends Hologram {
 
             this.viewers.add(player.getUniqueId());
             sendUpdate(fsPlayer);
+
+            if (text != null && hasTextAnimations()) {
+                lastSentText.put(player.getUniqueId(), text);
+            }
         }
     }
 
@@ -104,7 +120,7 @@ public final class HologramImpl extends Hologram {
             FS_RealPlayer fsPlayer = new FS_RealPlayer(player);
             FancySitula.ENTITY_FACTORY.despawnEntityFor(fsPlayer, fsDisplay);
 
-            this.viewers.remove(player.getUniqueId());
+            removeViewer(player.getUniqueId());
         }
     }
 
@@ -115,7 +131,7 @@ public final class HologramImpl extends Hologram {
         }
 
         if (!data.getWorldName().equals(player.getWorld().getName())) {
-            this.viewers.remove(player.getUniqueId());
+            removeViewer(player.getUniqueId());
             return;
         }
 
@@ -132,6 +148,51 @@ public final class HologramImpl extends Hologram {
 
             syncWithData(text);
             sendUpdate(new FS_RealPlayer(player));
+
+            if (text != null && hasTextAnimations()) {
+                lastSentText.put(player.getUniqueId(), text);
+            } else {
+                lastSentText.invalidate(player.getUniqueId());
+            }
+        }
+    }
+
+    @Override
+    public void removeViewer(@NotNull UUID viewer) {
+        super.removeViewer(viewer);
+        lastSentText.invalidate(viewer);
+    }
+
+    public boolean hasTextAnimations() {
+        if (!(data instanceof TextHologramData textData)) {
+            return false;
+        }
+
+        return hasAnimations(textData) && data.getTraitTrait().getTrait(CustomComponentProviderTrait.class) == null;
+    }
+
+    public void updateAnimatedTextFor(@NotNull Player player) {
+        if (!isViewer(player) || !hasTextAnimations()) {
+            return;
+        }
+
+        Component text = getShownText(player);
+
+        synchronized (displayLock) {
+            if (fsDisplay == null || !isViewer(player) || !hasTextAnimations()) {
+                return;
+            }
+
+            if (text.equals(lastSentText.getIfPresent(player.getUniqueId()))) {
+                return;
+            }
+
+            FancySitula.PACKET_FACTORY.createSetEntityDataPacket(
+                    fsDisplay.getId(),
+                    List.of(new FS_ClientboundSetEntityDataPacket.EntityData(FS_TextDisplayData.TEXT, text))
+            ).send(new FS_RealPlayer(player));
+
+            lastSentText.put(player.getUniqueId(), text);
         }
     }
 

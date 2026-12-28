@@ -23,6 +23,7 @@ public final class FHConfiguration implements HologramConfiguration {
     public static final String LANGUAGE_PATH = "settings.language";
 
     public static final String HOLOGRAM_UPDATE_INTERVAL_PATH = "settings.performance.hologram_update_interval_ms";
+    public static final String TEXT_ANIMATION_INTERVAL_PATH = "settings.performance.text_animation_interval_ms";
 
     public static final String BACKUP_INTERVAL_PATH = "settings.backups.interval";
     public static final String BACKUP_RETENTION_PATH = "settings.backups.retention";
@@ -108,12 +109,12 @@ public final class FHConfiguration implements HologramConfiguration {
         ));
 
         config.addField(new ConfigField<>(
-            REFRESH_HOLOGRAMS_ON_LOCALE_CHANGE_PATH,
-            "When enabled, holograms will be refreshed for a player when they change their locale.",
-            false,
-            false,
-            false,
-            Boolean.class
+                REFRESH_HOLOGRAMS_ON_LOCALE_CHANGE_PATH,
+                "When enabled, holograms will be refreshed for a player when they change their locale.",
+                false,
+                false,
+                false,
+                Boolean.class
         ));
 
         config.addField(new ConfigField<>(
@@ -139,6 +140,15 @@ public final class FHConfiguration implements HologramConfiguration {
                 "The interval at which holograms check for text updates (in milliseconds). Lower values = more responsive but higher CPU usage. Recommended: 200-500ms",
                 false,
                 200,
+                false,
+                Integer.class
+        ));
+
+        config.addField(new ConfigField<>(
+                TEXT_ANIMATION_INTERVAL_PATH,
+                "The interval between hologram text animation frames (in milliseconds). Lower values = smoother animations but higher CPU usage.",
+                false,
+                100,
                 false,
                 Integer.class
         ));
@@ -309,6 +319,14 @@ public final class FHConfiguration implements HologramConfiguration {
         Integer value = config.get(HOLOGRAM_UPDATE_INTERVAL_PATH);
         if (value == null || value < 10) {
             return 200;
+        }
+        return value;
+    }
+
+    public int getTextAnimationInterval() {
+        Integer value = config.get(TEXT_ANIMATION_INTERVAL_PATH);
+        if (value == null || value < 10) {
+            return 100;
         }
         return value;
     }

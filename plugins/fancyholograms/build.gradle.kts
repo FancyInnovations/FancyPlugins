@@ -45,8 +45,8 @@ dependencies {
     implementation("de.oliver.FancyAnalytics:mc-api:0.1.15")
     implementation("de.oliver.FancyAnalytics:logger:0.0.10")
 
-    implementation("io.github.revxrsal:lamp.common:4.0.2-fancy-SNAPSHOT")
-    implementation("io.github.revxrsal:lamp.bukkit:4.0.2-fancy-SNAPSHOT")
+    implementation("io.github.revxrsal:lamp.common:4.0.2")
+    implementation("io.github.revxrsal:lamp.bukkit:4.0.2")
     compileOnly(project(":plugins:fancynpcs-v2:fn-v2-api"))
     compileOnly("org.lushplugins.chatcolorhandler:paper:8.1.1")
     compileOnly("com.viaversion:viaversion-api:5.7.1")

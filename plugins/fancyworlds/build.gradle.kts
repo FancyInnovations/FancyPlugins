@@ -40,8 +40,8 @@ dependencies {
 
     compileOnly(project(":plugins:fancydialogs:fd-api"))
     compileOnly("org.lushplugins.chatcolorhandler:paper:8.1.1")
-    implementation("io.github.revxrsal:lamp.common:4.0.2-fancy-SNAPSHOT")
-    implementation("io.github.revxrsal:lamp.bukkit:4.0.2-fancy-SNAPSHOT")
+    implementation("io.github.revxrsal:lamp.common:4.0.2")
+    implementation("io.github.revxrsal:lamp.bukkit:4.0.2")
 
     implementation("org.jetbrains:annotations:26.1.0")
 }

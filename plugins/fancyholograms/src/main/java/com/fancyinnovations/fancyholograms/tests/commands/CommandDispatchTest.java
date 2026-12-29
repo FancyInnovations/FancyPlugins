@@ -70,6 +70,22 @@ public class CommandDispatchTest {
         expect(actor.lamp().autoCompleter().complete(actor, input).contains("run_tests")).toBe(debug);
     }
 
+    @FPTest(name = "Animation subcommands are suggested only with the corresponding permission")
+    public void testAnimationSuggestions(Player player) {
+        registerHologram();
+        String input = "hologramtrait animation " + name + " ";
+        expect(actor.lamp().autoCompleter().complete(actor, input).isEmpty()).toBe(true);
+
+        List<String> commands = List.of("info", "preset", "duration", "axis", "direction", "height",
+                "min_scale", "max_scale", "delay", "pause", "resume");
+        for (String command : commands) {
+            String permission = "fancyholograms.commands.hologramtrait.animation." + command;
+            viewer.setPermission(permission, true);
+            expect(actor.lamp().autoCompleter().complete(actor, input)).toEqual(List.of(command));
+            viewer.setPermission(permission, false);
+        }
+    }
+
     @FPTest(name = "Both registered unlink aliases reach the NPC command")
     public void testUnlinkAliases(Player player) {
         registerHologram();

@@ -6,7 +6,7 @@ The main changes are:
 
 - Rewritten commands with configurable translations, hologram selection, and more editing options
 - JSON storage with folders for organizing holograms and automatic backups
-- Traits for interactions, multiple pages, file content, and custom behavior
+- Traits for animations, interactions, multiple pages, file content, and custom behavior
 - Text opacity, configurable line width, block-state customization, and colored outlines for item and block holograms
 - A new API with builders, a hologram registry, a visibility controller, and extensible traits
 
@@ -384,6 +384,7 @@ Use the registered trait identifier when attaching it. The configuration command
 | Interaction | `interaction_trait` | `/hologramtrait interaction` |
 | Multiple pages | `multiple_pages_trait` | `/hologramtrait multiple_pages` |
 | File content | `file_content_trait` | `/hologramtrait file_content` |
+| Animation | `animation_trait` | `/hologramtrait animation` |
 
 For example:
 
@@ -446,6 +447,33 @@ Available commands:
 Relative paths are resolved from the server's working directory, usually the folder containing the server jar. The default path is `server.properties`; choose a file whose contents are intended to be visible to hologram viewers.
 
 The configuration is stored in `plugins/FancyHolograms/data/traits/file_content_trait/<hologram name>.json`. Its `refreshInterval` value is in milliseconds.
+
+### Animation trait
+
+For text, item, and block holograms. This trait plays one of four animation presets. The animation starts as soon as the trait is attached, using the `FLOAT` preset by default.
+
+| Preset | Motion | Settings (defaults) |
+| --- | --- | --- |
+| `ROTATION` | Rotates continuously around an axis | `duration` (4s), `axis` (y), `direction` (positive) |
+| `FLOAT` | Moves smoothly up and down | `duration` (3s), `height` (0.25) |
+| `PULSE` | Grows and shrinks smoothly | `duration` (2s), `min_scale` (1.0), `max_scale` (1.15) |
+| `BOUNCE` | Jumps up and falls back down | `duration` (1s), `height` (0.5), `delay` (0s) |
+
+Available commands:
+
+- `/hologramtrait animation <hologram> info`: shows the preset, status, and settings.
+- `/hologramtrait animation <hologram> preset <preset>`: changes the preset.
+- `/hologramtrait animation <hologram> duration <duration>`: changes the duration of one cycle, from `500ms` to `1h`.
+- `/hologramtrait animation <hologram> axis <x|y|z>`: changes the rotation axis.
+- `/hologramtrait animation <hologram> direction <positive|negative>`: changes the rotation direction.
+- `/hologramtrait animation <hologram> height <height>`: changes the height in blocks.
+- `/hologramtrait animation <hologram> min_scale <scale>` and `max_scale <scale>`: change the scale multipliers.
+- `/hologramtrait animation <hologram> delay <duration>`: changes the delay between jumps, or `off` for no delay.
+- `/hologramtrait animation <hologram> pause` and `resume`: freeze and continue the animation.
+
+Animations are relative to the hologram's configured position, rotation, and scale and never change the saved hologram data. The movement is interpolated by the client, so only a few small packets per second are sent to players who can see the hologram.
+
+The configuration is stored in `plugins/FancyHolograms/data/traits/animation_trait/<hologram name>.json`. Each preset keeps its own settings. Durations are in milliseconds.
 
 ### Custom component provider trait
 

@@ -20,7 +20,7 @@ public final class TestScheduler extends ScheduledThreadPoolExecutor {
 
     @Override
     public ScheduledFuture<?> schedule(Runnable command, long delay, TimeUnit unit) {
-        return scheduleTask(command, delay, 0, unit);
+        return scheduleTask(command, delay, 0, unit, false);
     }
 
     @Override
@@ -28,11 +28,19 @@ public final class TestScheduler extends ScheduledThreadPoolExecutor {
         if (delay <= 0) {
             throw new IllegalArgumentException("Delay must be positive");
         }
-        return scheduleTask(command, initialDelay, delay, unit);
+        return scheduleTask(command, initialDelay, delay, unit, true);
     }
 
-    private Task scheduleTask(Runnable command, long delay, long interval, TimeUnit unit) {
-        Task task = new Task(command, unit.toNanos(delay), unit.toNanos(interval));
+    @Override
+    public ScheduledFuture<?> scheduleAtFixedRate(Runnable command, long initialDelay, long period, TimeUnit unit) {
+        if (period <= 0) {
+            throw new IllegalArgumentException("Period must be positive");
+        }
+        return scheduleTask(command, initialDelay, period, unit, false);
+    }
+
+    private Task scheduleTask(Runnable command, long delay, long interval, TimeUnit unit, boolean fixedDelay) {
+        Task task = new Task(command, unit.toNanos(delay), unit.toNanos(interval), fixedDelay);
         tasks.add(task);
         return task;
     }
@@ -64,7 +72,7 @@ public final class TestScheduler extends ScheduledThreadPoolExecutor {
     }
 
     public boolean isFixedDelay() {
-        return tasks.element().interval > 0;
+        return tasks.element().fixedDelay;
     }
 
     public void runNext() {
@@ -88,12 +96,14 @@ public final class TestScheduler extends ScheduledThreadPoolExecutor {
         private final Runnable command;
         private final long delay;
         private final long interval;
+        private final boolean fixedDelay;
 
-        private Task(Runnable command, long delay, long interval) {
+        private Task(Runnable command, long delay, long interval, boolean fixedDelay) {
             super(command, null);
             this.command = command;
             this.delay = delay;
             this.interval = interval;
+            this.fixedDelay = fixedDelay;
         }
 
         private boolean runOnce() {

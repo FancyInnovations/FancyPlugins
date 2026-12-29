@@ -1,5 +1,9 @@
 package com.fancyinnovations.fancyholograms.tests.api;
 
+import com.fancyinnovations.fancyholograms.animation.AnimationAxis;
+import com.fancyinnovations.fancyholograms.animation.AnimationDirection;
+import com.fancyinnovations.fancyholograms.animation.AnimationPreset;
+import com.fancyinnovations.fancyholograms.animation.AnimationSettings;
 import com.fancyinnovations.fancyholograms.api.FancyHolograms;
 import com.fancyinnovations.fancyholograms.api.data.BlockHologramData;
 import com.fancyinnovations.fancyholograms.api.data.HologramData;
@@ -15,6 +19,7 @@ import com.fancyinnovations.fancyholograms.storage.json.JsonStorage;
 import com.fancyinnovations.fancyholograms.tests.mocks.HologramMock;
 import com.fancyinnovations.fancyholograms.tests.mocks.TestRegistry;
 import com.fancyinnovations.fancyholograms.tests.mocks.TestScheduler;
+import com.fancyinnovations.fancyholograms.trait.builtin.AnimationTrait;
 import com.fancyinnovations.fancyholograms.trait.builtin.FileContentTrait;
 import com.fancyinnovations.fancyholograms.trait.builtin.MultiplePagesTrait;
 import com.fancyinnovations.fancyholograms.util.FileUtils;
@@ -212,6 +217,113 @@ public class HologramTraitTest {
         expect(restoredPages.getPages()).toEqual(pages.getPages());
         expect(restoredFile.getConfig()).toEqual(file.getConfig());
         expect(scheduler.pendingTasks()).toEqual(0);
+    }
+
+    @FPTest(name = "Animation settings stay separate across presets and survive reattachment while paused")
+    public void testAnimationPersistence(Player player) {
+        data.setPersistent(true);
+        AnimationTrait trait = new TestAnimation();
+        data.addTrait(trait);
+        expect(registry.register(hologram)).toBe(true);
+        expect(Files.isRegularFile(directory.resolve(trait.getName()).resolve(data.getName() + ".json"))).toBe(true);
+        expect(trait.getPreset()).toBe(AnimationPreset.FLOAT);
+        expect(trait.isPaused()).toBe(false);
+
+        AnimationSettings floating = trait.getSettings().withHeight(1.25).withDuration(1500);
+        trait.setSettings(floating);
+        trait.setPaused(true);
+        trait.setPreset(AnimationPreset.ROTATION);
+        expect(trait.getSettings()).toEqual(AnimationPreset.ROTATION.getDefaultSettings());
+        AnimationSettings rotation = trait.getSettings().withAxis(AnimationAxis.X).withDirection(AnimationDirection.NEGATIVE);
+        trait.setSettings(rotation);
+
+        data.getTraitTrait().removeTrait(trait);
+        AnimationTrait restored = new TestAnimation();
+        data.addTrait(restored);
+        expect(restored.isPaused()).toBe(true);
+        expect(restored.getPreset()).toBe(AnimationPreset.ROTATION);
+        expect(restored.getSettings()).toEqual(rotation);
+        restored.setPreset(AnimationPreset.FLOAT);
+        expect(restored.getSettings()).toEqual(floating);
+        expect(restored.isPaused()).toBe(true);
+    }
+
+    @FPTest(name = "Malformed and empty animation files survive registration and later saves")
+    public void testBrokenAnimationConfig(Player player) throws IOException {
+        data.setPersistent(true);
+        for (String contents : List.of("{\"paused\":true,\"settings\":{", "", "null")) {
+            AnimationTrait trait = new TestAnimation();
+            Path folder = Files.createDirectories(directory.resolve(trait.getName()));
+            Path file = Files.writeString(folder.resolve(data.getName() + ".json"), contents);
+
+            data.addTrait(trait);
+            expect(registry.register(hologram)).toBe(true);
+            expect(trait.getHologram()).toBeNull();
+            expect(data.getTraitTrait().getStoredTraitNames()).toEqual(List.of(trait.getName()));
+            data.getTraitTrait().save();
+            expect(Files.readString(file)).toEqual(contents);
+            registry.clear();
+        }
+    }
+
+    @FPTest(name = "An unreadable animation configuration disables only the animation trait")
+    public void testUnreadableAnimationConfig(Player player) throws IOException {
+        data.setPersistent(true);
+        AnimationTrait trait = new TestAnimation();
+        Path file = directory.resolve(trait.getName()).resolve(data.getName() + ".json");
+        Files.createDirectories(file);
+
+        data.addTrait(trait);
+        expect(registry.register(hologram)).toBe(true);
+        expect(trait.getHologram()).toBeNull();
+        expect(Files.isDirectory(file)).toBe(true);
+    }
+
+    @FPTest(name = "Loading partial animation settings repairs invalid values and preserves valid overrides")
+    public void testPartialAnimationSettings(Player player) throws IOException {
+        AnimationTrait trait = new TestAnimation();
+        Path folder = Files.createDirectories(directory.resolve(trait.getName()));
+        Files.writeString(folder.resolve(data.getName() + ".json"), """
+                {
+                  "paused": true,
+                  "settings": {
+                    "FLOAT": {"height": 2.5, "duration": 1},
+                    "BOUNCE": {"delay": 750, "height": -1}
+                  }
+                }
+                """);
+
+        data.addTrait(trait);
+        expect(registry.register(hologram)).toBe(true);
+        expect(trait.getPreset()).toBe(AnimationPreset.FLOAT);
+        expect(trait.isPaused()).toBe(true);
+        expect(trait.getSettings()).toEqual(AnimationPreset.FLOAT.getDefaultSettings().withHeight(2.5));
+        trait.setPreset(AnimationPreset.BOUNCE);
+        expect(trait.getSettings()).toEqual(AnimationPreset.BOUNCE.getDefaultSettings().withDelay(750));
+        trait.setPreset(AnimationPreset.PULSE);
+        expect(trait.getSettings()).toEqual(AnimationPreset.PULSE.getDefaultSettings());
+    }
+
+    @FPTest(name = "Invalid animation settings leave the current and saved settings unchanged")
+    public void testInvalidAnimationSettings(Player player) {
+        AnimationTrait trait = new TestAnimation();
+        data.addTrait(trait);
+        trait.setPreset(AnimationPreset.PULSE);
+        AnimationSettings valid = trait.getSettings().withMinScale(0.5).withMaxScale(2);
+        trait.setSettings(valid);
+
+        for (AnimationSettings invalid : List.of(
+                valid.withMinScale(3),
+                valid.withMaxScale(Double.POSITIVE_INFINITY),
+                valid.withDuration(AnimationSettings.MIN_DURATION - 1),
+                valid.withDuration(AnimationSettings.MAX_DURATION + 1),
+                valid.withHeight(1)
+        )) {
+            expect((Runnable) () -> trait.setSettings(invalid)).toThrow(IllegalArgumentException.class);
+            expect(trait.getSettings()).toEqual(valid);
+        }
+        trait.load();
+        expect(trait.getSettings()).toEqual(valid);
     }
 
     @FPTest(name = "Manual pages display the selected page and reflect edits without cycling")
@@ -414,6 +526,15 @@ public class HologramTraitTest {
         public void load() {
             super.load();
             throw new IllegalStateException("Expected trait load failure");
+        }
+    }
+
+    @HologramTraitClass(traitName = "fh_test_animation")
+    private class TestAnimation extends AnimationTrait {
+        @Override
+        public void onAttach() {
+            super.onAttach();
+            storage = new JDB(directory.resolve(getName()).toString());
         }
     }
 

@@ -1,5 +1,6 @@
 package com.fancyinnovations.fancyholograms.main;
 
+import com.fancyinnovations.fancyholograms.animation.AnimationScheduler;
 import com.fancyinnovations.fancyholograms.api.FancyHolograms;
 import com.fancyinnovations.fancyholograms.api.HologramConfiguration;
 import com.fancyinnovations.fancyholograms.api.HologramController;
@@ -12,6 +13,7 @@ import com.fancyinnovations.fancyholograms.commands.conditions.HologramTypeCondi
 import com.fancyinnovations.fancyholograms.commands.fancyholograms.*;
 import com.fancyinnovations.fancyholograms.commands.hologram.*;
 import com.fancyinnovations.fancyholograms.commands.hologram.edit.*;
+import com.fancyinnovations.fancyholograms.commands.traits.AnimationTraitCMD;
 import com.fancyinnovations.fancyholograms.commands.traits.FileContentTraitCMD;
 import com.fancyinnovations.fancyholograms.commands.traits.InteractionTraitCMD;
 import com.fancyinnovations.fancyholograms.commands.traits.MultiplePagesTraitCMD;
@@ -26,6 +28,7 @@ import com.fancyinnovations.fancyholograms.storage.HologramStorage;
 import com.fancyinnovations.fancyholograms.storage.StorageMigrator;
 import com.fancyinnovations.fancyholograms.storage.json.JsonStorage;
 import com.fancyinnovations.fancyholograms.trait.HologramTraitRegistryImpl;
+import com.fancyinnovations.fancyholograms.trait.builtin.AnimationTrait;
 import com.fancyinnovations.fancyholograms.trait.builtin.DebugTrait;
 import com.fancyinnovations.fancyholograms.trait.builtin.FileContentTrait;
 import com.fancyinnovations.fancyholograms.trait.builtin.InteractionTrait;
@@ -98,6 +101,7 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
     private HologramRegistryImpl registry;
     private HologramControllerImpl controller;
     private HologramTraitRegistryImpl traitRegistry;
+    private AnimationScheduler animationScheduler;
 
     private BackupService backupService;
     private Lamp<BukkitCommandActor> lamp;
@@ -189,6 +193,7 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
         registry = new HologramRegistryImpl();
         controller = new HologramControllerImpl();
         traitRegistry = new HologramTraitRegistryImpl();
+        animationScheduler = new AnimationScheduler(hologramThread, fancyLogger);
 
         backupService = new BackupService();
 
@@ -285,6 +290,9 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
         try {
             saveAndUnloadHolograms();
         } finally {
+            if (animationScheduler != null) {
+                animationScheduler.shutdown();
+            }
             hologramThread.shutdown();
             storageThread.shutdown();
             INSTANCE = null;
@@ -297,6 +305,7 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
         traitRegistry.register(DebugTrait.class);
         traitRegistry.register(MultiplePagesTrait.class);
         traitRegistry.register(FileContentTrait.class);
+        traitRegistry.register(AnimationTrait.class);
 
         if (PluginUtils.isFancyNpcsEnabled()) {
             traitRegistry.register(InteractionTrait.class);
@@ -383,6 +392,7 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
         // hologram trait commands
         lamp.register(MultiplePagesTraitCMD.INSTANCE);
         lamp.register(FileContentTraitCMD.INSTANCE);
+        lamp.register(AnimationTraitCMD.INSTANCE);
 
         if (PluginUtils.isFancyNpcsEnabled()) {
             lamp.register(InteractionTraitCMD.INSTANCE);
@@ -539,6 +549,10 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
     @Override
     public HologramTraitRegistryImpl getTraitRegistry() {
         return traitRegistry;
+    }
+
+    public AnimationScheduler getAnimationScheduler() {
+        return animationScheduler;
     }
 
     @Override

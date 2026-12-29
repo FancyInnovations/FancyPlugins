@@ -1,10 +1,12 @@
 package com.fancyinnovations.fancyholograms.tests.commands;
 
+import com.fancyinnovations.fancyholograms.animation.AnimationAxis;
 import com.fancyinnovations.fancyholograms.api.data.TextHologramData;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.api.trait.HologramTrait;
 import com.fancyinnovations.fancyholograms.api.trait.HologramTraitRegistry.TraitInfo;
 import com.fancyinnovations.fancyholograms.commands.hologram.edit.TraitCMD;
+import com.fancyinnovations.fancyholograms.commands.traits.AnimationTraitCMD;
 import com.fancyinnovations.fancyholograms.commands.traits.FileContentTraitCMD;
 import com.fancyinnovations.fancyholograms.commands.traits.MultiplePagesTraitCMD;
 import com.fancyinnovations.fancyholograms.commands.types.DurationCommandType;
@@ -12,6 +14,7 @@ import com.fancyinnovations.fancyholograms.main.FancyHologramsPlugin;
 import com.fancyinnovations.fancyholograms.tests.mocks.HologramMock;
 import com.fancyinnovations.fancyholograms.tests.mocks.TestPlayer;
 import com.fancyinnovations.fancyholograms.tests.mocks.TestScheduler;
+import com.fancyinnovations.fancyholograms.trait.builtin.AnimationTrait;
 import com.fancyinnovations.fancyholograms.trait.builtin.FileContentTrait;
 import com.fancyinnovations.fancyholograms.trait.builtin.MultiplePagesTrait;
 import com.fancyinnovations.fancyholograms.trait.builtin.MultiplePagesTrait.Mode;
@@ -142,6 +145,47 @@ public class TraitCommandTest {
             }
         }
         throw new AssertionError("Missing suggestion for " + command);
+    }
+
+    @FPTest(name = "Animation info shows the current preset, status and only the supported settings")
+    public void testAnimationInfo(Player player) {
+        TraitInfo info = FancyHologramsPlugin.get().getTraitRegistry().getTrait("animation_trait");
+        data.addTrait(info.clazz());
+        expect(data.getTraitTrait().getTrait(AnimationTrait.class)).toBeDefined();
+        AnimationTraitCMD.INSTANCE.info(actor, hologram);
+
+        String key = "commands.hologramtrait.animation.info.";
+        expect(viewer.messages()).toEqual(List.of(
+                translator.translate(key + "header").withPrefix().replace("hologram", data.getName()).buildComponent(),
+                translator.translate(key + "preset").replace("preset", "float").buildComponent(),
+                translator.translate(key + "status_playing").buildComponent(),
+                translator.translate(key + "setting").replace("setting", "duration").replace("value", "3s").buildComponent(),
+                translator.translate(key + "setting").replace("setting", "height").replace("value", "0.25").buildComponent()
+        ));
+    }
+
+    @FPTest(name = "The float preset rejects unsupported settings and invalid durations and heights")
+    public void testAnimationValidation(Player player) {
+        AnimationTrait trait = new AnimationTrait();
+        data.addTrait(trait);
+        AnimationTrait.Configuration original = trait.getConfig();
+        AnimationTraitCMD command = AnimationTraitCMD.INSTANCE;
+        command.axis(actor, hologram, AnimationAxis.Z);
+        command.duration(actor, hologram, FancyDuration.parse("499ms"));
+        command.height(actor, hologram, 0);
+        command.resume(actor, hologram);
+
+        String key = "commands.hologramtrait.animation.";
+        expect(trait.getConfig()).toBe(original);
+        expect(viewer.messages()).toEqual(List.of(
+                translator.translate(key + "setting_not_supported").withPrefix()
+                        .replace("setting", "axis").replace("preset", "float").replace("settings", "duration, height").buildComponent(),
+                translator.translate(key + "invalid_duration").withPrefix()
+                        .replace("duration", "499ms").replace("min", "500ms").replace("max", "1h").buildComponent(),
+                translator.translate(key + "invalid_number").withPrefix()
+                        .replace("value", "0.0").replace("min", "0.01").replace("max", "64.0").buildComponent(),
+                translator.translate(key + "resume.not_paused").withPrefix().replace("hologram", data.getName()).buildComponent()
+        ));
     }
 
     @FPTest(name = "Page info reports the mode, formatted delay and one-based page number")

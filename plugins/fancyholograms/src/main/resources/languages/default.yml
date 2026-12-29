@@ -295,3 +295,27 @@ messages:
           success: "Successfully updated the refresh interval to {primaryColor}{refresh_interval}{secondaryColor} for hologram {primaryColor}{hologram}{secondaryColor}."
         update:
           success: "Successfully updated the file content for hologram {primaryColor}{hologram}{secondaryColor}."
+      animation:
+        setting_not_supported: "{errorColor}The setting {primaryColor}{setting}{errorColor} is not available for the {primaryColor}{preset}{errorColor} animation. Available settings: {primaryColor}{settings}{errorColor}."
+        invalid_duration: "{errorColor}Invalid duration {primaryColor}{duration}{errorColor}. Must be between {primaryColor}{min}{errorColor} and {primaryColor}{max}{errorColor}."
+        invalid_number: "{errorColor}Invalid value {primaryColor}{value}{errorColor}. Must be between {primaryColor}{min}{errorColor} and {primaryColor}{max}{errorColor}."
+        info:
+          header: "Animation info for hologram {primaryColor}{hologram}{secondaryColor}:"
+          preset: "{secondaryColor} - Preset: {primaryColor}{preset}"
+          status_playing: "{secondaryColor} - Status: {successColor}playing"
+          status_paused: "{secondaryColor} - Status: {warningColor}paused"
+          setting: "{secondaryColor} - {setting}: {primaryColor}{value}"
+        preset:
+          updated: "Updated the animation preset to {primaryColor}{preset}{secondaryColor} for hologram {primaryColor}{hologram}{secondaryColor}."
+        setting:
+          updated: "Updated the animation setting {primaryColor}{setting}{secondaryColor} to {primaryColor}{value}{secondaryColor} for hologram {primaryColor}{hologram}{secondaryColor}."
+        min_scale:
+          too_large: "{errorColor}The minimum scale must not be larger than the maximum scale ({primaryColor}{max_scale}{errorColor})."
+        max_scale:
+          too_small: "{errorColor}The maximum scale must not be smaller than the minimum scale ({primaryColor}{min_scale}{errorColor})."
+        pause:
+          success: "Paused the animation of hologram {primaryColor}{hologram}{secondaryColor}."
+          already_paused: "{warningColor}The animation of hologram {primaryColor}{hologram}{warningColor} is already paused."
+        resume:
+          success: "Resumed the animation of hologram {primaryColor}{hologram}{secondaryColor}."
+          not_paused: "{warningColor}The animation of hologram {primaryColor}{hologram}{warningColor} is not paused."

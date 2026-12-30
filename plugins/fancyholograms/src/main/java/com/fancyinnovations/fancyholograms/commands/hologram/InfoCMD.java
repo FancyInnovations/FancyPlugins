@@ -53,6 +53,16 @@ public final class InfoCMD extends FancyContext {
                     .send(actor.sender());
         }
 
+        sendProperties(actor, data);
+    }
+
+    /**
+     * Sends all properties that are not specific to a single hologram.
+     */
+    void sendProperties(
+            final @NotNull BukkitCommandActor actor,
+            final @NotNull HologramData data
+    ) {
         translator.translate("commands.hologram.info.visibility_distance")
                 .replace("distance", String.valueOf(data.getVisibilityDistance()))
                 .send(actor.sender());
@@ -97,7 +107,7 @@ public final class InfoCMD extends FancyContext {
             }
 
             String bgStr = textData.getBackground() != null
-                    ? "#" + Integer.toHexString(textData.getBackground().asARGB())
+                    ? String.format("#%08x", textData.getBackground().asARGB())
                     : "default";
             translator.translate("commands.hologram.info.background")
                     .replace("background", bgStr)

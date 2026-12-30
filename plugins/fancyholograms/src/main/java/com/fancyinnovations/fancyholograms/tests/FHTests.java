@@ -23,6 +23,7 @@ public class FHTests extends FPTestSuite implements Listener {
         addTest(HologramControllerTest.class);
         addTest(AnimatedTextTest.class);
         addTest(AnimationTest.class);
+        addTest(HologramTemplateTest.class);
         addTest(HologramTraitTest.class);
         addTest(HologramBuilderTest.class);
         addTest(HologramDataTest.class);

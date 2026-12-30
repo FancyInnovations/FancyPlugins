@@ -1,0 +1,56 @@
+{
+  "template_data": {
+    "description": "Rotating item, for example to show a reward",
+    "instructions": [
+      "Hold the item you want to show and use /hologram edit <hologram> item",
+      "Change the movement with /hologramtrait animation <hologram>, or remove it with /hologram edit <hologram> trait detach animation_trait"
+    ],
+    "trait_data": {
+      "animation_trait": {
+        "preset": "ROTATION",
+        "settings": {
+          "ROTATION": {
+            "duration": 5000,
+            "axis": "Y",
+            "direction": "POSITIVE"
+          }
+        }
+      }
+    }
+  },
+  "hologram_data": {
+    "type": "ITEM",
+    "location": {
+      "yaw": 0.0,
+      "pitch": 0.0
+    },
+    "visibility_distance": -1,
+    "visibility": "ALL",
+    "traits": [
+      "animation_trait"
+    ]
+  },
+  "display_data": {
+    "scale": {
+      "x": 0.8,
+      "y": 0.8,
+      "z": 0.8
+    },
+    "translation": {
+      "x": 0.0,
+      "y": 0.6,
+      "z": 0.0
+    },
+    "shadow_radius": 0.4,
+    "shadow_strength": 1.0,
+    "brightness": {
+      "block_light": 15,
+      "sky_light": 15
+    },
+    "billboard": "FIXED",
+    "glowing_color": "DISABLED"
+  },
+  "item_data": {
+    "item": "H4sIAAAAAAAC/+NiYGBm4HZJLEkMSy0qzszPY2AQiOVgYMpMYRDNzcxLTS5KTCuxykstyUgtii8uSSxiZmBNzi/NK2FgYGBkAAAJwEMmPgAAAA=="
+  }
+}

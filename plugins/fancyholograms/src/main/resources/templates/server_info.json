@@ -1,0 +1,71 @@
+{
+  "template_data": {
+    "description": "Server information and online player count",
+    "instructions": [
+      "Replace 'YOUR SERVER' and 'play.example.com' with your own.",
+      "Requires PlaceholderAPI and its Server expansion: /papi ecloud download Server",
+      "Change the movement with /hologramtrait animation <hologram>, or remove it with /hologram edit <hologram> trait detach animation_trait"
+    ],
+    "trait_data": {
+      "animation_trait": {
+        "preset": "FLOAT",
+        "settings": {
+          "FLOAT": {
+            "duration": 6000,
+            "height": 0.05
+          }
+        }
+      }
+    }
+  },
+  "hologram_data": {
+    "type": "TEXT",
+    "location": {
+      "yaw": 0.0,
+      "pitch": 0.0
+    },
+    "visibility_distance": -1,
+    "visibility": "ALL",
+    "traits": [
+      "animation_trait"
+    ]
+  },
+  "display_data": {
+    "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+    },
+    "translation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "shadow_radius": 0.0,
+    "shadow_strength": 1.0,
+    "brightness": {
+      "block_light": 15,
+      "sky_light": 15
+    },
+    "billboard": "CENTER",
+    "glowing_color": "DISABLED"
+  },
+  "text_data": {
+    "text": [
+      "<animation:wave:3s:#7C6CFF:#D5CFFF><b>YOUR SERVER</b></animation>",
+      "<gray>Server information</gray>",
+      "<reset>",
+      "<animation:frames:1s:'<#7CE38B>●':1s:'<#2E7D4F>●'/> <gray>Players:</gray> <white>%server_online%</white><dark_gray>/</dark_gray><white>%server_max_players%</white>",
+      "<#4FC3F7>●</#4FC3F7> <gray>Version:</gray> <white>%server_version%</white>",
+      "<#FFB86B>●</#FFB86B> <gray>Uptime:</gray> <white>%server_uptime%</white>",
+      "<reset>",
+      "<#D5CFFF>play.example.com</#D5CFFF>"
+    ],
+    "text_shadow": true,
+    "see_through": false,
+    "text_alignment": "CENTER",
+    "text_update_interval": 5000,
+    "background_color": "#A0101018",
+    "text_opacity": 255
+  }
+}

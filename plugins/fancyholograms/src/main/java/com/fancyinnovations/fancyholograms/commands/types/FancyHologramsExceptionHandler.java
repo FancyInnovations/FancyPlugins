@@ -23,6 +23,14 @@ public final class FancyHologramsExceptionHandler extends BukkitExceptionHandler
     }
 
     @HandleException
+    public void onInvalidTemplate(TemplateCommandType.InvalidTemplateException e, BukkitCommandActor actor) {
+        translator.translate("common.template.not_found")
+                .withPrefix()
+                .replaceStripped("template", e.input())
+                .send(actor.sender());
+    }
+
+    @HandleException
     public void onInvalidTrait(TraitCommandType.InvalidTraitException e, BukkitCommandActor actor) {
         translator.translate("commands.hologram.edit.trait.not_found")
                 .withPrefix()

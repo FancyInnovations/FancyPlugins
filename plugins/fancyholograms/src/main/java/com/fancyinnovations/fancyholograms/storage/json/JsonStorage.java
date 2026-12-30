@@ -1,10 +1,7 @@
 package com.fancyinnovations.fancyholograms.storage.json;
 
 import com.fancyinnovations.fancyholograms.api.FancyHolograms;
-import com.fancyinnovations.fancyholograms.api.data.BlockHologramData;
 import com.fancyinnovations.fancyholograms.api.data.HologramData;
-import com.fancyinnovations.fancyholograms.api.data.ItemHologramData;
-import com.fancyinnovations.fancyholograms.api.data.TextHologramData;
 import com.fancyinnovations.fancyholograms.api.hologram.Hologram;
 import com.fancyinnovations.fancyholograms.storage.HologramStorage;
 import com.fancyinnovations.fancyholograms.storage.json.model.JsonDataUnion;
@@ -89,11 +86,7 @@ public class JsonStorage implements HologramStorage {
             throw new IOException("Hologram has no file path");
         }
 
-        JsonDataUnion union = switch (hologram.getType()) {
-            case TEXT -> JsonAdapter.toUnion((TextHologramData) hologram);
-            case ITEM -> JsonAdapter.toUnion((ItemHologramData) hologram);
-            case BLOCK -> JsonAdapter.toUnion((BlockHologramData) hologram);
-        };
+        JsonDataUnion union = JsonAdapter.toUnion(hologram);
 
         Map<String, JsonDataUnion> entries = readEntries(path);
         JsonDataUnion previous = entries.put(hologram.getName(), union);

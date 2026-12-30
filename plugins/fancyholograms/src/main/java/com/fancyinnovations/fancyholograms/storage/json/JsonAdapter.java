@@ -19,6 +19,14 @@ import java.util.Locale;
 
 public class JsonAdapter {
 
+    public static JsonDataUnion toUnion(HologramData data) {
+        return switch (data.getType()) {
+            case TEXT -> toUnion((TextHologramData) data);
+            case ITEM -> toUnion((ItemHologramData) data);
+            case BLOCK -> toUnion((BlockHologramData) data);
+        };
+    }
+
     public static JsonHologramData hologramDataToJson(HologramData data) {
         Location location = data.getLocation();
         return new JsonHologramData(

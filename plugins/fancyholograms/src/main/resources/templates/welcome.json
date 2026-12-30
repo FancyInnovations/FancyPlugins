@@ -1,0 +1,69 @@
+{
+  "template_data": {
+    "description": "Personalized welcome message",
+    "instructions": [
+      "Replace 'YOUR SERVER' and the commands with your own.",
+      "%player_name% requires PlaceholderAPI and its Player expansion: /papi ecloud download Player",
+      "Change the movement with /hologramtrait animation <hologram>, or remove it with /hologram edit <hologram> trait detach animation_trait"
+    ],
+    "trait_data": {
+      "animation_trait": {
+        "preset": "FLOAT",
+        "settings": {
+          "FLOAT": {
+            "duration": 4000,
+            "height": 0.15
+          }
+        }
+      }
+    }
+  },
+  "hologram_data": {
+    "type": "TEXT",
+    "location": {
+      "yaw": 0.0,
+      "pitch": 0.0
+    },
+    "visibility_distance": -1,
+    "visibility": "ALL",
+    "traits": [
+      "animation_trait"
+    ]
+  },
+  "display_data": {
+    "scale": {
+      "x": 1.5,
+      "y": 1.5,
+      "z": 1.5
+    },
+    "translation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "shadow_radius": 0.0,
+    "shadow_strength": 1.0,
+    "brightness": {
+      "block_light": 15,
+      "sky_light": 15
+    },
+    "billboard": "CENTER",
+    "glowing_color": "DISABLED"
+  },
+  "text_data": {
+    "text": [
+      "<animation:wave:3s:#FFB700:#FFF3B0><b>✦ YOUR SERVER ✦</b></animation>",
+      "<reset>",
+      "<#D8DEE9>Welcome, <#FFD54A><b>%player_name%</b></#FFD54A>!</#D8DEE9>",
+      "<animation:typewriter:80ms:5s><gray>We're glad to have you here.</gray></animation>",
+      "<reset>",
+      "<#8FA3BF>Type</#8FA3BF> <#7DE2FF>/help</#7DE2FF> <#8FA3BF>to get started</#8FA3BF>"
+    ],
+    "text_shadow": true,
+    "see_through": false,
+    "text_alignment": "CENTER",
+    "text_update_interval": -1,
+    "background_color": "#00000000",
+    "text_opacity": 255
+  }
+}

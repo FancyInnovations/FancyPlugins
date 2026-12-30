@@ -1,0 +1,68 @@
+{
+  "template_data": {
+    "description": "Discord, website and store information",
+    "instructions": [
+      "Replace the links with your own.",
+      "Change the movement with /hologramtrait animation <hologram>, or remove it with /hologram edit <hologram> trait detach animation_trait"
+    ],
+    "trait_data": {
+      "animation_trait": {
+        "preset": "FLOAT",
+        "settings": {
+          "FLOAT": {
+            "duration": 5000,
+            "height": 0.08
+          }
+        }
+      }
+    }
+  },
+  "hologram_data": {
+    "type": "TEXT",
+    "location": {
+      "yaw": 0.0,
+      "pitch": 0.0
+    },
+    "visibility_distance": -1,
+    "visibility": "ALL",
+    "traits": [
+      "animation_trait"
+    ]
+  },
+  "display_data": {
+    "scale": {
+      "x": 1.1,
+      "y": 1.1,
+      "z": 1.1
+    },
+    "translation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "shadow_radius": 0.0,
+    "shadow_strength": 1.0,
+    "brightness": {
+      "block_light": 15,
+      "sky_light": 15
+    },
+    "billboard": "CENTER",
+    "glowing_color": "DISABLED"
+  },
+  "text_data": {
+    "text": [
+      "<animation:wave:3s:#7C6CFF:#4FC3F7><b>STAY CONNECTED</b></animation>",
+      "<gray>Join our community</gray>",
+      "<reset>",
+      "<#8C9EFF><b>Discord</b></#8C9EFF> <dark_gray>»</dark_gray> <white>discord.gg/example</white>",
+      "<#4FC3F7><b>Website</b></#4FC3F7> <dark_gray>»</dark_gray> <white>www.example.com</white>",
+      "<#7CE38B><b>Store</b></#7CE38B> <dark_gray>»</dark_gray> <white>store.example.com</white>"
+    ],
+    "text_shadow": true,
+    "see_through": false,
+    "text_alignment": "CENTER",
+    "text_update_interval": -1,
+    "background_color": "#A0101018",
+    "text_opacity": 255
+  }
+}

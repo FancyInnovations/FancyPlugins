@@ -86,6 +86,42 @@ public class CommandDispatchTest {
         }
     }
 
+    @FPTest(name = "Template subcommands are suggested only with the corresponding permission")
+    public void testTemplateSuggestions(Player player) {
+        String input = "hologram template ";
+        expect(actor.lamp().autoCompleter().complete(actor, input).isEmpty()).toBe(true);
+
+        for (String command : List.of("list", "info", "save", "remove", "reload")) {
+            String permission = "fancyholograms.commands.hologram.template." + command;
+            viewer.setPermission(permission, true);
+            expect(actor.lamp().autoCompleter().complete(actor, input)).toEqual(List.of(command));
+            viewer.setPermission(permission, false);
+        }
+    }
+
+    @FPTest(name = "Template info and remove report the missing template ID")
+    public void testMissingTemplate(Player player) {
+        viewer.setPermission("fancyholograms.commands.hologram.template.info", true);
+        viewer.setPermission("fancyholograms.commands.hologram.template.remove", true);
+        execute("hologram template info " + name);
+        execute("hologram template remove " + name);
+
+        Component expected = FancyHologramsPlugin.get().getTranslator().translate("common.template.not_found")
+                .withPrefix().replace("template", name).buildComponent();
+        expect(viewer.messages()).toEqual(List.of(expected, expected));
+    }
+
+    @FPTest(name = "Saving a template with an invalid ID is rejected")
+    public void testInvalidTemplateId(Player player) {
+        registerHologram();
+        viewer.setPermission("fancyholograms.commands.hologram.template.save", true);
+        execute("hologram template save " + name + " invalid.id");
+
+        Component expected = FancyHologramsPlugin.get().getTranslator()
+                .translate("commands.hologram.template.save.invalid_id").withPrefix().buildComponent();
+        expect(viewer.messages()).toEqual(List.of(expected));
+    }
+
     @FPTest(name = "Both registered unlink aliases reach the NPC command")
     public void testUnlinkAliases(Player player) {
         registerHologram();

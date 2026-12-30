@@ -28,6 +28,13 @@ import static de.oliver.plugintests.Expectable.expect;
 
 public class BackupServiceTest {
 
+    private static final String NOTICE_TEMPLATE = """
+            {
+              "hologram_data": {"type": "TEXT"},
+              "text_data": {"text": ["Welcome"]}
+            }
+            """;
+
     private final List<String> events = new ArrayList<>();
     private Path root;
     private Path data;
@@ -118,12 +125,72 @@ public class BackupServiceTest {
         expect(events).toEqual(List.of("unload", "load"));
     }
 
+    @FPTest(name = "A template backup can be restored even with hidden and disabled files")
+    public void testTemplateBackup(Player player) throws IOException {
+        Path template = data.resolve("templates/notice.json");
+        Files.createDirectories(template.getParent());
+        Files.writeString(template, NOTICE_TEMPLATE);
+        Files.writeString(template.resolveSibling(".hidden.json"), "{");
+        Files.writeString(template.resolveSibling("_disabled.json"), "{");
+        File backup = createBackup();
+        installCurrentData(player);
+
+        expect(service.restoreBackup(backup)).toBe(true);
+        expect(Files.readString(template)).toEqual(NOTICE_TEMPLATE);
+        expect(Files.notExists(currentFile)).toBe(true);
+        expect(registry.getAll().isEmpty()).toBe(true);
+    }
+
+    @FPTest(name = "A backup with only an invalid template cannot replace existing holograms")
+    public void testInvalidTemplateBackup(Player player) throws IOException {
+        Path template = data.resolve("templates/broken.json");
+        Files.createDirectories(template.getParent());
+        Files.writeString(template, "{\"hologram_data\": {\"type\": \"TEXT\"}}");
+        File backup = createBackup();
+        Hologram current = installCurrentData(player);
+        String original = Files.readString(currentFile);
+
+        expect(service.restoreBackup(backup)).toBe(false);
+        expect(Files.notExists(template)).toBe(true);
+        checkCurrentData(current, original);
+    }
+
+    @FPTest(name = "A valid hologram cannot hide a broken template during backup restore")
+    public void testInvalidTemplateWithHolograms(Player player) throws IOException {
+        Path template = data.resolve("templates/notice.json");
+        Files.createDirectories(template.getParent());
+        Files.writeString(template, "{\"hologram_data\": {\"type\": \"TEXT\"}}");
+        File backup = createBackup(player);
+
+        Hologram current = installCurrentData(player);
+        String original = Files.readString(currentFile);
+        Files.createDirectories(template.getParent());
+        Files.writeString(template, NOTICE_TEMPLATE);
+
+        expect(service.restoreBackup(backup)).toBe(false);
+        expect(Files.readString(template)).toEqual(NOTICE_TEMPLATE);
+        checkCurrentData(current, original);
+    }
+
+    @FPTest(name = "A template-only backup is rejected if any template is invalid")
+    public void testMixedTemplateBackup(Player player) throws IOException {
+        Path templates = Files.createDirectories(data.resolve("templates"));
+        Files.writeString(templates.resolve("notice.json"), NOTICE_TEMPLATE);
+        Files.writeString(templates.resolve("broken.json"), "{");
+        File backup = createBackup();
+        Hologram current = installCurrentData(player);
+        String original = Files.readString(currentFile);
+
+        expect(service.restoreBackup(backup)).toBe(false);
+        expect(Files.notExists(templates)).toBe(true);
+        checkCurrentData(current, original);
+    }
+
     @FPTest(name = "A backup containing invalid hologram data leaves existing files and registry untouched")
     public void testCorruptBackup(Player player) throws IOException {
         Files.createDirectories(data.resolve("holograms"));
         Files.writeString(data.resolve("holograms/broken.json"), "[{}]");
-        expect(service.createBackup()).toBe(BackupService.BackupResult.CREATED);
-        File backup = service.listBackups().getFirst();
+        File backup = createBackup();
         Hologram current = installCurrentData(player);
         String original = Files.readString(currentFile);
 
@@ -154,6 +221,10 @@ public class BackupServiceTest {
         storage.saveBatchStrict(List.of(saved));
         Files.createDirectories(traitFile.getParent());
         Files.writeString(traitFile, "{\"refreshInterval\":1000}");
+        return createBackup();
+    }
+
+    private File createBackup() {
         expect(service.createBackup()).toBe(BackupService.BackupResult.CREATED);
         List<File> backups = service.listBackups();
         expect(backups).toHaveLength(1);

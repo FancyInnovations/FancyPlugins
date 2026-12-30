@@ -1,0 +1,71 @@
+{
+  "template_data": {
+    "description": "Game mode with its player count and a click-to-play message, made to be placed above an NPC",
+    "instructions": [
+      "Replace 'SURVIVAL' and its description with your game mode.",
+      "%server_online% shows the players of this server and requires PlaceholderAPI and its Server expansion: /papi ecloud download Server",
+      "Use %bungee_survival% to show the players of the proxy server 'survival' instead: /papi ecloud download Bungee",
+      "The hologram itself is not clickable. Link it with an NPC of the FancyNpcs plugin that sends players to the server: /hologram edit <hologram> link_with_npc <npc>",
+      "Change the movement with /hologramtrait animation <hologram>, or remove it with /hologram edit <hologram> trait detach animation_trait"
+    ],
+    "trait_data": {
+      "animation_trait": {
+        "preset": "FLOAT",
+        "settings": {
+          "FLOAT": {
+            "duration": 4000,
+            "height": 0.1
+          }
+        }
+      }
+    }
+  },
+  "hologram_data": {
+    "type": "TEXT",
+    "location": {
+      "yaw": 0.0,
+      "pitch": 0.0
+    },
+    "visibility_distance": -1,
+    "visibility": "ALL",
+    "traits": [
+      "animation_trait"
+    ]
+  },
+  "display_data": {
+    "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+    },
+    "translation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "shadow_radius": 0.0,
+    "shadow_strength": 1.0,
+    "brightness": {
+      "block_light": 15,
+      "sky_light": 15
+    },
+    "billboard": "CENTER",
+    "glowing_color": "DISABLED"
+  },
+  "text_data": {
+    "text": [
+      "<animation:wave:3s:#3DDC84:#B8F5C9><b>⚔ SURVIVAL</b></animation>",
+      "<gray>Build, explore and trade</gray>",
+      "<reset>",
+      "<#7CE38B>●</#7CE38B> <white>%server_online%</white> <gray>players online</gray>",
+      "<reset>",
+      "<animation:wave:2s:#FFD54A:#FFFFFF><b>▶ CLICK TO PLAY ◀</b></animation>"
+    ],
+    "text_shadow": true,
+    "see_through": false,
+    "text_alignment": "CENTER",
+    "text_update_interval": 5000,
+    "background_color": "#A0101018",
+    "text_opacity": 255
+  }
+}

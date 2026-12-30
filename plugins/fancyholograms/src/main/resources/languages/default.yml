@@ -22,6 +22,8 @@ messages:
     hologram:
       not_found: "{errorColor}Could not find hologram {primaryColor}{name}{secondaryColor}."
       invalid_type: "{errorColor}This command can only be executed on holograms of the following types: {primaryColor}{types}{secondaryColor}."
+    template:
+      not_found: "{errorColor}Could not find template {primaryColor}{template}{errorColor}."
   commands:
     fancyholograms:
       version:
@@ -76,9 +78,35 @@ messages:
         no_dot: "{errorColor}Hologram names cannot contain dots."
         canceled: "{errorColor}Hologram creation canceled."
         success: "Successfully created hologram {primaryColor}{name}{secondaryColor} of type {primaryColor}{type}{secondaryColor}."
+        template_type_mismatch: "{errorColor}Template {primaryColor}{template}{errorColor} creates a hologram of type {primaryColor}{type}{errorColor}. Remove the {primaryColor}--type{errorColor} flag or use another template."
+        template_traits_failed: "{warningColor}Warning: Could not attach the following traits of template {primaryColor}{template}{warningColor}: {primaryColor}{traits}{warningColor}. Check that their required plugins are installed."
+        template_instructions: "This template can be customized: {primaryColor}<click:run_command:'/hologram template info {template}'><hover:show_text:'{secondaryColor}Shows you how to set up this template'>[ѕᴇᴛᴜᴘ ɪɴѕᴛʀᴜᴄᴛɪᴏɴѕ]</hover></click>"
         success_actions_text: "Quick actions: {primaryColor}<click:suggest_command:'/hologram edit {name} add_line '>[ᴀᴅᴅ ʟɪɴᴇ]</click> <click:suggest_command:'/hologram edit {name} billboard '>[ѕᴇᴛ ʙɪʟʟʙᴏᴀʀᴅ]</click> <click:suggest_command:'/hologram edit {name} scale '>[ѕᴇᴛ ѕᴄᴀʟᴇ]</click> <click:suggest_command:'/hologram edit {name} background '>[ѕᴇᴛ ʙᴀᴄᴋɢʀᴏᴜɴᴅ]</click>"
         success_actions_item: "Quick actions: {primaryColor}<click:suggest_command:'/hologram edit {name} item'>[ѕᴇᴛ ɪᴛᴇᴍ]</click> <click:suggest_command:'/hologram edit {name} billboard '>[ѕᴇᴛ ʙɪʟʟʙᴏᴀʀᴅ]</click> <click:suggest_command:'/hologram edit {name} scale '>[ѕᴇᴛ ѕᴄᴀʟᴇ]</click>"
         success_actions_block: "Quick actions: {primaryColor}<click:suggest_command:'/hologram edit {name} block '>[ѕᴇᴛ ʙʟᴏᴄᴋ]</click> <click:suggest_command:'/hologram edit {name} billboard '>[ѕᴇᴛ ʙɪʟʟʙᴏᴀʀᴅ]</click> <click:suggest_command:'/hologram edit {name} scale '>[ѕᴇᴛ ѕᴄᴀʟᴇ]</click>"
+      template:
+        list:
+          empty: "{errorColor}There are no templates."
+          header: "Hologram templates ({primaryColor}{count}{secondaryColor}):"
+          entry: "{secondaryColor} - {primaryColor}{template} {secondaryColor}({type}) <click:suggest_command:'/hologram create  --template {template}'><hover:show_text:'{secondaryColor}Suggests you the command to create a hologram from this template'>[ᴜѕᴇ]</hover></click> <click:run_command:'/hologram template info {template}'><hover:show_text:'{secondaryColor}Shows you more details about the template'>[ɪɴꜰᴏ]</hover></click> <click:suggest_command:'/hologram template remove {template}'><hover:show_text:'{secondaryColor}Deletes this template'>[ᴅᴇʟᴇᴛᴇ]</hover></click>"
+        info:
+          header: "Template info for {primaryColor}{template}{secondaryColor}:"
+          description: "{secondaryColor} - Description: {primaryColor}{description}"
+          visibility: "{secondaryColor} - Visibility: {primaryColor}{visibility}"
+          traits: "{secondaryColor} - Traits: {primaryColor}{traits}"
+          instructions_header: "{secondaryColor} - Setup instructions:"
+          instructions_entry: "{secondaryColor}   - {primaryColor}{instruction}"
+        save:
+          invalid_id: "{errorColor}Template IDs can only contain letters, numbers, underscores and hyphens, and must start with a letter or number."
+          already_exists: "{errorColor}A template with the ID {primaryColor}{template}{errorColor} already exists."
+          success: "Successfully saved hologram {primaryColor}{hologram}{secondaryColor} as template {primaryColor}{template}{secondaryColor}."
+          failed: "{errorColor}Failed to save hologram {primaryColor}{hologram}{errorColor} as template {primaryColor}{template}{errorColor}. Check the console for details."
+        remove:
+          success: "Successfully removed template {primaryColor}{template}{secondaryColor}."
+          failed: "{errorColor}Failed to remove template {primaryColor}{template}{errorColor}. Check the console for details."
+        reload:
+          success: "Successfully reloaded {primaryColor}{count}{secondaryColor} templates."
+          failed_files: "{warningColor}Could not load the following files: {primaryColor}{files}{warningColor}. Check the console for details."
       copy:
         success: "Successfully copied hologram {primaryColor}{hologram}{secondaryColor} to {primaryColor}{name}{secondaryColor}."
       info:
@@ -95,7 +123,7 @@ messages:
         linked_npc: "{secondaryColor} - Linked NPC: {primaryColor}{npc}"
         text_header: "{secondaryColor} - Text:"
         text_line: "{secondaryColor}   - <reset>{line}"
-        background: "{secondaryColor} - Background: {primaryColor}<{background}>{background}"
+        background: "{secondaryColor} - Background: {primaryColor}{background}"
         text_alignment: "{secondaryColor} - Text alignment: {primaryColor}{alignment}"
         line_width: "{secondaryColor} - Line width: {primaryColor}{width}px"
         see_through: "{secondaryColor} - See through: {primaryColor}{enabled}"

@@ -1,0 +1,71 @@
+{
+  "template_data": {
+    "description": "Event countdown",
+    "instructions": [
+      "Replace 'SUMMER EVENT' and the date in the last line with those of your event.",
+      "Requires PlaceholderAPI and its Server expansion: /papi ecloud download Server",
+      "Set the date in the placeholder %server_countdown_dd.MM.yyyy HH:mm_01.07.2030 18:00%, the part before the last underscore is the date format. It shows 0 once the date is reached.",
+      "Change the movement with /hologramtrait animation <hologram>, or remove it with /hologram edit <hologram> trait detach animation_trait"
+    ],
+    "trait_data": {
+      "animation_trait": {
+        "preset": "PULSE",
+        "settings": {
+          "PULSE": {
+            "duration": 2000,
+            "minScale": 1.0,
+            "maxScale": 1.05
+          }
+        }
+      }
+    }
+  },
+  "hologram_data": {
+    "type": "TEXT",
+    "location": {
+      "yaw": 0.0,
+      "pitch": 0.0
+    },
+    "visibility_distance": -1,
+    "visibility": "ALL",
+    "traits": [
+      "animation_trait"
+    ]
+  },
+  "display_data": {
+    "scale": {
+      "x": 1.5,
+      "y": 1.5,
+      "z": 1.5
+    },
+    "translation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "shadow_radius": 0.0,
+    "shadow_strength": 1.0,
+    "brightness": {
+      "block_light": 15,
+      "sky_light": 15
+    },
+    "billboard": "CENTER",
+    "glowing_color": "DISABLED"
+  },
+  "text_data": {
+    "text": [
+      "<animation:wave:2s:#FF8A00:#FFE29A><b>☀ SUMMER EVENT ☀</b></animation>",
+      "<gray>starts in</gray>",
+      "<reset>",
+      "<white><b>%server_countdown_dd.MM.yyyy HH:mm_01.07.2030 18:00%</b></white>",
+      "<reset>",
+      "<#8FA3BF>01.07.2030 at 18:00</#8FA3BF>"
+    ],
+    "text_shadow": true,
+    "see_through": false,
+    "text_alignment": "CENTER",
+    "text_update_interval": 1000,
+    "background_color": "#00000000",
+    "text_opacity": 255
+  }
+}

@@ -6,6 +6,7 @@ import com.fancyinnovations.fancyholograms.main.FancyHologramsPlugin;
 import com.fancyinnovations.fancyholograms.registry.HologramRegistryImpl;
 import com.fancyinnovations.fancyholograms.storage.HologramStorage;
 import com.fancyinnovations.fancyholograms.storage.json.JsonStorage;
+import com.fancyinnovations.fancyholograms.template.HologramTemplateService;
 import com.fancyinnovations.fancyholograms.util.FileUtils;
 import com.google.gson.JsonParser;
 import de.oliver.fancyanalytics.logger.properties.StringProperty;
@@ -69,7 +70,7 @@ public class BackupService {
         }
     }
 
-    private static void unzip(Path zipPath, Path targetDir) throws IOException {
+    private static boolean unzip(Path zipPath, Path targetDir) throws IOException {
         boolean hasData = false;
         try (ZipFile zip = new ZipFile(zipPath.toFile())) {
             Enumeration<? extends ZipEntry> entries = zip.entries();
@@ -90,11 +91,14 @@ public class BackupService {
                     if (checksum.getValue() != zipEntry.getCrc() || Files.size(newPath) != zipEntry.getSize()) {
                         throw new IOException("Corrupt backup entry: " + zipEntry.getName());
                     }
+                    Path relative = targetDir.relativize(newPath);
+                    if (relative.getNameCount() > 1 && relative.getName(0).toString().equals("templates")) {
+                        continue; // templates are validated after the archive has been extracted
+                    }
                     if (newPath.getFileName().toString().endsWith(".json")) {
                         try (BufferedReader reader = Files.newBufferedReader(newPath)) {
                             JsonParser.parseReader(reader);
                         }
-                        Path relative = targetDir.relativize(newPath);
                         if (relative.getNameCount() > 1 && (relative.getName(0).toString().equals("holograms") || relative.getName(0).toString().equals("traits"))) {
                             hasData = true;
                         }
@@ -102,9 +106,7 @@ public class BackupService {
                 }
             }
         }
-        if (!hasData) {
-            throw new IOException("Backup contains no hologram or trait data");
-        }
+        return hasData;
     }
 
     /**
@@ -219,7 +221,21 @@ public class BackupService {
 
         try {
             Files.createDirectory(staged);
-            unzip(backupFile.toPath(), staged);
+            boolean hasData = unzip(backupFile.toPath(), staged);
+
+            File templatesFolder = staged.resolve("templates").toFile();
+            if (templatesFolder.isDirectory()) {
+                HologramTemplateService templateService = new HologramTemplateService(templatesFolder);
+                List<String> failedTemplates = templateService.load();
+                if (!failedTemplates.isEmpty()) {
+                    throw new IOException("Invalid templates in backup: " + String.join(", ", failedTemplates));
+                }
+                hasData |= !templateService.getAll().isEmpty();
+            }
+
+            if (!hasData) {
+                throw new IOException("Backup contains no hologram, trait or valid template data");
+            }
 
             JsonStorage stagedStorage = new JsonStorage(staged.resolve("holograms").toFile());
             Collection<HologramData> holograms = stagedStorage.loadAllStrict();
@@ -240,6 +256,12 @@ public class BackupService {
         }
     }
 
+    private void reloadTemplates() {
+        if (DATA_FOLDER.equals(dataFolder)) {
+            FancyHologramsPlugin.get().getTemplateService().load();
+        }
+    }
+
     private void applyBackup(
             Path dataPath,
             Path staged,
@@ -256,6 +278,7 @@ public class BackupService {
             Files.move(staged, dataPath);
 
             registry.registerAll(holograms);
+            reloadTemplates();
             registry.notifyUnloaded(previousHolograms);
             registry.notifyLoaded();
         } catch (IOException | RuntimeException | LinkageError e) {
@@ -268,6 +291,7 @@ public class BackupService {
                     Files.move(previous, dataPath);
                 }
                 registry.restorePrevious(previousHolograms);
+                reloadTemplates();
             } catch (IOException | RuntimeException | LinkageError rollbackError) {
                 e.addSuppressed(rollbackError);
                 FancyHologramsPlugin.get().getFancyLogger().error(

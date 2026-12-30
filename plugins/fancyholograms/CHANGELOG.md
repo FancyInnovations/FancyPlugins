@@ -6,6 +6,7 @@ The main changes are:
 
 - Rewritten commands with configurable translations, hologram selection, and more editing options
 - JSON storage with folders for organizing holograms and automatic backups
+- Hologram templates with 14 built-in animated templates for common use cases
 - Traits for animations, interactions, multiple pages, file content, and custom behavior
 - Text opacity, configurable line width, block-state customization, and colored outlines for item and block holograms
 - A new API with builders, a hologram registry, a visibility controller, and extensible traits
@@ -49,7 +50,7 @@ Many edit commands now use underscores. Update scripts, command actions, and per
 
 | v2 command | v3 command |
 | --- | --- |
-| `/hologram create <type> <name>` | `/hologram create <name> [--type <type>]`; defaults to `TEXT` |
+| `/hologram create <type> <name>` | `/hologram create <name> [--type <type>] [--template <template>]`; defaults to `TEXT` |
 | `/hologram edit <hologram> movehere` or `position` | `/hologram edit <hologram> move_here` |
 | `/hologram edit <hologram> moveto <x> <y> <z> [yaw] [pitch]` | `/hologram edit <hologram> move_to <x> <y> <z> [yaw] [pitch]` |
 | `/hologram edit <hologram> rotate <angle>` | `/hologram edit <hologram> rotation yaw <angle>` |
@@ -103,6 +104,7 @@ Most command permissions begin with `fancyholograms.commands.`, but some use dif
 | Change glowing | `fancyholograms.commands.hologram.glowing` |
 | Move or swap text lines | `fancyholograms.hologram.edit.move_line` |
 | Attach a trait | `fancyholograms.commands.hologram.trait.attach` |
+| List, inspect, save, remove, or reload templates | `fancyholograms.commands.hologram.template.<list\|info\|save\|remove\|reload>` |
 | Reload configuration | `fancyholograms.commands.fancyholograms.config.reload` |
 | Load hologram data | `fancyholograms.commands.fancyholograms.storage.load` |
 | Restore a backup | `fancyholograms.commands.fancyholograms.backup.restore` |
@@ -301,19 +303,113 @@ Stop the server before reorganizing or manually editing files so a running save 
 
 v3 creates automatic data backups at a configured interval, defaulting to 24 hours, and retains them for 30 days by default. Empty data folders are skipped.
 
-Backups are ZIP files in `plugins/FancyHolograms/backups/`. They contain the contents of `plugins/FancyHolograms/data/`, including holograms and trait data. They do **not** include `config.yml`, language files, or plugin jars.
+Backups are ZIP files in `plugins/FancyHolograms/backups/`. They contain the contents of `plugins/FancyHolograms/data/`, including holograms, trait data, and templates. They do **not** include `config.yml`, language files, or plugin jars.
 
 Use the [administration commands](#administration-commands) to list, create, restore, or delete backups. Save persistent holograms with `/fancyholograms storage save` first if you want to include unsaved changes. For restore and delete, pass a filename from `backup list`, including its `.zip` extension.
 
-Restoring a backup replaces the current data folder and loaded holograms with the saved state. Create a backup first if you want to keep the current state. Archives are validated before the current data is replaced.
+Restoring a backup replaces the current data folder and loaded holograms with the saved state. Create a backup first if you want to keep the current state. Archives are validated before the current data is replaced. If a backup contains no templates, your current templates are replaced with the built-in ones.
 
 To restore manually:
 
 1. Stop the server
 2. Extract the chosen backup into a separate folder and check its contents
 3. Move the current `plugins/FancyHolograms/data/` folder into a separate backup location
-4. Create a new `data/` folder and copy the extracted contents into it. The `holograms/` and `traits/` folders, when present, belong directly inside `data/`
+4. Create a new `data/` folder and copy the extracted contents into it. The `holograms/`, `traits/`, and `templates/` folders, when present, belong directly inside `data/`
 5. Start the server and check the restored holograms
+
+## Hologram templates
+
+Templates are reusable hologram configurations. They contain the type, text, item or block, all display properties, the rotation, and the traits of a hologram, but not its name, world, position, or NPC link.
+
+### Using templates
+
+Create a hologram from a template at your current position:
+
+```text
+/hologram create spawn_welcome --template welcome
+/hologram create baltop --template leaderboard
+/hologram create survival_npc --template server_selector
+```
+
+The type is taken from the template, so `--type` is not needed. The new hologram is independent: editing it does not change the template, and editing the template does not change existing holograms.
+
+| Command | Description |
+| --- | --- |
+| `/hologram create <name> --template <template>` | Creates a hologram from a template. |
+| `/hologram template list` | Lists all templates. |
+| `/hologram template info <template>` | Shows the properties and setup instructions of a template. |
+| `/hologram template save <hologram> <template>` | Saves a hologram, including its traits and their configuration, as a new template. |
+| `/hologram template remove <template>` | Deletes a template. |
+| `/hologram template reload` | Reloads the templates from their files. |
+
+Each command uses the permission `fancyholograms.commands.hologram.template.<command>`, for example `fancyholograms.commands.hologram.template.save`. Creating a hologram from a template only requires the permission to create holograms.
+
+Saving does not overwrite an existing template; remove it first. Template IDs can contain letters, numbers, underscores, and hyphens, and are not case-sensitive.
+
+### Built-in templates
+
+| Template | Content | Requirements |
+| --- | --- | --- |
+| `welcome` | Personalized welcome message | PlaceholderAPI with the `Player` expansion |
+| `leaderboard` | Styled top 10 leaderboard with example players | Placeholders of a leaderboard plugin, e.g. ajLeaderboards |
+| `server_selector` | Game mode, player count, and a click-to-play message | PlaceholderAPI with the `Server` or `Bungee` expansion |
+| `player_stats` | Personal player statistics | PlaceholderAPI with the `Player` and `Statistic` expansions |
+| `server_info` | Server information and online player count | PlaceholderAPI with the `Server` expansion |
+| `server_rules` | Server rules | |
+| `crate` | Crate name, rarity, and interaction instructions | |
+| `shop` | Product name, price, and purchase instructions | |
+| `countdown` | Event countdown | PlaceholderAPI with the `Server` expansion |
+| `socials` | Discord, website, and store information | |
+| `announcement` | News with a headline and a typewriter message | |
+| `vote` | Vote reminder with changing rewards | |
+| `marker` | Bouncing arrow that points at an NPC, crate, or portal | |
+| `rotating_item` | Rotating item, e.g. to show a reward | |
+
+All of them contain example content to replace with your own. `/hologram template info <template>` explains what to change and how to install the required expansions, e.g. `/papi ecloud download Player`.
+
+All built-in templates are animated. The text uses `<animation:...>` tags, so keep them when you replace a line, or leave them out for static text. The movement comes from the [animation trait](#animation-trait): change it using `/hologramtrait animation <hologram>`, or remove it using `/hologram edit <hologram> trait detach animation_trait`.
+
+The click instructions of `server_selector`, `crate`, and `shop` are only text. Place these holograms above an NPC, crate, or shop that handles the click, or link them with an NPC using `/hologram edit <hologram> link_with_npc <npc>`.
+
+### Template files
+
+Each template is a JSON file in `plugins/FancyHolograms/data/templates/`, and its filename is the template ID. Edit, add, or share these files, then run `/hologram template reload`. Files whose names begin with `.` or `_` are skipped, and files with errors are reported without affecting the other templates.
+
+The built-in templates are only installed when the `templates/` folder does not exist, so changed or removed templates stay that way. To restore them, move the folder to another location and run `/hologram template reload`.
+
+Templates use the [hologram format](#file-structure) with a single hologram instead of an array. All properties except the type and the content are optional. `template_data` is only used by templates:
+
+```json
+{
+  "template_data": {
+    "description": "Rotating tips",
+    "instructions": ["Replace the tips with your own."],
+    "trait_data": {
+      "multiple_pages_trait": {
+        "mode": "CYCLE",
+        "cycleDelay": 5000,
+        "pages": [
+          { "lines": ["<gold>Tip 1", "Use /spawn to get back here."] },
+          { "lines": ["<gold>Tip 2", "Use /home to get to your home."] }
+        ]
+      }
+    }
+  },
+  "hologram_data": {
+    "type": "TEXT",
+    "traits": ["multiple_pages_trait"]
+  },
+  "display_data": {
+    "scale": { "x": 1.5, "y": 1.5, "z": 1.5 }
+  },
+  "text_data": {
+    "text": ["<gold>Tips"]
+  }
+}
+```
+
+- `description` and `instructions` are shown by `/hologram template info`
+- `trait_data` contains the configuration of the attached traits, in the format of the files in `plugins/FancyHolograms/data/traits/<trait>/`
 
 ## New configuration
 

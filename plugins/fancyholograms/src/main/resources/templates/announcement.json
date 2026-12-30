@@ -1,0 +1,69 @@
+{
+  "template_data": {
+    "description": "News with a typewriter message",
+    "instructions": [
+      "Replace the headline, the message and the link with your own.",
+      "Change the text inside the animation tags: /hologram edit <hologram> set_line <line> <text>",
+      "Change the movement with /hologramtrait animation <hologram>, or remove it with /hologram edit <hologram> trait detach animation_trait"
+    ],
+    "trait_data": {
+      "animation_trait": {
+        "preset": "FLOAT",
+        "settings": {
+          "FLOAT": {
+            "duration": 4000,
+            "height": 0.15
+          }
+        }
+      }
+    }
+  },
+  "hologram_data": {
+    "type": "TEXT",
+    "location": {
+      "yaw": 0.0,
+      "pitch": 0.0
+    },
+    "visibility_distance": -1,
+    "visibility": "ALL",
+    "traits": [
+      "animation_trait"
+    ]
+  },
+  "display_data": {
+    "scale": {
+      "x": 1.3,
+      "y": 1.3,
+      "z": 1.3
+    },
+    "translation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "shadow_radius": 0.0,
+    "shadow_strength": 1.0,
+    "brightness": {
+      "block_light": 15,
+      "sky_light": 15
+    },
+    "billboard": "CENTER",
+    "glowing_color": "DISABLED"
+  },
+  "text_data": {
+    "text": [
+      "<animation:blink:1s:400ms><#FF6B6B><b>NEW</b></#FF6B6B></animation>",
+      "<animation:wave:3s:#7DE2FF:#FFFFFF><b>SEASON 2 IS HERE</b></animation>",
+      "<reset>",
+      "<animation:typewriter:80ms:5s><white>Explore a brand new world with your friends!</white></animation>",
+      "<reset>",
+      "<#8FA3BF>Read more at</#8FA3BF> <#7DE2FF>www.example.com</#7DE2FF>"
+    ],
+    "text_shadow": true,
+    "see_through": false,
+    "text_alignment": "CENTER",
+    "text_update_interval": -1,
+    "background_color": "#00000000",
+    "text_opacity": 255
+  }
+}

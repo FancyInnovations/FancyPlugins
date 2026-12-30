@@ -1,0 +1,70 @@
+{
+  "template_data": {
+    "description": "Product name, price and purchase instructions",
+    "instructions": [
+      "Replace the product, the price and the instructions with those of your shop plugin.",
+      "Place the hologram above the shop, it does not sell the product itself.",
+      "Change the movement with /hologramtrait animation <hologram>, or remove it with /hologram edit <hologram> trait detach animation_trait"
+    ],
+    "trait_data": {
+      "animation_trait": {
+        "preset": "PULSE",
+        "settings": {
+          "PULSE": {
+            "duration": 3000,
+            "minScale": 1.0,
+            "maxScale": 1.05
+          }
+        }
+      }
+    }
+  },
+  "hologram_data": {
+    "type": "TEXT",
+    "location": {
+      "yaw": 0.0,
+      "pitch": 0.0
+    },
+    "visibility_distance": -1,
+    "visibility": "ALL",
+    "traits": [
+      "animation_trait"
+    ]
+  },
+  "display_data": {
+    "scale": {
+      "x": 0.9,
+      "y": 0.9,
+      "z": 0.9
+    },
+    "translation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "shadow_radius": 0.0,
+    "shadow_strength": 1.0,
+    "brightness": {
+      "block_light": 15,
+      "sky_light": 15
+    },
+    "billboard": "CENTER",
+    "glowing_color": "DISABLED"
+  },
+  "text_data": {
+    "text": [
+      "<animation:wave:2s:#5BE7C4:#FFFFFF><b>DIAMOND</b></animation> <gray>x16</gray>",
+      "<reset>",
+      "<gray>Price:</gray> <#7CE38B><b>$250</b></#7CE38B>",
+      "<gray>In stock:</gray> <white>64</white>",
+      "<reset>",
+      "<animation:frames:1s:'<#FFD54A>▶':1s:'<#FFFFFF>▶'/> <#FFD54A>Right-click to buy</#FFD54A> <animation:frames:1s:'<#FFD54A>◀':1s:'<#FFFFFF>◀'/>"
+    ],
+    "text_shadow": true,
+    "see_through": false,
+    "text_alignment": "CENTER",
+    "text_update_interval": -1,
+    "background_color": "#A0101018",
+    "text_opacity": 255
+  }
+}

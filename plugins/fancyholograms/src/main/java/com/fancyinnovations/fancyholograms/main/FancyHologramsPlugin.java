@@ -27,6 +27,8 @@ import com.fancyinnovations.fancyholograms.registry.HologramRegistryImpl;
 import com.fancyinnovations.fancyholograms.storage.HologramStorage;
 import com.fancyinnovations.fancyholograms.storage.StorageMigrator;
 import com.fancyinnovations.fancyholograms.storage.json.JsonStorage;
+import com.fancyinnovations.fancyholograms.template.HologramTemplate;
+import com.fancyinnovations.fancyholograms.template.HologramTemplateService;
 import com.fancyinnovations.fancyholograms.trait.HologramTraitRegistryImpl;
 import com.fancyinnovations.fancyholograms.trait.builtin.AnimationTrait;
 import com.fancyinnovations.fancyholograms.trait.builtin.DebugTrait;
@@ -102,6 +104,8 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
     private HologramControllerImpl controller;
     private HologramTraitRegistryImpl traitRegistry;
     private AnimationScheduler animationScheduler;
+
+    private HologramTemplateService templateService;
 
     private BackupService backupService;
     private Lamp<BukkitCommandActor> lamp;
@@ -195,6 +199,8 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
         traitRegistry = new HologramTraitRegistryImpl();
         animationScheduler = new AnimationScheduler(hologramThread, fancyLogger);
 
+        templateService = new HologramTemplateService();
+
         backupService = new BackupService();
 
         if (!ServerSoftware.isPaper()) {
@@ -261,6 +267,7 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
         metrics.checkIfPluginVersionUpdated();
 
         registerTraits();
+        templateService.load();
         new StorageMigrator().migrate();
         loadHolograms();
 
@@ -324,6 +331,7 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
         // parameter types
         lampBuilder.parameterTypes(builder -> {
             builder.addParameterType(Hologram.class, HologramCommandType.INSTANCE);
+            builder.addParameterType(HologramTemplate.class, TemplateCommandType.INSTANCE);
             builder.addParameterType(HologramTraitRegistry.TraitInfo.class, TraitCommandType.INSTANCE);
             builder.addParameterType(de.oliver.fancylib.colors.GlowingColor.class, GlowingColorCommandType.INSTANCE);
             builder.addParameterType(FancyDuration.class, DurationCommandType.INSTANCE);
@@ -347,6 +355,7 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
 
         // hologram commands
         lamp.register(CreateCMD.INSTANCE);
+        lamp.register(TemplateCMD.INSTANCE);
         lamp.register(SelectCMD.INSTANCE);
         lamp.register(TraitCMD.INSTANCE);
         lamp.register(MoveUpCMD.INSTANCE);
@@ -567,6 +576,10 @@ public class FancyHologramsPlugin extends JavaPlugin implements FancyHolograms {
 
     public HologramStorage getStorage() {
         return storage;
+    }
+
+    public HologramTemplateService getTemplateService() {
+        return templateService;
     }
 
     public BackupService getBackupService() {

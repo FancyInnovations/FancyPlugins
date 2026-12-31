@@ -1,6 +1,7 @@
 package com.fancyinnovations.fancynpcsmodel.fancynpcshook;
 
 import com.fancyinnovations.fancynpcsmodel.main.FancyNpcsModelPlugin;
+import de.oliver.fancyanalytics.logger.ExtendedFancyLogger;
 import de.oliver.fancyanalytics.logger.properties.StringProperty;
 import de.oliver.fancyanalytics.logger.properties.ThrowableProperty;
 import de.oliver.fancylib.ReflectionUtils;
@@ -21,6 +22,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 
 import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -96,24 +98,65 @@ public class CustomModelAttribute {
         }
     }
 
+    private static ExtendedFancyLogger getLogger() {
+        FancyNpcsModelPlugin plugin = FancyNpcsModelPlugin.get();
+        return plugin != null ? plugin.getFancyLogger() : null;
+    }
+
     private static Entity getBukkitEntity(Npc npc) {
         // get the nms entity object from the Npc implementation classes
         Object nmsEntity = npc.getNmsEntity_DO_NOT_USE();
+        String npcName = npc.getData() != null ? npc.getData().getName() : "unknown";
+        return getBukkitEntity(nmsEntity, npcName);
+    }
+
+    static Entity getBukkitEntity(Object nmsEntity, String npcName) {
         if (nmsEntity == null) {
             // TODO: create fake nms / bukkit entity object once FancyNpcs itself doesn't store the entity object anymore (when migrated to FancySitula)
-            FancyNpcsModelPlugin.get().getFancyLogger().error("Failed to get NMS entity from NPC");
+            ExtendedFancyLogger logger = getLogger();
+            if (logger != null) {
+                logger.error("Failed to get NMS entity from NPC");
+            }
             return null;
         }
 
         // call the Entity#getBukkitEntity method to get the bukkit entity object
+        Method getBukkitEntityMethod = ReflectionUtils.getMethod(nmsEntity, "getBukkitEntity");
+        if (getBukkitEntityMethod == null) {
+            ExtendedFancyLogger logger = getLogger();
+            if (logger != null) {
+                logger.error(
+                        "Failed to find getBukkitEntity method on NMS entity",
+                        StringProperty.of("nms_entity_class", nmsEntity.getClass().getName()),
+                        StringProperty.of("npc_name", npcName)
+                );
+            }
+            return null;
+        }
+
         try {
-            return (Entity) ReflectionUtils.getMethod(nmsEntity, "getBukkitEntity").invoke(nmsEntity);
+            Object bukkitEntity = getBukkitEntityMethod.invoke(nmsEntity);
+            if (!(bukkitEntity instanceof Entity entity)) {
+                ExtendedFancyLogger logger = getLogger();
+                if (logger != null) {
+                    logger.error(
+                            "getBukkitEntity did not return a Bukkit Entity",
+                            StringProperty.of("nms_entity_class", nmsEntity.getClass().getName()),
+                            StringProperty.of("npc_name", npcName)
+                    );
+                }
+                return null;
+            }
+            return entity;
         } catch (IllegalAccessException | InvocationTargetException e) {
-            FancyNpcsModelPlugin.get().getFancyLogger().error(
-                    "Failed to invoke getBukkitEntity method on NMS entity",
-                    ThrowableProperty.of(e),
-                    StringProperty.of("npc_name", npc.getData().getName())
-            );
+            ExtendedFancyLogger logger = getLogger();
+            if (logger != null) {
+                logger.error(
+                        "Failed to invoke getBukkitEntity method on NMS entity",
+                        ThrowableProperty.of(e),
+                        StringProperty.of("npc_name", npcName)
+                );
+            }
             return null;
         }
     }

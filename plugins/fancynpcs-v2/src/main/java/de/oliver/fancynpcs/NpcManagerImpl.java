@@ -293,6 +293,8 @@ public class NpcManagerImpl implements NpcManager {
                 } catch (final SkinLoadException e) {
                     logger.error("NPC named '" + name + "' identified by '" + id + "' could not have their skin loaded.");
                     logger.error("  " + e.getReason() + " " + e.getMessage());
+                    // keep the identifier, otherwise the next save removes the skin from npcs.yml
+                    skin = new SkinData(skinIdentifier, skinVariant);
                 }
             }
 

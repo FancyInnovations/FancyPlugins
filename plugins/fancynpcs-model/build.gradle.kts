@@ -33,6 +33,14 @@ dependencies {
     annotationProcessor("org.incendo:cloud-annotations:2.1.0")
 
     implementation("org.jetbrains:annotations:26.1.0")
+
+    // testing
+    testImplementation("org.junit.jupiter:junit-jupiter-api:6.1.3")
+    testImplementation("org.junit.jupiter:junit-jupiter-engine:6.1.3")
+    testImplementation("org.junit.platform:junit-platform-console-standalone:6.1.3")
+    testImplementation("io.papermc.paper:paper-api:26.4.1.build.+")
+    testImplementation(project(":plugins:fancynpcs-v2:fn-v2-api"))
+    testImplementation("io.github.toxicity188:bettermodel-bukkit-api:3.5.0")
 }
 
 tasks {
@@ -91,6 +99,10 @@ tasks {
         filesMatching("version.yml") {
             expand(props)
         }
+    }
+
+    test {
+        useJUnitPlatform()
     }
 }
 

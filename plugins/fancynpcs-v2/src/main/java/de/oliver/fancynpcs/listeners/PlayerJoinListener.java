@@ -8,29 +8,35 @@ import de.oliver.fancynpcs.api.skins.SkinData;
 import org.apache.logging.log4j.util.Strings;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class PlayerJoinListener implements Listener {
 
     private final FancyNpcs plugin = FancyNpcs.getInstance();
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.LOWEST)
     public void onPlayerJoin(PlayerJoinEvent event) {
-        for (Npc npc : plugin.getNpcManagerImpl().getAllNpcs()) {
-            npc.getIsVisibleForPlayer().put(event.getPlayer().getUniqueId(), false);
-            npc.getIsLookingAtPlayer().put(event.getPlayer().getUniqueId(), false);
-            npc.getIsTeamCreated().put(event.getPlayer().getUniqueId(), false);
-        }
+        UUID uuid = event.getPlayer().getUniqueId();
 
         // don't spawn the npc for player if he just joined
         int spawnDelayOnJoin = plugin.getFancyNpcConfig().getSpawnDelayOnJoin();
         if (spawnDelayOnJoin > 0) {
-            plugin.getVisibilityTracker().addJoinDelayPlayer(event.getPlayer().getUniqueId());
-            plugin.getScheduler().runTaskLater(null, spawnDelayOnJoin, () -> plugin.getVisibilityTracker().removeJoinDelayPlayer(event.getPlayer().getUniqueId()));
+            plugin.getVisibilityTracker().addJoinDelayPlayer(uuid);
+            plugin.getScheduler().runTaskLater(null, spawnDelayOnJoin, () -> plugin.getVisibilityTracker().removeJoinDelayPlayer(uuid));
+        }
+
+        // VisibilityTracker may see the player in Bukkit.getOnlinePlayers() before PlayerJoinEvent fires;
+        // preserve true entries so an already-created team is not sent with CREATE a second time.
+        for (Npc npc : plugin.getNpcManagerImpl().getAllNpcs()) {
+            npc.getIsVisibleForPlayer().putIfAbsent(uuid, false);
+            npc.getIsLookingAtPlayer().putIfAbsent(uuid, false);
+            npc.getIsTeamCreated().putIfAbsent(uuid, false);
         }
 
         if (!plugin.getFancyNpcConfig().isMuteVersionNotification() && event.getPlayer().hasPermission("FancyNpcs.admin")) {

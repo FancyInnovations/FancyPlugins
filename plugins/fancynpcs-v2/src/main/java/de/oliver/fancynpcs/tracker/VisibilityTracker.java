@@ -5,16 +5,16 @@ import de.oliver.fancynpcs.api.Npc;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class VisibilityTracker implements Runnable {
 
-    private Set<UUID> joinDelayPlayers;
+    private final Set<UUID> joinDelayPlayers;
 
     public VisibilityTracker() {
-        this.joinDelayPlayers = new HashSet<>();
+        this.joinDelayPlayers = ConcurrentHashMap.newKeySet();
     }
 
     @Override

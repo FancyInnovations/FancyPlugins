@@ -71,6 +71,9 @@ public abstract class Npc {
     public void spawnForAll() {
         fancyNpcsPlugin.getNpcThread().submit(() -> {
             for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+                if (!onlinePlayer.isOnline()) {
+                    continue;
+                }
                 spawn(onlinePlayer);
             }
         });
@@ -124,6 +127,10 @@ public abstract class Npc {
 
     public void checkAndUpdateVisibility(Player player) {
         fancyNpcsPlugin.getNpcThread().submit(() -> {
+            if (!player.isOnline()) {
+                return;
+            }
+
             boolean shouldBeVisible = shouldBeVisible(player);
             boolean wasVisible = isVisibleForPlayer.getOrDefault(player.getUniqueId(), false);
 
@@ -133,6 +140,9 @@ public abstract class Npc {
                 // Respawn the npc to fix visibility issues on Folia
                 if (ServerSoftware.isFolia() && fancyNpcsPlugin.getFeatureFlagConfig().getFeatureFlag("enable-folia-visibility-fix").isEnabled()) {
                     fancyNpcsPlugin.getNpcThread().schedule(() -> {
+                        if (!player.isOnline()) {
+                            return;
+                        }
                         remove(player);
                         spawn(player);
                     }, 100, TimeUnit.MILLISECONDS);

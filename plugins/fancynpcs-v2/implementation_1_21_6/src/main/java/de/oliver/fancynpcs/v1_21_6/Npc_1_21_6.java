@@ -78,7 +78,6 @@ public class Npc_1_21_6 extends Npc {
             EntityType<?> nmsType = entityTypeReference.get().value(); // TODO handle empty
             EntityType.EntityFactory factory = (EntityType.EntityFactory) ReflectionUtils.getValue(nmsType, "factory"); // EntityType.factory
             npc = factory.create(nmsType, serverLevel);
-            isTeamCreated.clear();
         }
     }
 
@@ -195,6 +194,11 @@ public class Npc_1_21_6 extends Npc {
         if (sittingVehicle != null) {
             packets.add(new ClientboundRemoveEntitiesPacket(sittingVehicle.getId()));
         }
+
+        if (Boolean.TRUE.equals(isTeamCreated.remove(serverPlayer.getUUID()))) {
+            packets.add(ClientboundSetPlayerTeamPacket.createRemovePacket(new PlayerTeam(new Scoreboard(), teamName)));
+        }
+
         ClientboundBundlePacket bundlePacket = new ClientboundBundlePacket(packets);
         runOnPlayerScheduler(serverPlayer.getBukkitEntity(), () -> serverPlayer.connection.send(bundlePacket));
 
@@ -299,9 +303,8 @@ public class Npc_1_21_6 extends Npc {
             runOnPlayerScheduler(serverPlayer.getBukkitEntity(), () -> serverPlayer.connection.send(playerInfoPacket));
         }
 
-        boolean isTeamCreatedForPlayer = this.isTeamCreated.getOrDefault(player.getUniqueId(), false);
+        boolean isTeamCreatedForPlayer = Boolean.TRUE.equals(this.isTeamCreated.put(player.getUniqueId(), true));
         runOnPlayerScheduler(serverPlayer.getBukkitEntity(), () -> serverPlayer.connection.send(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(team, !isTeamCreatedForPlayer)));
-        isTeamCreated.put(player.getUniqueId(), true);
 
         npc.setGlowingTag(data.isGlowing());
 

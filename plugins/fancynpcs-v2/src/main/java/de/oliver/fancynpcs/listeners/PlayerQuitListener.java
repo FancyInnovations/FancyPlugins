@@ -4,8 +4,8 @@ import de.oliver.fancynpcs.FancyNpcs;
 import de.oliver.fancynpcs.api.Npc;
 import de.oliver.fancynpcs.api.actions.executor.ActionExecutor;
 import de.oliver.fancynpcs.api.events.NpcStopLookingEvent;
-import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
@@ -16,26 +16,26 @@ public class PlayerQuitListener implements Listener {
     /**
      * Removes the player UUID from the Npcs states, except last interaction.
      */
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerQuit(PlayerQuitEvent event) {
-        ActionExecutor.cancelForPlayer(event.getPlayer().getUniqueId());
-
-        for (Npc npc : FancyNpcs.getInstance().getNpcManagerImpl().getAllNpcs()) {
-            // Changing isLookingAtPlayer state (of event player) to false.
-            // This allows the NpcStartLookingEvent to be called when player joins back. (Because otherwise, state would remain true and no change would be detected)
-            npc.getIsVisibleForPlayer().put(event.getPlayer().getUniqueId(), false);
-            npc.getIsLookingAtPlayer().put(event.getPlayer().getUniqueId(), false);
-            npc.getIsTeamCreated().put(event.getPlayer().getUniqueId(), false);
-            // Calling NpcStopLookingEvent.
-            Bukkit.getPluginManager().callEvent(new NpcStopLookingEvent(npc, event.getPlayer()));
-        }
-
         UUID uuid = event.getPlayer().getUniqueId();
+        ActionExecutor.cancelForPlayer(uuid);
+        FancyNpcs.getInstance().getVisibilityTracker().removeJoinDelayPlayer(uuid);
+
         for (Npc npc : FancyNpcs.getInstance().getNpcManagerImpl().getAllNpcs()) {
             npc.getIsVisibleForPlayer().remove(uuid);
             npc.getIsLookingAtPlayer().remove(uuid);
             npc.getIsTeamCreated().remove(uuid);
             new NpcStopLookingEvent(npc, event.getPlayer()).callEvent();
         }
+
+        // Drain after any in-flight npcThread task for this session so stale state cannot survive to rejoin.
+        FancyNpcs.getInstance().getNpcThread().submit(() -> {
+            for (Npc npc : FancyNpcs.getInstance().getNpcManagerImpl().getAllNpcs()) {
+                npc.getIsVisibleForPlayer().remove(uuid);
+                npc.getIsLookingAtPlayer().remove(uuid);
+                npc.getIsTeamCreated().remove(uuid);
+            }
+        });
     }
 }
